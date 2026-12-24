@@ -1,0 +1,983 @@
+[
+ {
+  "_id": "sum-two",
+  "title": "Add two numbers",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read two integers and print their sum.\n\n**Input:** two integers on one line.\n**Output:** their sum.",
+  "solution": "a,b=map(int,input().split())\nprint(a+b)",
+  "tests": [
+   {
+    "in": "3 5\n",
+    "out": "8\n"
+   },
+   {
+    "in": "-4 10\n",
+    "out": "6\n"
+   },
+   {
+    "in": "0 0\n",
+    "out": "0\n",
+    "hidden": true
+   },
+   {
+    "in": "100000 250000\n",
+    "out": "350000\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "grade",
+  "title": "Grade calculator",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read marks (0 to 100) and print the grade.\n\n| Marks | Grade |\n|---|---|\n| 85 and above | A |\n| 70 to 84 | B |\n| 50 to 69 | C |\n| below 50 | F |",
+  "solution": "m=int(input())\nprint('A' if m>=85 else 'B' if m>=70 else 'C' if m>=50 else 'F')",
+  "tests": [
+   {
+    "in": "90\n",
+    "out": "A\n"
+   },
+   {
+    "in": "70\n",
+    "out": "B\n"
+   },
+   {
+    "in": "85\n",
+    "out": "A\n",
+    "hidden": true
+   },
+   {
+    "in": "49\n",
+    "out": "F\n",
+    "hidden": true
+   },
+   {
+    "in": "50\n",
+    "out": "C\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "leap-year",
+  "title": "Leap year",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "A year is a leap year if it is divisible by 4 but not by 100, or if it is divisible by 400.\n\nRead a year and print `YES` or `NO`.",
+  "solution": "y=int(input())\nprint('YES' if (y%4==0 and y%100!=0) or y%400==0 else 'NO')",
+  "tests": [
+   {
+    "in": "2024\n",
+    "out": "YES\n"
+   },
+   {
+    "in": "1900\n",
+    "out": "NO\n"
+   },
+   {
+    "in": "2000\n",
+    "out": "YES\n",
+    "hidden": true
+   },
+   {
+    "in": "2023\n",
+    "out": "NO\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "star-triangle",
+  "title": "Star triangle",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read `n` and print a triangle of stars with `n` rows. Row 1 has one star, row 2 has two, and so on.",
+  "solution": "n=int(input())\nfor i in range(1,n+1): print('*'*i)",
+  "tests": [
+   {
+    "in": "3\n",
+    "out": "*\n**\n***\n"
+   },
+   {
+    "in": "1\n",
+    "out": "*\n"
+   },
+   {
+    "in": "5\n",
+    "out": "*\n**\n***\n****\n*****\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "prime",
+  "title": "Prime number check",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read `n` and print `PRIME` or `NOT PRIME`.\n\nRemember that 1 is not prime. `n` can be up to 1,000,000,000, so check divisors only up to the square root.",
+  "solution": "n=int(input())\ni=2\nok=n>1\nwhile i*i<=n:\n    if n%i==0:\n        ok=False\n        break\n    i+=1\nprint('PRIME' if ok else 'NOT PRIME')",
+  "tests": [
+   {
+    "in": "7\n",
+    "out": "PRIME\n"
+   },
+   {
+    "in": "12\n",
+    "out": "NOT PRIME\n"
+   },
+   {
+    "in": "1\n",
+    "out": "NOT PRIME\n",
+    "hidden": true
+   },
+   {
+    "in": "999999937\n",
+    "out": "PRIME\n",
+    "hidden": true
+   },
+   {
+    "in": "49\n",
+    "out": "NOT PRIME\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "factorial",
+  "title": "Factorial with recursion",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read `n` (0 to 20) and print `n!`. Try to write it with a recursive function. Use a 64-bit type in C, C++ and Java.",
+  "solution": "def f(n): return 1 if n<2 else n*f(n-1)\nprint(f(int(input())))",
+  "tests": [
+   {
+    "in": "5\n",
+    "out": "120\n"
+   },
+   {
+    "in": "0\n",
+    "out": "1\n"
+   },
+   {
+    "in": "20\n",
+    "out": "2432902008176640000\n",
+    "hidden": true
+   },
+   {
+    "in": "13\n",
+    "out": "6227020800\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "array-stats",
+  "title": "Largest, smallest and sum",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read `n`, then `n` integers. Print the largest, the smallest and the sum on one line, separated by spaces.",
+  "solution": "n=int(input())\na=list(map(int,input().split()))\nprint(max(a),min(a),sum(a))",
+  "tests": [
+   {
+    "in": "5\n4 9 1 7 3\n",
+    "out": "9 1 24\n"
+   },
+   {
+    "in": "1\n-5\n",
+    "out": "-5 -5 -5\n"
+   },
+   {
+    "in": "4\n-3 -8 -1 -9\n",
+    "out": "-1 -9 -21\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "reverse-string",
+  "title": "Reverse a string",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read one line of text, which may contain spaces, and print it reversed.",
+  "solution": "print(input()[::-1])",
+  "tests": [
+   {
+    "in": "hello\n",
+    "out": "olleh\n"
+   },
+   {
+    "in": "Pakistan Zindabad\n",
+    "out": "dabadniZ natsikaP\n"
+   },
+   {
+    "in": "a\n",
+    "out": "a\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "fibonacci",
+  "title": "Fibonacci series",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read `n` and print the first `n` Fibonacci numbers separated by spaces. The series starts with 0 and 1.",
+  "solution": "n=int(input())\na,b=0,1\nr=[]\nfor _ in range(n):\n    r.append(a)\n    a,b=b,a+b\nprint(*r)",
+  "tests": [
+   {
+    "in": "7\n",
+    "out": "0 1 1 2 3 5 8\n"
+   },
+   {
+    "in": "1\n",
+    "out": "0\n"
+   },
+   {
+    "in": "2\n",
+    "out": "0 1\n",
+    "hidden": true
+   },
+   {
+    "in": "30\n",
+    "out": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "vowels",
+  "title": "Count the vowels",
+  "subjectId": "pf",
+  "difficulty": "easy",
+  "statement": "Read a line and print how many vowels (a, e, i, o, u, small or capital) it has.",
+  "solution": "print(sum(c in 'aeiou' for c in input().lower()))",
+  "tests": [
+   {
+    "in": "Hello World\n",
+    "out": "3\n"
+   },
+   {
+    "in": "rhythm\n",
+    "out": "0\n"
+   },
+   {
+    "in": "AEIOU aeiou\n",
+    "out": "10\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "bank-account",
+  "title": "Bank account class",
+  "subjectId": "oop",
+  "difficulty": "medium",
+  "statement": "Make an `Account` class with a private balance that starts at 0.\n\nRead `n`, then `n` commands:\n- `deposit x`\n- `withdraw x`: if the balance is too small, print `Insufficient funds` and change nothing\n\nAt the end print the balance.",
+  "solution": "class Account:\n    def __init__(self): self._b=0\n    def deposit(self,x): self._b+=x\n    def withdraw(self,x):\n        if x>self._b: print('Insufficient funds')\n        else: self._b-=x\n    def balance(self): return self._b\na=Account()\nfor _ in range(int(input())):\n    c,x=input().split()\n    getattr(a,c)(int(x))\nprint(a.balance())",
+  "tests": [
+   {
+    "in": "3\ndeposit 500\nwithdraw 200\nwithdraw 400\n",
+    "out": "Insufficient funds\n300\n"
+   },
+   {
+    "in": "1\nwithdraw 10\n",
+    "out": "Insufficient funds\n0\n"
+   },
+   {
+    "in": "4\ndeposit 100\nwithdraw 100\nwithdraw 1\ndeposit 7\n",
+    "out": "Insufficient funds\n7\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "shapes",
+  "title": "Shapes with polymorphism",
+  "subjectId": "oop",
+  "difficulty": "medium",
+  "statement": "Make a base class `Shape` with a virtual `area()` and the classes `Rectangle`, `Square` and `Triangle`.\n\nRead `n`, then `n` lines: `rectangle w h`, `square s` or `triangle b h`. Print each area with exactly **1 decimal place**.",
+  "solution": "class Shape:\n    def area(self): raise NotImplementedError\nclass Rectangle(Shape):\n    def __init__(self,w,h): self.w,self.h=w,h\n    def area(self): return self.w*self.h\nclass Square(Rectangle):\n    def __init__(self,s): super().__init__(s,s)\nclass Triangle(Shape):\n    def __init__(self,b,h): self.b,self.h=b,h\n    def area(self): return self.b*self.h/2\nkinds={'rectangle':Rectangle,'square':Square,'triangle':Triangle}\nfor _ in range(int(input())):\n    k,*v=input().split()\n    print(f'{kinds[k](*map(int,v)).area():.1f}')",
+  "tests": [
+   {
+    "in": "3\nrectangle 4 5\nsquare 3\ntriangle 5 3\n",
+    "out": "20.0\n9.0\n7.5\n"
+   },
+   {
+    "in": "1\nsquare 10\n",
+    "out": "100.0\n"
+   },
+   {
+    "in": "2\ntriangle 7 7\nrectangle 1 9\n",
+    "out": "24.5\n9.0\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "complex-add",
+  "title": "Add complex numbers",
+  "subjectId": "oop",
+  "difficulty": "medium",
+  "statement": "Make a `Complex` class and overload `+` (in Java or C, write an `add` method).\n\nRead four integers `a b c d` and print (a + bi) + (c + di) in the form `x+yi` or `x-yi`.",
+  "solution": "class Complex:\n    def __init__(self,r,i): self.r,self.i=r,i\n    def __add__(self,o): return Complex(self.r+o.r,self.i+o.i)\n    def __str__(self): return f\"{self.r}{'+' if self.i>=0 else '-'}{abs(self.i)}i\"\na,b,c,d=map(int,input().split())\nprint(Complex(a,b)+Complex(c,d))",
+  "tests": [
+   {
+    "in": "1 2 3 4\n",
+    "out": "4+6i\n"
+   },
+   {
+    "in": "5 -3 1 -4\n",
+    "out": "6-7i\n"
+   },
+   {
+    "in": "0 0 0 0\n",
+    "out": "0+0i\n",
+    "hidden": true
+   },
+   {
+    "in": "-2 5 2 -5\n",
+    "out": "0+0i\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "binary-search",
+  "title": "Binary search",
+  "subjectId": "dsa",
+  "difficulty": "easy",
+  "statement": "Read `n`, then `n` sorted integers, then a key. Print the index of the key (starting at 0) or `-1`. All numbers are different.",
+  "solution": "n=int(input())\na=list(map(int,input().split()))\nk=int(input())\nl,h=0,n-1\nans=-1\nwhile l<=h:\n    m=(l+h)//2\n    if a[m]==k:\n        ans=m\n        break\n    if a[m]<k: l=m+1\n    else: h=m-1\nprint(ans)",
+  "tests": [
+   {
+    "in": "5\n1 3 5 7 9\n7\n",
+    "out": "3\n"
+   },
+   {
+    "in": "4\n2 4 6 8\n5\n",
+    "out": "-1\n"
+   },
+   {
+    "in": "1\n4\n4\n",
+    "out": "0\n",
+    "hidden": true
+   },
+   {
+    "in": "6\n1 2 3 4 5 6\n1\n",
+    "out": "0\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "sort-numbers",
+  "title": "Write your own sort",
+  "subjectId": "dsa",
+  "difficulty": "medium",
+  "statement": "Read `n`, then `n` integers. Print them in increasing order, separated by spaces.\n\nWrite merge sort or quick sort yourself in place of the built-in sort.",
+  "solution": "def ms(a):\n    if len(a)<2: return a\n    m=len(a)//2\n    l,r=ms(a[:m]),ms(a[m:])\n    o=[]\n    i=j=0\n    while i<len(l) and j<len(r):\n        if l[i]<=r[j]: o.append(l[i]); i+=1\n        else: o.append(r[j]); j+=1\n    return o+l[i:]+r[j:]\ninput()\nprint(*ms(list(map(int,input().split()))))",
+  "tests": [
+   {
+    "in": "5\n5 1 4 2 8\n",
+    "out": "1 2 4 5 8\n"
+   },
+   {
+    "in": "3\n-1 -5 0\n",
+    "out": "-5 -1 0\n"
+   },
+   {
+    "in": "8\n3 3 1 1 2 2 9 0\n",
+    "out": "0 1 1 2 2 3 3 9\n",
+    "hidden": true
+   },
+   {
+    "in": "1\n7\n",
+    "out": "7\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "balanced-brackets",
+  "title": "Balanced brackets",
+  "subjectId": "dsa",
+  "difficulty": "medium",
+  "statement": "Read a line made of `()[]{}`. Print `YES` if every bracket is closed in the correct order, otherwise `NO`. Use a stack.",
+  "solution": "p={')':'(',']':'[','}':'{'}\ns=[]\nok=True\nfor c in input().strip():\n    if c in '([{': s.append(c)\n    elif not s or s.pop()!=p[c]:\n        ok=False\n        break\nprint('YES' if ok and not s else 'NO')",
+  "tests": [
+   {
+    "in": "{[()]}\n",
+    "out": "YES\n"
+   },
+   {
+    "in": "([)]\n",
+    "out": "NO\n"
+   },
+   {
+    "in": "(((\n",
+    "out": "NO\n",
+    "hidden": true
+   },
+   {
+    "in": ")(\n",
+    "out": "NO\n",
+    "hidden": true
+   },
+   {
+    "in": "()[]{}\n",
+    "out": "YES\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "reverse-list",
+  "title": "Reverse a linked list",
+  "subjectId": "dsa",
+  "difficulty": "medium",
+  "statement": "Read `n`, then `n` integers. Store them in a **linked list**, reverse it by changing the links and print it, separated by spaces.",
+  "solution": "class Node:\n    def __init__(self,d,n=None): self.d,self.n=d,n\ninput()\nhead=None\nfor x in reversed(input().split()): head=Node(x,head)\nprev=None\nwhile head: head.n,prev,head=prev,head,head.n\nr=[]\nwhile prev:\n    r.append(prev.d)\n    prev=prev.n\nprint(*r)",
+  "tests": [
+   {
+    "in": "4\n1 2 3 4\n",
+    "out": "4 3 2 1\n"
+   },
+   {
+    "in": "1\n9\n",
+    "out": "9\n"
+   },
+   {
+    "in": "6\n5 5 1 2 3 3\n",
+    "out": "3 3 2 1 5 5\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "bst-traversal",
+  "title": "BST traversals",
+  "subjectId": "dsa",
+  "difficulty": "medium",
+  "statement": "Read `n`, then `n` different integers. Insert them into a BST in that order. Print three lines: inorder, preorder and postorder.",
+  "solution": "t={}\ndef ins(r,k):\n    if r is None: return [k,None,None]\n    i=1 if k<r[0] else 2\n    r[i]=ins(r[i],k)\n    return r\nr=None\ninput()\nfor k in map(int,input().split()): r=ins(r,k)\ndef go(r,o): return [] if r is None else {'in':go(r[1],o)+[r[0]]+go(r[2],o),'pre':[r[0]]+go(r[1],o)+go(r[2],o),'post':go(r[1],o)+go(r[2],o)+[r[0]]}[o]\nfor o in('in','pre','post'): print(*go(r,o))",
+  "tests": [
+   {
+    "in": "5\n50 30 70 20 40\n",
+    "out": "20 30 40 50 70\n50 30 20 40 70\n20 40 30 70 50\n"
+   },
+   {
+    "in": "7\n45 15 79 90 10 55 12\n",
+    "out": "10 12 15 45 55 79 90\n45 15 10 12 79 55 90\n12 10 15 55 90 79 45\n"
+   },
+   {
+    "in": "3\n1 2 3\n",
+    "out": "1 2 3\n1 2 3\n3 2 1\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "bfs-shortest",
+  "title": "Shortest path with BFS",
+  "subjectId": "dsa",
+  "difficulty": "hard",
+  "statement": "An undirected graph has vertices 1 to `n`. The first line has `n m`, then `m` lines have an edge `u v`, and the last line has `s t`.\n\nPrint the smallest number of edges from `s` to `t`, or `-1` if there is no path.",
+  "solution": "from collections import deque\nn,m=map(int,input().split())\ng=[[] for _ in range(n+1)]\nfor _ in range(m):\n    u,v=map(int,input().split())\n    g[u].append(v)\n    g[v].append(u)\ns,t=map(int,input().split())\nd={s:0}\nq=deque([s])\nwhile q:\n    u=q.popleft()\n    for v in g[u]:\n        if v not in d:\n            d[v]=d[u]+1\n            q.append(v)\nprint(d.get(t,-1))",
+  "tests": [
+   {
+    "in": "5 5\n1 2\n2 3\n3 4\n4 5\n1 5\n2 4\n",
+    "out": "2\n"
+   },
+   {
+    "in": "4 2\n1 2\n3 4\n1 4\n",
+    "out": "-1\n"
+   },
+   {
+    "in": "3 1\n1 2\n3 3\n",
+    "out": "0\n",
+    "hidden": true
+   },
+   {
+    "in": "6 7\n1 2\n1 3\n2 4\n3 4\n4 5\n5 6\n2 6\n1 6\n",
+    "out": "2\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "knapsack",
+  "title": "0/1 knapsack",
+  "subjectId": "algo",
+  "difficulty": "hard",
+  "statement": "The first line has `n W`. Then `n` lines have `weight value`. Each item can be taken once. Print the highest total value with weight at most `W`.",
+  "solution": "n,W=map(int,input().split())\nd=[0]*(W+1)\nfor _ in range(n):\n    w,v=map(int,input().split())\n    for c in range(W,w-1,-1): d[c]=max(d[c],d[c-w]+v)\nprint(d[W])",
+  "tests": [
+   {
+    "in": "3 50\n10 60\n20 100\n30 120\n",
+    "out": "220\n"
+   },
+   {
+    "in": "2 5\n6 10\n5 7\n",
+    "out": "7\n"
+   },
+   {
+    "in": "4 7\n1 1\n3 4\n4 5\n5 7\n",
+    "out": "9\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "lcs",
+  "title": "Longest common subsequence",
+  "subjectId": "algo",
+  "difficulty": "hard",
+  "statement": "Read two words, one per line. Print the length of their longest common subsequence.",
+  "solution": "a=input().strip()\nb=input().strip()\nL=[[0]*(len(b)+1) for _ in range(len(a)+1)]\nfor i in range(len(a)):\n    for j in range(len(b)): L[i+1][j+1]=L[i][j]+1 if a[i]==b[j] else max(L[i][j+1],L[i+1][j])\nprint(L[-1][-1])",
+  "tests": [
+   {
+    "in": "ABCBDAB\nBDCABA\n",
+    "out": "4\n"
+   },
+   {
+    "in": "abc\nxyz\n",
+    "out": "0\n"
+   },
+   {
+    "in": "programming\ngaming\n",
+    "out": "6\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "activity",
+  "title": "Activity selection",
+  "subjectId": "algo",
+  "difficulty": "medium",
+  "statement": "Read `n`, then `n` lines `start finish`. One person does one activity at a time; an activity may start exactly when another finishes. Print the largest number of activities.",
+  "solution": "a=sorted((tuple(map(int,input().split())) for _ in range(int(input()))),key=lambda x:(x[1],x[0]))\nend=-10**18\nc=0\nfor s,f in a:\n    if s>=end:\n        c+=1\n        end=f\nprint(c)",
+  "tests": [
+   {
+    "in": "6\n1 2\n3 4\n0 6\n5 7\n8 9\n5 9\n",
+    "out": "4\n"
+   },
+   {
+    "in": "3\n1 10\n2 3\n3 4\n",
+    "out": "2\n"
+   },
+   {
+    "in": "1\n5 6\n",
+    "out": "1\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "fcfs",
+  "title": "FCFS average waiting time",
+  "subjectId": "os",
+  "difficulty": "medium",
+  "statement": "All processes arrive at time 0. Read `n`, then `n` burst times. Print the average waiting time under **FCFS** with exactly 2 decimal places.",
+  "solution": "n=int(input())\nt=w=0\nfor b in map(int,input().split()):\n    w+=t\n    t+=b\nprint(f'{w/n:.2f}')",
+  "tests": [
+   {
+    "in": "3\n24 3 3\n",
+    "out": "17.00\n"
+   },
+   {
+    "in": "3\n3 3 24\n",
+    "out": "3.00\n"
+   },
+   {
+    "in": "1\n10\n",
+    "out": "0.00\n",
+    "hidden": true
+   },
+   {
+    "in": "4\n5 8 2 6\n",
+    "out": "8.25\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "round-robin",
+  "title": "Round Robin scheduling",
+  "subjectId": "os",
+  "difficulty": "hard",
+  "statement": "All processes arrive at time 0 in the order P1, P2, … Read `n q`, then `n` burst times. Run Round Robin with quantum `q` and print the **waiting time** of each process on one line, separated by spaces.",
+  "solution": "from collections import deque\nn,q=map(int,input().split())\nb=list(map(int,input().split()))\nr=b[:]\nd=deque(range(n))\nt=0\nw=[0]*n\nwhile d:\n    i=d.popleft()\n    x=min(q,r[i])\n    t+=x\n    r[i]-=x\n    if r[i]: d.append(i)\n    else: w[i]=t-b[i]\nprint(*w)",
+  "tests": [
+   {
+    "in": "3 4\n24 3 3\n",
+    "out": "6 4 7\n"
+   },
+   {
+    "in": "2 2\n4 3\n",
+    "out": "2 4\n"
+   },
+   {
+    "in": "4 3\n5 9 1 6\n",
+    "out": "7 12 6 12\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "lru",
+  "title": "LRU page faults",
+  "subjectId": "os",
+  "difficulty": "hard",
+  "statement": "Read the number of frames `f` and the count `n`, then `n` page numbers. Print the number of page faults under **LRU**.",
+  "solution": "f,n=map(int,input().split())\nm=[]\nc=0\nfor p in input().split():\n    if p in m: m.remove(p)\n    else:\n        c+=1\n        if len(m)==f: m.pop(0)\n    m.append(p)\nprint(c)",
+  "tests": [
+   {
+    "in": "3 6\n7 0 1 2 0 3\n",
+    "out": "5\n"
+   },
+   {
+    "in": "3 12\n1 2 3 4 1 2 5 1 2 3 4 5\n",
+    "out": "10\n"
+   },
+   {
+    "in": "1 4\n1 1 2 1\n",
+    "out": "3\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "subnet",
+  "title": "Network address of an IP",
+  "subjectId": "cn",
+  "difficulty": "medium",
+  "statement": "Read an address such as `192.168.1.100/26`. Print the network address, then the number of usable hosts, on two lines. The prefix is between 8 and 30.",
+  "solution": "a,p=input().strip().split('/')\np=int(p)\nn=0\nfor x in a.split('.'): n=n*256+int(x)\nn=n>>(32-p)<<(32-p)\nprint('.'.join(str(n>>s&255) for s in(24,16,8,0)))\nprint(2**(32-p)-2)",
+  "tests": [
+   {
+    "in": "192.168.1.100/26\n",
+    "out": "192.168.1.64\n62\n"
+   },
+   {
+    "in": "10.5.77.9/8\n",
+    "out": "10.0.0.0\n16777214\n"
+   },
+   {
+    "in": "172.16.35.123/20\n",
+    "out": "172.16.32.0\n4094\n",
+    "hidden": true
+   },
+   {
+    "in": "192.168.1.6/30\n",
+    "out": "192.168.1.4\n2\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "to-binary",
+  "title": "Decimal to binary",
+  "subjectId": "ict",
+  "difficulty": "easy",
+  "statement": "Read a non-negative integer and print it in binary. Do the repeated division yourself.",
+  "solution": "n=int(input())\ns=''\nwhile n:\n    s=str(n%2)+s\n    n//=2\nprint(s or 0)",
+  "tests": [
+   {
+    "in": "13\n",
+    "out": "1101\n"
+   },
+   {
+    "in": "0\n",
+    "out": "0\n"
+   },
+   {
+    "in": "255\n",
+    "out": "11111111\n",
+    "hidden": true
+   },
+   {
+    "in": "1024\n",
+    "out": "10000000000\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "twos-complement",
+  "title": "Two's complement in 8 bits",
+  "subjectId": "coal",
+  "difficulty": "medium",
+  "statement": "Read an integer from -128 to 127 and print its 8-bit two's complement form.",
+  "solution": "print(format(int(input())&255,'08b'))",
+  "tests": [
+   {
+    "in": "-5\n",
+    "out": "11111011\n"
+   },
+   {
+    "in": "18\n",
+    "out": "00010010\n"
+   },
+   {
+    "in": "-128\n",
+    "out": "10000000\n",
+    "hidden": true
+   },
+   {
+    "in": "-1\n",
+    "out": "11111111\n",
+    "hidden": true
+   },
+   {
+    "in": "0\n",
+    "out": "00000000\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "truth-table",
+  "title": "Truth table of p → q",
+  "subjectId": "discrete",
+  "difficulty": "easy",
+  "statement": "There is no input. Print the truth table of p → q with 1 for true and 0 for false, in the order `1 1`, `1 0`, `0 1`, `0 0`. Each line is `p q result`.",
+  "solution": "for p,q in((1,1),(1,0),(0,1),(0,0)): print(p,q,int(not p or q))",
+  "tests": [
+   {
+    "in": "",
+    "out": "1 1 1\n1 0 0\n0 1 1\n0 0 1\n"
+   }
+  ]
+ },
+ {
+  "_id": "gcd",
+  "title": "Greatest common divisor",
+  "subjectId": "discrete",
+  "difficulty": "easy",
+  "statement": "Read two positive integers and print their GCD, using Euclid's algorithm: gcd(a, b) = gcd(b, a mod b).",
+  "solution": "a,b=map(int,input().split())\nwhile b: a,b=b,a%b\nprint(a)",
+  "tests": [
+   {
+    "in": "12 18\n",
+    "out": "6\n"
+   },
+   {
+    "in": "17 5\n",
+    "out": "1\n"
+   },
+   {
+    "in": "1000000 250\n",
+    "out": "250\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "dfa-01",
+  "title": "Simulate a DFA",
+  "subjectId": "toa",
+  "difficulty": "medium",
+  "statement": "Build a DFA that accepts binary strings ending in `01`. Read a string and print `ACCEPT` or `REJECT`. Read the string once from left to right and keep only the current state.",
+  "solution": "t={'A':'BA','B':'BC','C':'BA'}\ns='A'\nfor c in input().strip(): s=t[s][int(c)]\nprint('ACCEPT' if s=='C' else 'REJECT')",
+  "tests": [
+   {
+    "in": "1101\n",
+    "out": "ACCEPT\n"
+   },
+   {
+    "in": "10\n",
+    "out": "REJECT\n"
+   },
+   {
+    "in": "01\n",
+    "out": "ACCEPT\n",
+    "hidden": true
+   },
+   {
+    "in": "0\n",
+    "out": "REJECT\n",
+    "hidden": true
+   },
+   {
+    "in": "0101011\n",
+    "out": "REJECT\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "mean-median",
+  "title": "Mean and median",
+  "subjectId": "probability",
+  "difficulty": "easy",
+  "statement": "Read `n`, then `n` integers. Print the mean and then the median, each with exactly 2 decimal places, on two lines.",
+  "solution": "n=int(input())\na=sorted(map(int,input().split()))\nprint(f'{sum(a)/n:.2f}')\nprint(f'{(a[n//2]+a[(n-1)//2])/2:.2f}')",
+  "tests": [
+   {
+    "in": "5\n3 7 7 2 11\n",
+    "out": "6.00\n7.00\n"
+   },
+   {
+    "in": "4\n1 2 3 4\n",
+    "out": "2.50\n2.50\n"
+   },
+   {
+    "in": "1\n9\n",
+    "out": "9.00\n9.00\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "tokenizer",
+  "title": "Count the tokens",
+  "subjectId": "compiler",
+  "difficulty": "hard",
+  "statement": "Read one line of simple C code. Tokens are identifiers or keywords (letters, digits, `_`, not starting with a digit), whole numbers, the two-character operators `==`, `<=`, `>=`, `!=`, `&&`, `||`, `++`, `--`, and any other single character that is not a space.\n\nUse the longest match and print the number of tokens.",
+  "solution": "import re\nprint(len(re.findall(r'[A-Za-z_]\\w*|\\d+|==|<=|>=|!=|&&|\\|\\||\\+\\+|--|\\S',input())))",
+  "tests": [
+   {
+    "in": "int x = a + 10;\n",
+    "out": "7\n"
+   },
+   {
+    "in": "if(a<=b&&c!=d)i++;\n",
+    "out": "13\n"
+   },
+   {
+    "in": "x=x1+22*(y-3);\n",
+    "out": "12\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "confusion",
+  "title": "Precision and recall",
+  "subjectId": "ml",
+  "difficulty": "easy",
+  "statement": "Read `TP FP FN TN`. Print accuracy, precision and recall on one line with exactly 2 decimal places each. No denominator is zero.",
+  "solution": "a,b,c,d=map(int,input().split())\nprint(f'{(a+d)/(a+b+c+d):.2f} {a/(a+b):.2f} {a/(a+c):.2f}')",
+  "tests": [
+   {
+    "in": "40 10 20 30\n",
+    "out": "0.70 0.80 0.67\n"
+   },
+   {
+    "in": "9 1 3 87\n",
+    "out": "0.96 0.90 0.75\n"
+   },
+   {
+    "in": "50 50 50 50\n",
+    "out": "0.50 0.50 0.50\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "minimax",
+  "title": "Minimax with depth 2",
+  "subjectId": "ai",
+  "difficulty": "medium",
+  "statement": "MAX moves first, then MIN. Read `n`, the number of moves of MAX. Each of the next `n` lines has the leaf values that MIN can choose from. Print the value that MAX gets.",
+  "solution": "print(max(min(map(int,input().split())) for _ in range(int(input()))))",
+  "tests": [
+   {
+    "in": "2\n3 5\n2 9\n",
+    "out": "3\n"
+   },
+   {
+    "in": "3\n3 12 8\n2 4 6\n14 5 2\n",
+    "out": "3\n"
+   },
+   {
+    "in": "1\n-4 7\n",
+    "out": "-4\n",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "_id": "sql-select",
+  "title": "SQL: filter and sort",
+  "subjectId": "db",
+  "difficulty": "easy",
+  "statement": "Show the `name` and `gpa` of students with a GPA above 3.0, highest GPA first.\n\nTables:\n- `departments(id, name)`\n- `students(id, name, dept_id, semester, gpa)`\n- `enrollments(student_id, course, marks)`",
+  "solution": "SELECT name, gpa FROM students WHERE gpa > 3.0 ORDER BY gpa DESC;",
+  "setup": "CREATE TABLE departments(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER, semester INTEGER, gpa REAL);\nCREATE TABLE enrollments(student_id INTEGER, course TEXT, marks INTEGER);\nINSERT INTO departments VALUES(1,'CS'),(2,'SE'),(3,'AI');\nINSERT INTO students VALUES(1,'Ayesha',1,3,3.8),(2,'Bilal',1,5,2.9),(3,'Sana',2,3,3.5),(4,'Hamza',2,1,3.1),(5,'Zara',1,3,3.4),(6,'Omar',NULL,1,2.4);\nINSERT INTO enrollments VALUES(1,'DB',91),(1,'OS',84),(2,'DB',58),(3,'DB',77),(5,'OS',66),(5,'DB',72);",
+  "sql": true,
+  "tests": [
+   {
+    "in": "",
+    "out": "Ayesha|3.8\nSana|3.5\nZara|3.4\nHamza|3.1\n"
+   }
+  ]
+ },
+ {
+  "_id": "sql-join",
+  "title": "SQL: join two tables",
+  "subjectId": "db",
+  "difficulty": "easy",
+  "statement": "Show each student's `name` with the department name, ordered by student name. Leave out students without a department.\n\nTables:\n- `departments(id, name)`\n- `students(id, name, dept_id, semester, gpa)`\n- `enrollments(student_id, course, marks)`",
+  "solution": "SELECT s.name, d.name FROM students s JOIN departments d ON d.id = s.dept_id ORDER BY s.name;",
+  "setup": "CREATE TABLE departments(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER, semester INTEGER, gpa REAL);\nCREATE TABLE enrollments(student_id INTEGER, course TEXT, marks INTEGER);\nINSERT INTO departments VALUES(1,'CS'),(2,'SE'),(3,'AI');\nINSERT INTO students VALUES(1,'Ayesha',1,3,3.8),(2,'Bilal',1,5,2.9),(3,'Sana',2,3,3.5),(4,'Hamza',2,1,3.1),(5,'Zara',1,3,3.4),(6,'Omar',NULL,1,2.4);\nINSERT INTO enrollments VALUES(1,'DB',91),(1,'OS',84),(2,'DB',58),(3,'DB',77),(5,'OS',66),(5,'DB',72);",
+  "sql": true,
+  "tests": [
+   {
+    "in": "",
+    "out": "Ayesha|CS\nBilal|CS\nHamza|SE\nSana|SE\nZara|CS\n"
+   }
+  ]
+ },
+ {
+  "_id": "sql-group",
+  "title": "SQL: group and count",
+  "subjectId": "db",
+  "difficulty": "medium",
+  "statement": "Show each department name with its number of students, **including departments with 0 students**, ordered by department name.\n\nTables:\n- `departments(id, name)`\n- `students(id, name, dept_id, semester, gpa)`\n- `enrollments(student_id, course, marks)`",
+  "solution": "SELECT d.name, COUNT(s.id) FROM departments d LEFT JOIN students s ON s.dept_id = d.id GROUP BY d.id, d.name ORDER BY d.name;",
+  "setup": "CREATE TABLE departments(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER, semester INTEGER, gpa REAL);\nCREATE TABLE enrollments(student_id INTEGER, course TEXT, marks INTEGER);\nINSERT INTO departments VALUES(1,'CS'),(2,'SE'),(3,'AI');\nINSERT INTO students VALUES(1,'Ayesha',1,3,3.8),(2,'Bilal',1,5,2.9),(3,'Sana',2,3,3.5),(4,'Hamza',2,1,3.1),(5,'Zara',1,3,3.4),(6,'Omar',NULL,1,2.4);\nINSERT INTO enrollments VALUES(1,'DB',91),(1,'OS',84),(2,'DB',58),(3,'DB',77),(5,'OS',66),(5,'DB',72);",
+  "sql": true,
+  "tests": [
+   {
+    "in": "",
+    "out": "AI|0\nCS|3\nSE|2\n"
+   }
+  ]
+ },
+ {
+  "_id": "sql-missing",
+  "title": "SQL: find what is missing",
+  "subjectId": "db",
+  "difficulty": "medium",
+  "statement": "Show the names of students who have no enrolment at all, ordered by name.\n\nTables:\n- `departments(id, name)`\n- `students(id, name, dept_id, semester, gpa)`\n- `enrollments(student_id, course, marks)`",
+  "solution": "SELECT s.name FROM students s LEFT JOIN enrollments e ON e.student_id = s.id WHERE e.student_id IS NULL ORDER BY s.name;",
+  "setup": "CREATE TABLE departments(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER, semester INTEGER, gpa REAL);\nCREATE TABLE enrollments(student_id INTEGER, course TEXT, marks INTEGER);\nINSERT INTO departments VALUES(1,'CS'),(2,'SE'),(3,'AI');\nINSERT INTO students VALUES(1,'Ayesha',1,3,3.8),(2,'Bilal',1,5,2.9),(3,'Sana',2,3,3.5),(4,'Hamza',2,1,3.1),(5,'Zara',1,3,3.4),(6,'Omar',NULL,1,2.4);\nINSERT INTO enrollments VALUES(1,'DB',91),(1,'OS',84),(2,'DB',58),(3,'DB',77),(5,'OS',66),(5,'DB',72);",
+  "sql": true,
+  "tests": [
+   {
+    "in": "",
+    "out": "Hamza\nOmar\n"
+   }
+  ]
+ },
+ {
+  "_id": "sql-second",
+  "title": "SQL: second highest",
+  "subjectId": "db",
+  "difficulty": "hard",
+  "statement": "Show the second highest marks in the course `DB`.\n\nTables:\n- `departments(id, name)`\n- `students(id, name, dept_id, semester, gpa)`\n- `enrollments(student_id, course, marks)`",
+  "solution": "SELECT MAX(marks) FROM enrollments WHERE course = 'DB' AND marks < (SELECT MAX(marks) FROM enrollments WHERE course = 'DB');",
+  "setup": "CREATE TABLE departments(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER, semester INTEGER, gpa REAL);\nCREATE TABLE enrollments(student_id INTEGER, course TEXT, marks INTEGER);\nINSERT INTO departments VALUES(1,'CS'),(2,'SE'),(3,'AI');\nINSERT INTO students VALUES(1,'Ayesha',1,3,3.8),(2,'Bilal',1,5,2.9),(3,'Sana',2,3,3.5),(4,'Hamza',2,1,3.1),(5,'Zara',1,3,3.4),(6,'Omar',NULL,1,2.4);\nINSERT INTO enrollments VALUES(1,'DB',91),(1,'OS',84),(2,'DB',58),(3,'DB',77),(5,'OS',66),(5,'DB',72);",
+  "sql": true,
+  "tests": [
+   {
+    "in": "",
+    "out": "77\n"
+   }
+  ]
+ }
+]

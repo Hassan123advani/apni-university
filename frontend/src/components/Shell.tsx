@@ -1,0 +1,72 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { api, when } from "@/lib/api";
+import { useSession } from "@/lib/session";
+import type { Notice } from "@/lib/types";
+
+const NAV: [string, [string, string][]][] = [
+  ["Learn", [["/dashboard", "Dashboard"], ["/subjects", "Subjects"], ["/videos", "Videos"], ["/tutor", "AI tutor"]]],
+  ["Practice", [["/quiz", "Quizzes"], ["/labs", "Coding labs"], ["/compiler", "Compiler"]]],
+  ["Together", [["/mentorship", "Mentorship"], ["/sessions", "Live sessions"], ["/hackathons", "Hackathons"], ["/chat", "Chat"], ["/leaderboard", "Leaderboard"]]],
+];
+
+export function Wordmark({ light }: { light?: boolean }) {
+  return <Link href="/" className={`font-head text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>Hamjamaat</Link>;
+}
+
+function Search() {
+  const router = useRouter();
+  return <form role="search" className="min-w-0 flex-1 sm:max-w-md" onSubmit={e => { e.preventDefault(); const q = String(new FormData(e.currentTarget).get("q")).trim(); if (q) router.push("/search?q=" + encodeURIComponent(q)); }}>
+    <input name="q" type="search" aria-label="Search all topics" placeholder="Search a topic, like deadlock" className="input" />
+  </form>;
+}
+
+function Bell() {
+  const { unread, setUnread } = useSession(), [open, setOpen] = useState(false), [items, setItems] = useState<Notice[] | null>(null), path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => { if (!open) return; const f = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [open]);
+  const toggle = async () => {
+    if (open) return setOpen(false); setOpen(true); setItems(null);
+    try { setItems((await api<{ items: Notice[] }>("/notifications")).items); await api("/notifications/read", { body: {} }); setUnread(0); } catch { setItems([]); }
+  };
+  return <div className="relative">
+    <button onClick={toggle} aria-expanded={open} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} className="relative grid size-11 place-items-center rounded-md text-ink hover:bg-[#e2e8f6]">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 8H4c0-2 2-3 2-8Z" /><path d="M10 21h4" /></svg>
+      {unread > 0 && <span className="absolute right-0.5 top-0.5 min-w-5 rounded-full bg-margin px-1 text-center text-xs font-bold leading-5 text-white">{unread > 9 ? "9+" : unread}</span>}
+    </button>
+    {open && <><button aria-hidden tabIndex={-1} className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
+      <div className="sheet absolute right-0 z-40 mt-1 max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto shadow-xl">
+        {!items ? <p className="p-4 text-soft">Loading…</p> : !items.length ? <p className="p-4 text-soft">Nothing yet. You will hear here when a senior accepts your request or someone messages you.</p>
+          : <ul>{items.map(n => <li key={n._id} className="border-b border-rule last:border-0"><Link href={n.href} className={`block px-4 py-3 hover:bg-desk ${n.read ? "" : "border-l-4 border-margin"}`}><span className="block">{n.text}</span><span className="text-sm text-soft">{when(n.createdAt)}</span></Link></li>)}</ul>}
+      </div></>}
+  </div>;
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const { user, ready, slow, setUser } = useSession(), path = usePathname(), router = useRouter(), [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [path]);
+  const groups = user?.role === "admin" ? [...NAV, ["Manage", [["/admin", "Admin"]]] as [string, [string, string][]]] : NAV;
+  const nav = <nav aria-label="Main" className="grid gap-6">{groups.map(([name, items]) => <div key={name}><p className="mb-1 px-3 text-[.9375rem] text-[#b9c5ec]">{name}</p>
+    <ul>{items.map(([href, label]) => { const on = path === href || path.startsWith(href + "/"); return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`block rounded px-3 py-2 font-bold ${on ? "bg-marker text-ink-deep" : "text-white hover:bg-white/10"}`}>{label}</Link></li>; })}</ul></div>)}</nav>;
+  return <div className="min-h-dvh lg:grid lg:grid-cols-[14.5rem_1fr]">
+    <a href="#main" className="btn absolute left-2 top-2 z-50 -translate-y-20 focus:translate-y-0">Skip to the page</a>
+    <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink px-3 py-5 lg:flex"><div className="mb-7 px-3"><Wordmark light /></div>{nav}</aside>
+    <div className="min-w-0">
+      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-rule bg-white px-4 py-2 sm:gap-3 sm:px-8">
+        <button className="grid size-11 shrink-0 place-items-center rounded-md text-ink hover:bg-[#e2e8f6] lg:hidden" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu(!menu)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>{menu ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M3 6h18M3 12h18M3 18h18" />}</svg></button>
+        <Search />
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          {user ? <><span className="hidden whitespace-nowrap font-bold text-ink md:block" title="You earn points for topics, quizzes, labs and helping others">{user.points} points</span><Bell />
+            <Link href="/profile" className="grid size-10 place-items-center rounded-full bg-ink font-bold text-white" aria-label={"Your profile, " + user.name}>{user.name[0].toUpperCase()}</Link></>
+            : ready && <><Link href="/login" className="btn btn-line btn-small">Log in</Link><Link href="/signup" className="btn btn-small hidden sm:inline-flex">Create account</Link></>}
+        </div>
+      </header>
+      {menu && <div className="fixed inset-x-0 bottom-0 top-[3.8rem] z-30 overflow-y-auto bg-ink p-5 lg:hidden">{nav}{user && <button className="mt-6 px-3 py-2 font-bold text-white underline" onClick={async () => { await api("/logout", { body: {} }); setUser(null); router.push("/"); }}>Log out</button>}</div>}
+      {slow && <p role="status" className="bg-marker px-4 py-2 text-center font-bold text-ink-deep">The server is waking up. The first visit can take up to a minute.</p>}
+      <main id="main" className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-8 sm:pt-9">{children}</main>
+    </div>
+  </div>;
+}

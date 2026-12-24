@@ -1,0 +1,96 @@
+"use client";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { api, plural, semesterName, useApi, useTitle, when } from "@/lib/api";
+import { useSession } from "@/lib/session";
+import type { LabRow, Meeting, Subject, Topic, TopicRow, User, Video } from "@/lib/types";
+import { Inline, Markdown } from "@/components/Markdown";
+import { Quiz } from "@/components/Quiz";
+import { Tutor } from "@/components/Tutor";
+import { Player, VideoGrid } from "@/components/Videos";
+import { Do, Empty, Loading, Meter, NeedLogin, PageHead, Private, Problem, roleName, Tabs } from "@/components/ui";
+import { JoinButton } from "./people";
+
+type Dash = { next?: { id: string; title: string; subject: string }; subjects: { id: string; name: string; semester: number; total: number; done: number; quizzes: number; average: number | null }[]; quizzes: { _id: string; label: string; percent: number; score: number; total: number; finishedAt: string }[]; solved: number; topicsDone: number; topicsTotal: number; upcoming: Meeting[]; attended: Meeting[]; hackathons: { id: string; title: string; team: string; submitted: boolean }[] };
+export function Dashboard() { return <Private why="Log in to see your dashboard."><DashboardIn /></Private>; }
+function DashboardIn() {
+  const { user } = useSession(), { data: d, error, loading, reload } = useApi<Dash>("/dashboard"), [all, setAll] = useState(false);
+  if (loading) return <Loading />; if (!d) return error ? <Problem error={error} retry={reload} /> : null;
+  const rows = d.subjects.filter(s => all || s.semester === user!.semester || s.done || s.quizzes);
+  return <><h1>Salam, {user!.name.split(" ")[0]}</h1>
+    {d.next && <section className="mt-6 flex flex-wrap items-center justify-between gap-5 bg-ink px-5 py-6 text-white sm:px-7"><div><p className="text-[#c9d3f2]">{d.topicsDone ? "Continue with" : "Start with"} {d.next.subject}</p><p className="mt-1 font-head text-2xl font-bold">{d.next.title}</p></div><Link href={"/topics/" + d.next.id} className="btn !border-marker !bg-marker !text-ink-deep hover:!bg-[#fff09a]">Open topic</Link></section>}
+    <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">{[["Topics finished", `${d.topicsDone} of ${d.topicsTotal}`], ["Labs solved", d.solved], ["Points", user!.points], ["Days in a row", user!.streak]].map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-2xl font-bold text-ink">{v}</dd></div>)}</dl>
+    <div className="mt-10 grid gap-10 xl:grid-cols-[1.7fr_1fr]"><section><div className="mb-3 flex items-baseline justify-between gap-4"><h2>Progress by subject</h2><button className="link" onClick={() => setAll(!all)}>{all ? "Only mine" : "Show all subjects"}</button></div>
+      <ul className="sheet">{rows.map(s => <li key={s.id} className="grid items-center gap-x-5 gap-y-2 border-b border-rule px-4 py-3.5 last:border-0 sm:grid-cols-[1fr_9rem_9rem]"><Link href={"/subjects/" + s.id} className="font-bold text-ink hover:underline">{s.name}</Link><div><Meter value={s.done} total={s.total} label={s.name + " progress"} /><p className="mt-1 text-sm text-soft">{s.done} of {s.total} topics</p></div><p className="text-soft">{s.average === null ? "No quiz yet" : <>Quiz average <strong className="text-text">{s.average}%</strong></>}</p></li>)}</ul></section>
+      <div className="grid content-start gap-9">
+        <section><h2 className="mb-3">Coming up</h2>{d.upcoming.length ? <ul className="grid gap-4">{d.upcoming.map(m => <li key={m._id} className="border-l-[3px] border-[#eeb3c4] pl-4"><p className="font-bold">{m.title}</p><p className="text-soft">{when(m.startsAt)} with {m.hostName}</p><JoinButton id={m._id} className="btn btn-small mt-2" /></li>)}</ul> : <p className="text-soft">No sessions booked. <Link href="/mentorship" className="link">Ask a senior</Link> or <Link className="link" href="/sessions">join a session</Link>.</p>}</section>
+        <section><h2 className="mb-3">Recent quizzes</h2>{d.quizzes.length ? <ul>{d.quizzes.map(q => <li key={q._id} className="flex justify-between gap-4 border-b border-rule py-2"><span>{q.label}</span><strong className="shrink-0 tabular-nums text-ink">{q.score}/{q.total}</strong></li>)}</ul> : <p className="text-soft">Your scores will show here. <Link href="/quiz" className="link">Take a quiz</Link></p>}</section>
+        {d.attended.length > 0 && <section><h2 className="mb-3">Sessions attended</h2><ul>{d.attended.map(m => <li key={m._id} className="border-b border-rule py-2">{m.title}<span className="block text-sm text-soft">{when(m.startsAt)}</span></li>)}</ul></section>}
+        {d.hackathons.length > 0 && <section><h2 className="mb-3">Hackathons</h2><ul>{d.hackathons.map(h => <li key={h.id} className="border-b border-rule py-2"><Link className="link" href={"/hackathons/" + h.id}>{h.title}</Link><span className="block text-sm text-soft">Team {h.team}, {h.submitted ? "project submitted" : "not submitted yet"}</span></li>)}</ul></section>}
+      </div></div></>;
+}
+
+export function Subjects() {
+  const { user } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects");
+  if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
+  const terms = [...new Set(data.subjects.map(s => s.semester))].sort((a, b) => a - b);
+  return <><PageHead title="Subjects">Every course of the degree in the usual order. Open one to see its topics.</PageHead>
+    <div className="grid gap-9">{terms.map(n => <section key={n} aria-labelledby={"s" + n}><h2 id={"s" + n} className="mb-3">{user?.semester === n ? <span className="mark">{semesterName(n)}</span> : semesterName(n)}</h2>
+      <ul className="grid border-l border-t border-rule bg-white sm:grid-cols-2 lg:grid-cols-3">{data.subjects.filter(s => s.semester === n).map(s => <li key={s._id} className="border-b border-r border-rule"><Link href={"/subjects/" + s._id} className="group flex h-full flex-col p-5 hover:bg-[#f7f9fe]"><span className="font-head text-lg font-bold leading-snug text-ink group-hover:underline">{s.name}</span><span className="mt-1.5 grow text-soft">{s.description}</span><span className="mt-4 block text-[.9375rem]">{s.done ? `${s.done} of ${s.topics} topics done` : plural(s.topics, "topic")}</span>{s.done > 0 && <span className="mt-1.5 block"><Meter value={s.done} total={s.topics} label={s.name + " progress"} /></span>}</Link></li>)}</ul></section>)}</div></>;
+}
+
+export function SubjectView({ id }: { id: string }) {
+  const { data, error, loading, reload } = useApi<{ subject: Subject; topics: TopicRow[]; labs: LabRow[] }>("/subjects/" + encodeURIComponent(id)), { user } = useSession(), [quiz, setQuiz] = useState(false);
+  useTitle(data?.subject.name);
+  if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
+  const { subject: s, topics, labs } = data;
+  return <><p className="mb-2"><Link className="link" href="/subjects">All subjects</Link></p><PageHead title={s.name} action={topics.length > 0 && !quiz && <button className="btn" onClick={() => setQuiz(true)}>Quiz on the whole subject</button>}>{s.description} {semesterName(s.semester)}{s.code && `, ${s.code}`}{/\d/.test(s.credits) && `, ${s.credits} credit hours`}.</PageHead>
+    {quiz && (user ? <div className="mb-10"><Quiz setup={{ subjectId: s._id, count: 15, timed: true }} exit={() => { setQuiz(false); void reload(); }} /></div> : <NeedLogin why="Log in to take a quiz." />)}
+    <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]"><section><h2 className="mb-3">Topics</h2>{topics.length ? <ol className="sheet">{topics.map((t, i) => <li key={t._id} className="border-b border-rule last:border-0"><Link href={"/topics/" + t._id} className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 hover:bg-[#f7f9fe]"><span className="text-soft">{i + 1}</span><span><span className="font-bold text-ink group-hover:underline">{t.title}</span><span className="block text-soft">Notes, {plural(t.questions, "important question")}{t.videos > 0 && `, ${plural(t.videos, "video")}`}</span></span>{t.done && <span className="font-bold text-right">Done</span>}</Link></li>)}</ol> : <Empty>No topics here yet. An admin can add them.</Empty>}</section>
+      <section><h2 className="mb-3">Lab practice</h2>{labs.length ? <ul>{labs.map(l => <li key={l._id} className="flex justify-between gap-3 border-b border-rule py-2.5"><Link className="link" href={"/labs/" + l._id}>{l.title}</Link><span className="capitalize text-soft">{l.difficulty}</span></li>)}</ul> : <p className="text-soft">This subject has no coding labs. <Link className="link" href="/labs">See all labs</Link></p>}</section></div></>;
+}
+
+type TopicData = { topic: Topic; subject: Subject; videos: Video[]; mcqs: number; done: boolean; siblings: { _id: string; title: string; done: boolean }[] };
+export function TopicView({ id }: { id: string }) {
+  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id)), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "quiz" | "tutor">("notes"), [playing, setPlaying] = useState(0);
+  useEffect(() => { setTab("notes"); setPlaying(0); }, [id]); useTitle(data?.topic.title);
+  if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
+  const { topic: t, subject: s, videos, mcqs, done, siblings } = data, at = siblings.findIndex(x => x._id === t._id), next = siblings[at + 1], video = videos[playing];
+  const mark = async (value: boolean) => { const r = await api<{ gain: number }>(`/topics/${t._id}/done`, { body: { done: value } }); await reload(); if (r.gain) toast(`Topic finished. +${r.gain} points`); void refresh(); };
+  return <><p className="mb-2"><Link className="link" href={"/subjects/" + s._id}>{s.name}</Link></p><h1 className="mb-6">{t.title}</h1>
+    <div className="grid gap-9 xl:grid-cols-[1fr_15rem]"><div className="min-w-0">
+      <Tabs label="Parts of this topic" value={tab} set={setTab} items={[["notes", "Notes"], ["questions", `Important questions (${t.questions.length})`], ["videos", `Videos (${videos.length})`], ["quiz", `Quiz (${mcqs})`], ["tutor", "Ask the tutor"]]} />
+      {tab === "notes" && <article className="sheet relative px-4 py-6 sm:py-8 sm:pl-16 sm:pr-8 sm:before:absolute sm:before:inset-y-0 sm:before:left-10 sm:before:w-0.5 sm:before:bg-[#eeb3c4]"><Markdown>{t.notes}</Markdown></article>}
+      {tab === "questions" && (t.questions.length ? <><p className="mb-4 text-soft">Try to answer first, then open it and compare.</p><div className="sheet">{t.questions.map((q, i) => <details key={i} className="group border-b border-rule px-4 py-4 last:border-0 sm:px-6"><summary className="max-w-[68ch] text-lg font-bold marker:text-margin"><span className="mark"><Inline text={q.q} /></span></summary><div className="mt-3 pl-1"><Markdown>{q.a}</Markdown></div></details>)}</div></> : <Empty>No important questions here yet.</Empty>)}
+      {tab === "videos" && <>{video && <><Player key={video._id} v={video} /><p className="mt-3 text-lg font-bold">{video.title}</p>{video.channel && <p className="text-soft">By {video.channel}</p>}</>}
+        {videos.length > 1 && <ul className="mt-5 grid gap-2">{videos.map((v, i) => i !== playing && <li key={v._id}><button className="link text-left" onClick={() => setPlaying(i)}>{v.title}</button>{v.channel && <span className="text-soft"> by {v.channel}</span>}</li>)}</ul>}
+        <p className="mt-6">{!videos.length && "No video chosen for this topic yet. "}<a className="link" target="_blank" rel="noopener noreferrer" href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(`${t.title} ${s.name} lecture in Urdu Hindi`)}>Find lectures in Urdu or Hindi on YouTube</a></p></>}
+      {tab === "quiz" && (!user ? <NeedLogin why="Log in to take this quiz." /> : mcqs ? <Quiz key={t._id} setup={{ topicId: t._id, count: 10 }} exit={() => setTab("notes")} /> : <Empty>No quiz here yet.</Empty>)}
+      {tab === "tutor" && (user ? <Tutor topicId={t._id} starters={[`Explain ${t.title} with a simple example`, `What do examiners ask about ${t.title}?`, "Test me with one question"]} /> : <NeedLogin why="Log in to ask the tutor." />)}
+      {(tab === "notes" || tab === "questions" || tab === "videos") && <div className="mt-7 flex flex-wrap items-center gap-3">{user && (done ? <Do className="btn btn-line" run={() => mark(false)}>Done. Mark as not done</Do> : <Do run={() => mark(true)}>Mark as done</Do>)}{next && <Link className="btn btn-line" href={"/topics/" + next._id}>Next: {next.title}</Link>}</div>}
+    </div>
+      <nav aria-label="Topics in this subject" className="xl:sticky xl:top-24 xl:self-start"><h2 className="mb-2 !text-base">In this subject</h2><ol>{siblings.map(x => <li key={x._id}><Link aria-current={x._id === t._id ? "page" : undefined} href={"/topics/" + x._id} className={`block border-l-[3px] py-1.5 pl-3 ${x._id === t._id ? "border-ink font-bold text-ink" : "border-rule hover:text-ink hover:underline"}`}>{x.title}{x.done && <span className="font-bold text-right"> (done)</span>}</Link></li>)}</ol></nav></div></>;
+}
+
+export function VideosView() {
+  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos" + (subject ? "?subject=" + encodeURIComponent(subject) : "")), subjects = useApi<{ subjects: Subject[] }>("/subjects"), [topic, setTopic] = useState(""), [show, setShow] = useState(24);
+  useEffect(() => { setTopic(""); setShow(24); }, [subject]);
+  const topics = subject ? [...new Map(data?.videos.map(v => [v.topicId, v.topicTitle])).entries()] : [], list = data?.videos.filter(v => !topic || v.topicId === topic) || [];
+  return <><PageHead title="Video lectures">Chosen lectures for each topic. They play here, without leaving the site.</PageHead>
+    <div className="mb-7 flex flex-wrap gap-3"><select aria-label="Subject" className="input sm:!w-72" value={subject} onChange={e => router.replace("/videos" + (e.target.value ? "?subject=" + e.target.value : ""), { scroll: false })}><option value="">All subjects</option>{subjects.data?.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>
+      {subject && <select aria-label="Topic" className="input sm:!w-72" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All topics</option>{topics.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</div>
+    {loading ? <Loading /> : !data ? error && <Problem error={error} retry={reload} /> : list.length ? <><VideoGrid videos={list.slice(0, show)} topic />{list.length > show && <button className="btn btn-line mt-8" onClick={() => setShow(show + 24)}>Show more videos</button>}</> : <Empty>No videos for this choice yet.</Empty>}</>;
+}
+
+export function SearchView() {
+  const q = useSearchParams().get("q") || "", { data, error, loading, reload } = useApi<{ results: { id: string; title: string; subject: string; excerpt: string }[] }>(q ? "/search?q=" + encodeURIComponent(q) : null);
+  return <><PageHead title={q ? `Results for “${q}”` : "Search"} />{!q ? <Empty>Type a topic name in the box above.</Empty> : loading ? <Loading what="Searching" /> : !data ? error && <Problem error={error} retry={reload} /> : data.results.length ? <ul className="sheet">{data.results.map(r => <li key={r.id} className="border-b border-rule last:border-0"><Link href={"/topics/" + r.id} className="group block px-5 py-4 hover:bg-[#f7f9fe]"><span className="text-lg font-bold text-ink group-hover:underline">{r.title}</span><span className="block text-soft">{r.subject}</span><span className="mt-1 block max-w-[75ch]">{r.excerpt}…</span></Link></li>)}</ul> : <Empty>Nothing matches. Try one word, like “paging” or “joins”, or <Link href="/tutor" className="link">ask the tutor</Link>.</Empty>}</>;
+}
+
+export function Leaderboard() {
+  const { user } = useSession(), router = useRouter(), [mine, setMine] = useState(false), { data, error, loading, reload } = useApi<{ users: User[]; me: { rank: number; points: number } | null }>("/leaderboard" + (mine ? "?university=1" : ""));
+  return <><PageHead title="Leaderboard">Points come from finished topics (5), correct quiz answers (1 each), labs (10 to 30), helping juniors (15) and hackathons (20 to 100).</PageHead>
+    {user && <Tabs label="Which students" value={mine ? "uni" : "all"} set={v => setMine(v === "uni")} items={[["all", "Everyone"], ["uni", user.university]]} />}{data?.me && <p className="mb-4 text-lg">You are number <strong className="text-ink">{data.me.rank}</strong> with {plural(data.me.points, "point")}.</p>}
+    {loading ? <Loading /> : !data ? error && <Problem error={error} retry={reload} /> : data.users.length ? <ol className="sheet">{data.users.map((u, i) => <li key={u.id} className={`grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 border-b border-rule px-4 py-3 last:border-0 ${u.id === user?.id ? "bg-[#fff6c4]" : ""}`}><span className="text-lg font-bold tabular-nums text-soft">{i + 1}</span><span className="min-w-0"><strong className="text-ink">{u.name}</strong> {u.mentor && <span className="tag">{roleName("senior")}</span>}<span className="block text-soft">{u.university}, {semesterName(u.semester).toLowerCase()}</span></span><span className="flex items-center gap-4"><strong className="tabular-nums">{u.points}</strong>{user && u.id !== user.id && <Do className="btn btn-line btn-small max-sm:!hidden" run={async () => router.push("/chat?room=" + encodeURIComponent((await api<{ id: string }>("/rooms/dm", { body: { userId: u.id } })).id))}>Message</Do>}</span></li>)}</ol> : <Empty>No students yet. Finish a topic to be the first.</Empty>}</>;
+}

@@ -1,0 +1,884 @@
+[
+ {
+  "topicId": "pf.variables-data-types-and-input-output",
+  "ref": "vLnPwxZdW4Y",
+  "title": "C++ Tutorial for Beginners - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "pf.variables-data-types-and-input-output",
+  "ref": "zOjov-2OZ0E",
+  "title": "Introduction to Programming and Computer Science - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "pf.variables-data-types-and-input-output",
+  "ref": "KJgsSFOSQv0",
+  "title": "C Programming Tutorial for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "pf.functions-and-recursion",
+  "ref": "IJDJ0kBx2LM",
+  "title": "Recursion in Programming - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "pf.pointers-and-dynamic-memory",
+  "ref": "zuegQmMdy8M",
+  "title": "Pointers in C / C++ [Full Course]",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "ict.computer-organization-basics",
+  "ref": "O5nskjZ_GoI",
+  "title": "Early Computing: Crash Course Computer Science #1",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "ict.computer-organization-basics",
+  "ref": "FZGugFqdr60",
+  "title": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "ict.number-systems-and-data-representation",
+  "ref": "1GSjbWt0c9M",
+  "title": "Representing Numbers and Letters with Binary: Crash Course Computer Science #4",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "ict.software-operating-systems-and-networks",
+  "ref": "26QPDBe-NB8",
+  "title": "Operating Systems: Crash Course Computer Science #18",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "calculus.functions-limits-and-continuity",
+  "ref": "HfACrKJ_Y2w",
+  "title": "Calculus 1 - Full College Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "calculus.functions-limits-and-continuity",
+  "ref": "WUvTyaaNkzM",
+  "title": "The essence of calculus",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "calculus.derivatives-and-their-rules",
+  "ref": "9vKqVkMQHKk",
+  "title": "The paradox of the derivative | Chapter 2, Essence of calculus",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "calculus.integration",
+  "ref": "rfG8ce4nNh0",
+  "title": "Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "oop.classes-objects-and-encapsulation",
+  "ref": "wN0x9eZLix4",
+  "title": "Object Oriented Programming (OOP) in C++ Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "oop.classes-objects-and-encapsulation",
+  "ref": "pTB0EiLXUC8",
+  "title": "Object-Oriented Programming, Simplified",
+  "channel": "Programming with Mosh"
+ },
+ {
+  "topicId": "oop.inheritance",
+  "ref": "77eueMbWI0Y",
+  "title": "C++ Tutorial: Inheritance, Polymorphism, Virtual Functions, Abstract Base Class (Updated!)",
+  "channel": "Professor Hank Stalica"
+ },
+ {
+  "topicId": "oop.polymorphism-and-virtual-functions",
+  "ref": "R5qd8X64szs",
+  "title": "Polymorphism in C++ and Virtual Functions / Methods | CPP Video Tutorial",
+  "channel": "LearningLad"
+ },
+ {
+  "topicId": "discrete.propositional-logic",
+  "ref": "AVl3wK2yTEc",
+  "title": "Propositional Logic: The Complete Crash Course",
+  "channel": "TrevTutor"
+ },
+ {
+  "topicId": "discrete.propositional-logic",
+  "ref": "uC03T2w6F-M",
+  "title": "Truth Table - Discrete Mathematics Propositional Logic (1.1) -اردو / हिंदी",
+  "channel": "Digital Debug"
+ },
+ {
+  "topicId": "discrete.propositional-logic",
+  "ref": "rdXw7Ps9vxc",
+  "title": "Intro to Discrete Math - Welcome to the Course!",
+  "channel": "Dr. Trefor Bazett"
+ },
+ {
+  "topicId": "discrete.counting-permutations-and-induction",
+  "ref": "vuM3kkwINZw",
+  "title": "Proof by Mathematical Induction (5.1.1)",
+  "channel": "SawFin Mathematics"
+ },
+ {
+  "topicId": "discrete.counting-permutations-and-induction",
+  "ref": "fzZH9HdJLlc",
+  "title": "Counting, Induction, Probability | Discrete Structures | Unit 1-4 | UGC NET Computer Science",
+  "channel": "Computer Science Brainery"
+ },
+ {
+  "topicId": "dld.logic-gates-and-boolean-algebra",
+  "ref": "gI-qXk7XojA",
+  "title": "Boolean Logic & Logic Gates: Crash Course Computer Science #3",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "dld.karnaugh-maps",
+  "ref": "RO5alU6PpSU",
+  "title": "Introduction to Karnaugh Maps - Combinational Logic Circuits, Functions, & Truth Tables",
+  "channel": "The Organic Chemistry Tutor"
+ },
+ {
+  "topicId": "dld.karnaugh-maps",
+  "ref": "k_gavfON5uA",
+  "title": "4 Variable Karnaugh Map (Part 1)",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "dld.combinational-circuits",
+  "ref": "aLUY-s7LSns",
+  "title": "Half Adder",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "dld.combinational-circuits",
+  "ref": "RK3P9L2ZXk4",
+  "title": "Full Adder",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "dld.flip-flops-counters-and-registers",
+  "ref": "HZg7fNu-l24",
+  "title": "Introduction to SR Flip Flop",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "dld.flip-flops-counters-and-registers",
+  "ref": "m1QBxTeVaNs",
+  "title": "Difference between Latch and Flip Flop",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "dld.flip-flops-counters-and-registers",
+  "ref": "dnfXXpW7tIw",
+  "title": "Introduction to D flip flop",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "dsa.complexity-and-big-o",
+  "ref": "v4cd1O4zkGw",
+  "title": "Big O Notation",
+  "channel": "HackerRank"
+ },
+ {
+  "topicId": "dsa.complexity-and-big-o",
+  "ref": "8hly31xKli0",
+  "title": "Algorithms and Data Structures Tutorial - Full Course for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "dsa.linked-lists",
+  "ref": "Hj_rA0dhr2I",
+  "title": "Linked Lists for Technical Interviews - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "dsa.stacks-and-queues",
+  "ref": "RBSGKlAvoiM",
+  "title": "Data Structures Easy to Advanced Course - Full Tutorial from a Google Engineer",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "dsa.trees-and-binary-search-trees",
+  "ref": "oSWTXtMglKE",
+  "title": "Data Structures: Trees",
+  "channel": "HackerRank"
+ },
+ {
+  "topicId": "dsa.sorting",
+  "ref": "kPRA0W1kECg",
+  "title": "15 Sorting Algorithms in 6 Minutes",
+  "channel": "Timo Bingmann"
+ },
+ {
+  "topicId": "dsa.graph-traversal-and-hashing",
+  "ref": "tWVWeAqZ0WU",
+  "title": "Graph Algorithms for Technical Interviews - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "dsa.graph-traversal-and-hashing",
+  "ref": "KyUTuwz_b7Q",
+  "title": "Hash Tables and Hash Functions",
+  "channel": "Computer Science Lessons"
+ },
+ {
+  "topicId": "coal.processor-registers-and-the-instruction-cycle",
+  "ref": "FZGugFqdr60",
+  "title": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "coal.processor-registers-and-the-instruction-cycle",
+  "ref": "JdwTSyzWGe4",
+  "title": "8086/8088 Assembly Language: CPU Registers and Move Instructions",
+  "channel": "PCRetroProgrammer"
+ },
+ {
+  "topicId": "coal.assembly-instructions-and-addressing-modes",
+  "ref": "G1XgRKe0H0Y",
+  "title": "MOV ,ADD, SUB Instruction |8086 instruction set with emu 8086 | Immediate",
+  "channel": "Technofa"
+ },
+ {
+  "topicId": "coal.assembly-instructions-and-addressing-modes",
+  "ref": "gfmRrPjnEw4",
+  "title": "Assembly Language Programming with ARM – Full Tutorial for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "coal.jumps-stack-and-procedures",
+  "ref": "-kjRlz7Eolk",
+  "title": "8086 programming. Part13-STACK in 8086. PUSH and POP instructions.",
+  "channel": "Computer Science with Dr. RCB"
+ },
+ {
+  "topicId": "coal.pipelining-cache-and-performance",
+  "ref": "rtAlC5J1U40",
+  "title": "Advanced CPU Designs: Crash Course Computer Science #9",
+  "channel": "CrashCourse"
+ },
+ {
+  "topicId": "coal.pipelining-cache-and-performance",
+  "ref": "yi0FhRqDJfo",
+  "title": "CPU Cache Explained - What is Cache Memory?",
+  "channel": "PowerCert Animated Videos"
+ },
+ {
+  "topicId": "linear.matrices-and-systems-of-equations",
+  "ref": "kYB8IZa5AuE",
+  "title": "Linear transformations and matrices | Chapter 3, Essence of linear algebra",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "linear.determinants-and-inverse",
+  "ref": "Ip3X9LOh2dk",
+  "title": "The determinant | Chapter 6, Essence of linear algebra",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "linear.determinants-and-inverse",
+  "ref": "uQhTuRlWMxw",
+  "title": "Inverse matrices, column space and null space | Chapter 7, Essence of linear algebra",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "linear.vector-spaces-basis-and-eigenvalues",
+  "ref": "PFDu9oVAE-g",
+  "title": "Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "linear.vector-spaces-basis-and-eigenvalues",
+  "ref": "fNk_zzaMoSs",
+  "title": "Vectors | Chapter 1, Essence of linear algebra",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "db.database-concepts-and-er-model",
+  "ref": "xsg9BDiwiJE",
+  "title": "Entity Relationship Diagram (ERD) Tutorial - Part 1",
+  "channel": "Lucid Software"
+ },
+ {
+  "topicId": "db.database-concepts-and-er-model",
+  "ref": "ztHopE5Wnpc",
+  "title": "Database Design Course - Learn how to design and plan a database for beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "db.sql-queries-and-joins",
+  "ref": "HXV3zeQKqGY",
+  "title": "SQL Tutorial - Full Database Course for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "db.normalization",
+  "ref": "GFQaEYEc8_8",
+  "title": "Learn Database Normalization - 1NF, 2NF, 3NF, 4NF, 5NF",
+  "channel": "Decomplexify"
+ },
+ {
+  "topicId": "db.transactions-and-concurrency",
+  "ref": "pomxJOFVcQs",
+  "title": "Relational Database ACID Transactions (Explained by Example)",
+  "channel": "Hussein Nasser"
+ },
+ {
+  "topicId": "db.indexing-and-query-performance",
+  "ref": "-qNSXK7s7_w",
+  "title": "Database Indexing Explained (with PostgreSQL)",
+  "channel": "Hussein Nasser"
+ },
+ {
+  "topicId": "os.processes-and-threads",
+  "ref": "vBURTt97EkA",
+  "title": "Introduction to Operating Systems",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "os.processes-and-threads",
+  "ref": "fvN98a_7AT4",
+  "title": "Operating System Structure",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "os.cpu-scheduling",
+  "ref": "exlaEOVRWQM",
+  "title": "Operating System #18 CPU Scheduling: FCFS, SJF, SRTF, Round Robin",
+  "channel": "Xoviabcs"
+ },
+ {
+  "topicId": "os.synchronization",
+  "ref": "OAciqm3ygxs",
+  "title": "OS -  Mutex Locks and Semaphores",
+  "channel": "Prof. Saleh Oqeili Lectures"
+ },
+ {
+  "topicId": "os.deadlocks",
+  "ref": "AZRpPVg5qls",
+  "title": "Operating Systems: Lecture #37: Bankers Algorithm || Deadlock Detection || Multiple Instances",
+  "channel": "Jyothi Mandala"
+ },
+ {
+  "topicId": "os.deadlocks",
+  "ref": "UG1RUYx4Nn8",
+  "title": "OS Chapter 8 Deadlocks — Part 3: Deadlock Avoidance",
+  "channel": "ElhosseiniAcademy"
+ },
+ {
+  "topicId": "os.memory-management-and-virtual-memory",
+  "ref": "_J3mTYzSKMQ",
+  "title": "Virtual Memory, Page Tables And Translation Lookaside Buffers Explained",
+  "channel": "Cory Maklin"
+ },
+ {
+  "topicId": "os.memory-management-and-virtual-memory",
+  "ref": "fGP6VHxqkIM",
+  "title": "Virtual Memory Explained (including Paging)",
+  "channel": "BitLemon"
+ },
+ {
+  "topicId": "probability.descriptive-statistics",
+  "ref": "xxpc-HPKN28",
+  "title": "Statistics - A Full University Course on Data Science Basics",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "probability.probability-and-bayes-theorem",
+  "ref": "HZGCoVF3YvM",
+  "title": "Bayes theorem, the geometry of changing beliefs",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "probability.distributions-and-hypothesis-testing",
+  "ref": "rzFX5NWojp0",
+  "title": "The Normal Distribution, Clearly Explained!!!",
+  "channel": "StatQuest with Josh Starmer"
+ },
+ {
+  "topicId": "probability.distributions-and-hypothesis-testing",
+  "ref": "zeJD6dqJ5lo",
+  "title": "But what is the Central Limit Theorem?",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "se.process-models",
+  "ref": "XU0llRltyFM",
+  "title": "Intro to Scrum in Under 10 Minutes",
+  "channel": "Axosoft"
+ },
+ {
+  "topicId": "se.process-models",
+  "ref": "SWDhGSZNF9M",
+  "title": "Scrum in 20 mins... (with examples)",
+  "channel": "Codex Community"
+ },
+ {
+  "topicId": "se.requirements-engineering",
+  "ref": "zCX-N1H8Vps",
+  "title": "Functional and Nonfunctional Requirements - Georgia Tech - Software Development Process",
+  "channel": "Udacity"
+ },
+ {
+  "topicId": "se.design-principles-and-uml",
+  "ref": "UI6lqHOVHic",
+  "title": "UML Class Diagram Tutorial",
+  "channel": "Lucid Software"
+ },
+ {
+  "topicId": "se.design-principles-and-uml",
+  "ref": "zid-MVo7M-E",
+  "title": "UML Use Case Diagram Tutorial",
+  "channel": "Lucid Software"
+ },
+ {
+  "topicId": "se.software-testing",
+  "ref": "u6QfIXgjwGQ",
+  "title": "Software Testing Explained in 100 Seconds",
+  "channel": "Fireship"
+ },
+ {
+  "topicId": "cn.osi-and-tcp-ip-models",
+  "ref": "vv4y_uOneC0",
+  "title": "OSI Model Explained | OSI Animation | Open System Interconnection Model | OSI 7 layers | TechTerms",
+  "channel": "TechTerms"
+ },
+ {
+  "topicId": "cn.osi-and-tcp-ip-models",
+  "ref": "IPvYjXCsTg8",
+  "title": "Computer Networking Full Course - OSI Model Deep Dive with Real Life Examples",
+  "channel": "Kunal Kushwaha"
+ },
+ {
+  "topicId": "cn.ip-addressing-and-subnetting",
+  "ref": "ecCuyq-Wprc",
+  "title": "subnetting is simple",
+  "channel": "Sunny Classroom"
+ },
+ {
+  "topicId": "cn.ip-addressing-and-subnetting",
+  "ref": "263Z4PDuqpA",
+  "title": "Logical Addressing & Subnetting | Chapter-3 | Computer Networks | nesoacademy.org",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "cn.tcp-udp-and-congestion-control",
+  "ref": "uwoD5YsGACg",
+  "title": "TCP vs UDP Comparison",
+  "channel": "PowerCert Animated Videos"
+ },
+ {
+  "topicId": "cn.tcp-udp-and-congestion-control",
+  "ref": "7jUWxFV1VHU",
+  "title": "Transport Layer | Chapter-7 | Computer Networks | nesoacademy.org",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "cn.application-layer-and-routing",
+  "ref": "Z5LWEbIh-RY",
+  "title": "Routing Protocols | Chapter-5 | Computer Networks",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "toa.finite-automata",
+  "ref": "Qa6csfkK7_I",
+  "title": "Finite State Machine (Finite Automata)",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "toa.finite-automata",
+  "ref": "58N2N7zJGrQ",
+  "title": "Introduction to Theory of Computation",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "toa.regular-expressions-and-the-pumping-lemma",
+  "ref": "KAySmSEGc9U",
+  "title": "3. Regular Pumping Lemma, Conversion of FA to Regular Expressions",
+  "channel": "MIT OpenCourseWare"
+ },
+ {
+  "topicId": "toa.regular-expressions-and-the-pumping-lemma",
+  "ref": "49eh9xy-JO4",
+  "title": "The Pumping Lemma for Regular Languages [FULL PROOF] (Theory of Computing)",
+  "channel": "PageWizard Games, Learning & Entertainment"
+ },
+ {
+  "topicId": "toa.context-free-grammars-and-pda",
+  "ref": "1WyahUU8fPQ",
+  "title": "Lecture 9 (Computation Theory) Context-Free Grammars and Pushdown Automata",
+  "channel": "Donald Timpson"
+ },
+ {
+  "topicId": "toa.context-free-grammars-and-pda",
+  "ref": "t0GeMwx7wzs",
+  "title": "Converting context free grammars to pushdown automata - Theory of Computing",
+  "channel": "Chris Marriott - Computer Science"
+ },
+ {
+  "topicId": "toa.turing-machines-and-decidability",
+  "ref": "macM_MtS_w4",
+  "title": "Turing & The Halting Problem - Computerphile",
+  "channel": "Computerphile"
+ },
+ {
+  "topicId": "toa.turing-machines-and-decidability",
+  "ref": "92WHN-pAFCs",
+  "title": "Proof That Computers Can't Do Everything (The Halting Problem)",
+  "channel": "udiprod"
+ },
+ {
+  "topicId": "web.html-and-css",
+  "ref": "mU6anWqZJcc",
+  "title": "Learn HTML5 and CSS3 From Scratch - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "web.html-and-css",
+  "ref": "kUMe1FH4CHE",
+  "title": "Learn HTML – Full Tutorial for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "web.javascript-and-the-dom",
+  "ref": "PkZNo7MFNFg",
+  "title": "Learn JavaScript - Full Course for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "web.javascript-and-the-dom",
+  "ref": "8aGhZQkoFbQ",
+  "title": "What the heck is the event loop anyway? | Philip Roberts | JSConf EU",
+  "channel": "JSConf"
+ },
+ {
+  "topicId": "web.backend-rest-and-databases",
+  "ref": "-MTSQjw5DrM",
+  "title": "RESTful APIs in 100 Seconds // Build an API from Scratch with Node.js Express",
+  "channel": "Fireship"
+ },
+ {
+  "topicId": "web.backend-rest-and-databases",
+  "ref": "Oe421EPjeBE",
+  "title": "Node.js and Express.js - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "web.react-basics",
+  "ref": "bMknfKXIFA8",
+  "title": "React Course - Beginner's Tutorial for React JavaScript Library [2022]",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "algo.recurrences-and-divide-and-conquer",
+  "ref": "OynWkEj0S-s",
+  "title": "2.4.1 Masters Theorem in Algorithms for Dividing Function #1",
+  "channel": "Abdul Bari"
+ },
+ {
+  "topicId": "algo.recurrences-and-divide-and-conquer",
+  "ref": "0IAPZzGSbME",
+  "title": "1. Introduction to Algorithms",
+  "channel": "Abdul Bari"
+ },
+ {
+  "topicId": "algo.greedy-algorithms",
+  "ref": "ARvQcqJ_-NY",
+  "title": "3. Greedy Method -  Introduction",
+  "channel": "Abdul Bari"
+ },
+ {
+  "topicId": "algo.dynamic-programming",
+  "ref": "5dRGRueKU3M",
+  "title": "4 Principle  of Optimality  - Dynamic Programming introduction",
+  "channel": "Abdul Bari"
+ },
+ {
+  "topicId": "algo.dynamic-programming",
+  "ref": "oBt53YbR9Kk",
+  "title": "Dynamic Programming - Learn to Solve Algorithmic Problems & Coding Challenges",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "algo.graph-algorithms-and-np-completeness",
+  "ref": "XB4MIexjvY0",
+  "title": "3.6 Dijkstra Algorithm - Single Source Shortest Path - Greedy Method",
+  "channel": "Abdul Bari"
+ },
+ {
+  "topicId": "algo.graph-algorithms-and-np-completeness",
+  "ref": "e2cF8a5aAhE",
+  "title": "8. NP-Hard and NP-Complete Problems",
+  "channel": "Abdul Bari"
+ },
+ {
+  "topicId": "algo.graph-algorithms-and-np-completeness",
+  "ref": "YX40hbAHx3s",
+  "title": "P vs. NP and the Computational Complexity Zoo",
+  "channel": "hackerdashery"
+ },
+ {
+  "topicId": "ai.intelligent-agents",
+  "ref": "PGFqnuPb4gc",
+  "title": "Rational Agents, PEAS & Environment Types | AI Basics",
+  "channel": "CTO Tech Academy"
+ },
+ {
+  "topicId": "ai.intelligent-agents",
+  "ref": "ad79nYk2keg",
+  "title": "What Is AI? | Artificial Intelligence | What is Artificial Intelligence? | AI In 5 Mins |Simplilearn",
+  "channel": "Simplilearn"
+ },
+ {
+  "topicId": "ai.search-algorithms",
+  "ref": "WbzNRTTrX0g",
+  "title": "Search - Lecture 0 - CS50's Introduction to Artificial Intelligence with Python 2020",
+  "channel": "CS50"
+ },
+ {
+  "topicId": "ai.search-algorithms",
+  "ref": "ySN5Wnu88nE",
+  "title": "A* (A Star) Search Algorithm - Computerphile",
+  "channel": "Computerphile"
+ },
+ {
+  "topicId": "ai.game-playing-and-logic",
+  "ref": "l-hh51ncgDI",
+  "title": "Algorithms Explained – minimax and alpha-beta pruning",
+  "channel": "Sebastian Lague"
+ },
+ {
+  "topicId": "compiler.phases-of-a-compiler-and-lexical-analysis",
+  "ref": "Qkwj65l_96I",
+  "title": "CD | Introduction | Introduction and various phases of compiler | Ravindrababu Ravula",
+  "channel": "Prof. Ravindrababu Ravula"
+ },
+ {
+  "topicId": "compiler.parsing",
+  "ref": "clkHOgZUGWU",
+  "title": "LL(1) Parsing",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "compiler.parsing",
+  "ref": "DT-cbznw9aY",
+  "title": "LL(1) Parsing Table",
+  "channel": "Neso Academy"
+ },
+ {
+  "topicId": "compiler.intermediate-code-optimization-and-code-generation",
+  "ref": "bGdsA0wHrak",
+  "title": "L:25 Three-Address Code (Intermediate Code Generation) | Compiler Design",
+  "channel": "Er's Zone"
+ },
+ {
+  "topicId": "compiler.intermediate-code-optimization-and-code-generation",
+  "ref": "ww1_hlBG_Gs",
+  "title": "Intermediate code generation : 3-Address code, syntax Tree, DAG, Postfix Expression (Lecture 1)",
+  "channel": "ExamBytes"
+ },
+ {
+  "topicId": "infosec.security-goals-and-cryptography",
+  "ref": "AQDCe585Lnc",
+  "title": "Asymmetric Encryption - Simply explained",
+  "channel": "Simply Explained"
+ },
+ {
+  "topicId": "infosec.security-goals-and-cryptography",
+  "ref": "b4b8ktEV4Bg",
+  "title": "Hashing Algorithms and Security - Computerphile",
+  "channel": "Computerphile"
+ },
+ {
+  "topicId": "infosec.common-attacks-and-defences",
+  "ref": "ciNHn38EyRc",
+  "title": "Running an SQL Injection Attack - Computerphile",
+  "channel": "Computerphile"
+ },
+ {
+  "topicId": "infosec.common-attacks-and-defences",
+  "ref": "EoaDgUgS6QA",
+  "title": "Cross-Site Scripting (XSS) Explained",
+  "channel": "PwnFunction"
+ },
+ {
+  "topicId": "infosec.network-security-and-access-control",
+  "ref": "kDEX1HXybrU",
+  "title": "What is a Firewall?",
+  "channel": "PowerCert Animated Videos"
+ },
+ {
+  "topicId": "infosec.network-security-and-access-control",
+  "ref": "inWWhr5tnEA",
+  "title": "What Is Cyber Security | How It Works? | Cyber Security In 7 Minutes | Cyber Security | Simplilearn",
+  "channel": "Simplilearn"
+ },
+ {
+  "topicId": "pdc.parallel-computing-basics",
+  "ref": "adxcvdm8f3M",
+  "title": "Parallel and Distributed Computing: Lecture 3: Flynn's Taxonomy (SISD, SIMD, MISD, MIMD)",
+  "channel": "Arfan Shahzad"
+ },
+ {
+  "topicId": "pdc.parallel-computing-basics",
+  "ref": "WdRiZEwBhsM",
+  "title": "Understanding Parallel Computing: Amdahl's Law",
+  "channel": "LinuxMagazine"
+ },
+ {
+  "topicId": "pdc.distributed-systems",
+  "ref": "BHqjEjzAicA",
+  "title": "CAP Theorem Simplified",
+  "channel": "ByteByteGo"
+ },
+ {
+  "topicId": "pdc.distributed-systems",
+  "ref": "vYp4LYbnnW8",
+  "title": "Designing for Understandability: The Raft Consensus Algorithm",
+  "channel": "Diego Ongaro"
+ },
+ {
+  "topicId": "pdc.distributed-systems",
+  "ref": "cHGaQz0E7AU",
+  "title": "Map Reduce explained with example | System Design",
+  "channel": "ByteMonk"
+ },
+ {
+  "topicId": "ml.learning-types-and-the-workflow",
+  "ref": "Gv9_4yMHFhI",
+  "title": "A Gentle Introduction to Machine Learning",
+  "channel": "StatQuest with Josh Starmer"
+ },
+ {
+  "topicId": "ml.learning-types-and-the-workflow",
+  "ref": "i_LwzRVP7bg",
+  "title": "Machine Learning for Everybody – Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "ml.core-algorithms",
+  "ref": "IHZwWFHWa-w",
+  "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "ml.evaluation-and-neural-networks",
+  "ref": "Kdsp6soqA7o",
+  "title": "Machine Learning Fundamentals: The Confusion Matrix",
+  "channel": "StatQuest with Josh Starmer"
+ },
+ {
+  "topicId": "ml.evaluation-and-neural-networks",
+  "ref": "EuBBz3bI-aA",
+  "title": "Machine Learning Fundamentals: Bias and Variance",
+  "channel": "StatQuest with Josh Starmer"
+ },
+ {
+  "topicId": "ml.evaluation-and-neural-networks",
+  "ref": "aircAruvnKk",
+  "title": "But what is a neural network? | Deep learning chapter 1",
+  "channel": "3Blue1Brown"
+ },
+ {
+  "topicId": "cloud.cloud-models-and-services",
+  "ref": "M988_fsOSWo",
+  "title": "Cloud Computing In 6 Minutes | What Is Cloud Computing? | Cloud Computing Explained | Simplilearn",
+  "channel": "Simplilearn"
+ },
+ {
+  "topicId": "cloud.cloud-models-and-services",
+  "ref": "3hLmDS179YE",
+  "title": "AWS Certified Cloud Practitioner Training 2020 - Full Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "cloud.containers-and-ci-cd",
+  "ref": "pg19Z8LL06w",
+  "title": "Docker Crash Course for Absolute Beginners [NEW]",
+  "channel": "TechWorld with Nana"
+ },
+ {
+  "topicId": "cloud.containers-and-ci-cd",
+  "ref": "scEDHsr3APg",
+  "title": "DevOps CI/CD Explained in 100 Seconds",
+  "channel": "Fireship"
+ },
+ {
+  "topicId": "python.python-basics",
+  "ref": "rfscVS0vtbw",
+  "title": "Learn Python - Full Course for Beginners [Tutorial]",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "python.lists-dictionaries-and-comprehensions",
+  "ref": "W8KRzm-HUcc",
+  "title": "Python Tutorial for Beginners 4: Lists, Tuples, and Sets",
+  "channel": "Corey Schafer"
+ },
+ {
+  "topicId": "python.lists-dictionaries-and-comprehensions",
+  "ref": "daefaLgNkw0",
+  "title": "Python Tutorial for Beginners 5: Dictionaries - Working with Key-Value Pairs",
+  "channel": "Corey Schafer"
+ },
+ {
+  "topicId": "python.files-errors-and-classes",
+  "ref": "Uh2ebFW8OYM",
+  "title": "Python Tutorial: File Objects - Reading and Writing to Files",
+  "channel": "Corey Schafer"
+ },
+ {
+  "topicId": "python.files-errors-and-classes",
+  "ref": "ZDa-Z5JzLYM",
+  "title": "Python OOP Tutorial 1: Classes and Instances",
+  "channel": "Corey Schafer"
+ },
+ {
+  "topicId": "java.java-basics-and-the-jvm",
+  "ref": "eIrMbAQSU34",
+  "title": "Java Full Course for Beginners",
+  "channel": "Programming with Mosh"
+ },
+ {
+  "topicId": "java.java-basics-and-the-jvm",
+  "ref": "grEKMHGYyns",
+  "title": "Learn Java 8 - Full Tutorial for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "java.interfaces-exceptions-and-collections",
+  "ref": "GdAon80-0KA",
+  "title": "Java Collections Framework | Full Course ✅ @RameshFadatare",
+  "channel": "Java Guides"
+ },
+ {
+  "topicId": "git.git-and-github",
+  "ref": "RGOj5yH7evk",
+  "title": "Git and GitHub for Beginners - Crash Course",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "git.git-and-github",
+  "ref": "8JJ101D3knE",
+  "title": "Git Tutorial for Beginners: Learn Git in 1 Hour",
+  "channel": "Programming with Mosh"
+ },
+ {
+  "topicId": "git.linux-command-line",
+  "ref": "ZtqBQ68cfJc",
+  "title": "The 50 Most Popular Linux & Terminal Commands - Full Course for Beginners",
+  "channel": "freeCodeCamp.org"
+ },
+ {
+  "topicId": "git.linux-command-line",
+  "ref": "sWbUDq4S6Y8",
+  "title": "Introduction to Linux – Full Course for Beginners",
+  "channel": "freeCodeCamp.org"
+ }
+]
