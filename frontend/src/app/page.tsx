@@ -20,7 +20,7 @@ export default function Home() {
         <div className="mt-12 overflow-hidden border-2 border-ink">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">{columns.map(({ n, items }) => <section key={n} className="-mb-px -mr-px border-b border-r border-rule p-4 sm:p-5">
             <h2 className="!text-base text-soft">{SEMESTER_LABELS[n - 1]}</h2>
-            <ul className="mt-2">{items.map(s => <li key={s.id}><Link href={"/subjects/" + s.id} className="group block py-1.5"><span className="font-bold leading-snug text-ink group-hover:underline"><span className={s.id === "os" ? "sweep" : ""}>{s.name}</span></span><span className="block text-[.9375rem] text-soft">{s.code}, {s.topics} topics</span></Link></li>)}</ul>
+            <ul className="mt-2">{items.map(s => <li key={s.id}><Link href={"/subjects/" + s.id} className="group block py-1.5"><span className="font-bold leading-snug text-ink group-hover:underline"><span className={s.id === "os" ? "mark" : ""}>{s.name}</span></span><span className="block text-[.9375rem] text-soft">{s.code}, {s.topics} topics</span></Link></li>)}</ul>
           </section>)}</div>
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t-2 border-ink bg-[#fff6c4] p-4 sm:p-5"><h2 className="!text-base">Skills for any semester</h2>{skills.map(s => <Link key={s.id} href={"/subjects/" + s.id} className="link">{s.name}</Link>)}<Link href="/labs" className="link">Coding labs</Link><Link href="/compiler" className="link">Online compiler</Link></div>
         </div>

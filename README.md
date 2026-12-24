@@ -2,6 +2,8 @@
 
 The whole BSCS degree in one place: notes, video lectures, important questions, quizzes, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
 
+Website: https://hamjamaat.vercel.app
+
 **Roman Urdu guide: [GUIDE.md](GUIDE.md)**
 
 ## What is inside

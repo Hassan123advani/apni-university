@@ -63,5 +63,3 @@
   .prose-notes blockquote { border-left: 4px solid var(--color-marker); padding-left: 1rem; }
   .prose-small { font-size: 1rem; line-height: 1.6; }
 }
-@keyframes sweep { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
-.sweep { background: linear-gradient(var(--color-marker), var(--color-marker)) no-repeat left / 100% 100%; animation: sweep .9s .5s cubic-bezier(.3, .1, .2, 1) backwards; }
