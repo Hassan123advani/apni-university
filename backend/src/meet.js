@@ -16,5 +16,5 @@ export async function createMeeting() {
     const d = await r.json(); if (r.ok && d.meetingUri) return d.meetingUri;
     throw new Error(d.error?.message || 'no link');
   } catch (e) { console.error('Google Meet:', e.message); }
-  return 'https://meet.jit.si/campussaathi-' + crypto.randomBytes(9).toString('hex');
+  return 'https://meet.jit.si/apni-university-' + crypto.randomBytes(9).toString('hex');
 }

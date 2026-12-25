@@ -1,8 +1,8 @@
-# CampusSaathi (کیمپس ساتھی)
+# Apni University (اپنی یونیورسٹی)
 
 The whole BSCS degree in one place: notes, video lectures, important questions, quizzes, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
 
-Website: https://campussaathi-pk.vercel.app
+Website: https://apni-university.vercel.app
 
 **Roman Urdu guide: [GUIDE.md](GUIDE.md)**
 

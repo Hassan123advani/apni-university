@@ -13,7 +13,7 @@ const NAV: [string, [string, string][]][] = [
 ];
 
 export function Wordmark({ light }: { light?: boolean }) {
-  return <Link href="/" className={`font-head text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>CampusSaathi</Link>;
+  return <Link href="/" className={`font-head text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>Apni University</Link>;
 }
 
 function Search() {

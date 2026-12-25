@@ -23,7 +23,7 @@ r.post('/ai/chat', signedIn, async (q, res) => {
     return res.end(best ? `**${best.title}**\n\n${best.notes}` : 'I could not find this in the notes. Try the exact topic name, for example "deadlock" or "normalization".');
   }
   const lang = q.body.lang === 'ur' ? 'Reply in simple Roman Urdu (Urdu in English letters), keeping technical terms in English.' : 'Reply in simple English.';
-  const system = `You are the study tutor of CampusSaathi, a learning site for BSCS students in Pakistan. Teach step by step with a small example, then end with one short question that checks understanding. For assignments and lab tasks, guide with hints before giving a full solution. If you are not sure, say so. ${lang}\n\nCourse notes that may help:\n${context.map(t => `## ${t.title}\n${t.notes.slice(0, 4000)}`).join('\n\n')}`;
+  const system = `You are the study tutor of Apni University, a learning site for BSCS students in Pakistan. Teach step by step with a small example, then end with one short question that checks understanding. For assignments and lab tasks, guide with hints before giving a full solution. If you are not sure, say so. ${lang}\n\nCourse notes that may help:\n${context.map(t => `## ${t.title}\n${t.notes.slice(0, 4000)}`).join('\n\n')}`;
   const stop = new AbortController(); res.on('close', () => stop.abort());
   let up;
   try {

@@ -8,9 +8,9 @@ const heading = Schibsted_Grotesk({ variable: "--font-heading", subsets: ["latin
 const urdu = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["700"], preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "CampusSaathi: the whole BSCS degree in one place", template: "%s | CampusSaathi" },
+  title: { default: "Apni University: the whole BSCS degree in one place", template: "%s | Apni University" },
   description: "Free notes, videos, important questions, quizzes, coding labs, an AI tutor and seniors who help, for every BSCS subject.",
-  applicationName: "CampusSaathi", appleWebApp: { capable: true, title: "CampusSaathi" },
+  applicationName: "Apni University", appleWebApp: { capable: true, title: "Apni University" },
 };
 export const viewport: Viewport = { themeColor: "#1b2a6b", width: "device-width", initialScale: 1 };
 

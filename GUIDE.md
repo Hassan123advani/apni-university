@@ -1,4 +1,4 @@
-# CampusSaathi guide (Roman Urdu)
+# Apni University guide (Roman Urdu)
 
 ## Apne computer par chalana
 
