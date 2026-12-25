@@ -3,7 +3,7 @@ import { settings } from './lib.js';
 
 export const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/meetings.space.created';
 export async function googleToken(params) {
-  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams(params), signal: AbortSignal.timeout(15000) });
+  const r = await fetch(process.env.GOOGLE_TOKEN_URL || 'https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams(params), signal: AbortSignal.timeout(15000) });
   const d = await r.json(); if (!r.ok) throw new Error('Google token: ' + (d.error_description || d.error)); return d;
 }
 /** A Google Meet link when Google is connected in Settings, otherwise a free Jitsi room so a session always has a link. */

@@ -4,13 +4,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, plural, semesterName, useApi, useTitle, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import type { LabRow, Meeting, Subject, Topic, TopicRow, User, Video } from "@/lib/types";
+import type { LabRow, Meeting, Post, Subject, Topic, TopicRow, User, Video } from "@/lib/types";
 import { Inline, Markdown } from "@/components/Markdown";
 import { Quiz } from "@/components/Quiz";
 import { Tutor } from "@/components/Tutor";
 import { Player, VideoGrid } from "@/components/Videos";
 import { Do, Empty, Loading, Meter, NeedLogin, PageHead, Private, Problem, roleName, Tabs } from "@/components/ui";
 import { JoinButton } from "./people";
+import { PostList } from "./channels";
 
 type Dash = { next?: { id: string; title: string; subject: string }; subjects: { id: string; name: string; semester: number; total: number; done: number; quizzes: number; average: number | null }[]; quizzes: { _id: string; label: string; percent: number; score: number; total: number; finishedAt: string }[]; solved: number; topicsDone: number; topicsTotal: number; upcoming: Meeting[]; attended: Meeting[]; hackathons: { id: string; title: string; team: string; submitted: boolean }[] };
 export function Dashboard() { return <Private why="Log in to see your dashboard."><DashboardIn /></Private>; }
@@ -48,30 +49,31 @@ export function SubjectView({ id }: { id: string }) {
   const { subject: s, topics, labs } = data;
   return <><p className="mb-2"><Link className="link" href="/subjects">All subjects</Link></p><PageHead title={s.name} action={topics.length > 0 && !quiz && <button className="btn" onClick={() => setQuiz(true)}>Quiz on the whole subject</button>}>{s.description} {semesterName(s.semester)}{s.code && `, ${s.code}`}{/\d/.test(s.credits) && `, ${s.credits} credit hours`}.</PageHead>
     {quiz && (user ? <div className="mb-10"><Quiz setup={{ subjectId: s._id, count: 15, timed: true }} exit={() => { setQuiz(false); void reload(); }} /></div> : <NeedLogin why="Log in to take a quiz." />)}
-    <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]"><section><h2 className="mb-3">Topics</h2>{topics.length ? <ol className="sheet">{topics.map((t, i) => <li key={t._id} className="border-b border-rule last:border-0"><Link href={"/topics/" + t._id} className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 hover:bg-[#f7f9fe]"><span className="text-soft">{i + 1}</span><span><span className="font-bold text-ink group-hover:underline">{t.title}</span><span className="block text-soft">Notes, {plural(t.questions, "important question")}{t.videos > 0 && `, ${plural(t.videos, "video")}`}</span></span>{t.done && <span className="font-bold text-right">Done</span>}</Link></li>)}</ol> : <Empty>No topics here yet. An admin can add them.</Empty>}</section>
+    <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]"><section><h2 className="mb-3">Topics</h2>{topics.length ? <ol className="sheet">{topics.map((t, i) => <li key={t._id} className="border-b border-rule last:border-0"><Link href={"/topics/" + t._id} className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 hover:bg-[#f7f9fe]"><span className="text-soft">{i + 1}</span><span><span className="font-bold text-ink group-hover:underline">{t.title}</span><span className="block text-soft">Notes, {plural(t.questions, "important question")}{t.videos > 0 && `, ${plural(t.videos, "video")}`}</span></span>{t.done && <span className="font-bold text-good">Done</span>}</Link></li>)}</ol> : <Empty>No topics here yet. An admin can add them.</Empty>}</section>
       <section><h2 className="mb-3">Lab practice</h2>{labs.length ? <ul>{labs.map(l => <li key={l._id} className="flex justify-between gap-3 border-b border-rule py-2.5"><Link className="link" href={"/labs/" + l._id}>{l.title}</Link><span className="capitalize text-soft">{l.difficulty}</span></li>)}</ul> : <p className="text-soft">This subject has no coding labs. <Link className="link" href="/labs">See all labs</Link></p>}</section></div></>;
 }
 
-type TopicData = { topic: Topic; subject: Subject; videos: Video[]; mcqs: number; done: boolean; siblings: { _id: string; title: string; done: boolean }[] };
+type TopicData = { topic: Topic; subject: Subject; videos: Video[]; mcqs: number; posts: Post[]; done: boolean; siblings: { _id: string; title: string; done: boolean }[] };
 export function TopicView({ id }: { id: string }) {
-  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id)), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "quiz" | "tutor">("notes"), [playing, setPlaying] = useState(0);
+  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id)), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "teachers" | "quiz" | "tutor">("notes"), [playing, setPlaying] = useState(0);
   useEffect(() => { setTab("notes"); setPlaying(0); }, [id]); useTitle(data?.topic.title);
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
-  const { topic: t, subject: s, videos, mcqs, done, siblings } = data, at = siblings.findIndex(x => x._id === t._id), next = siblings[at + 1], video = videos[playing];
+  const { topic: t, subject: s, videos, mcqs, done, siblings, posts } = data, at = siblings.findIndex(x => x._id === t._id), next = siblings[at + 1], video = videos[playing];
   const mark = async (value: boolean) => { const r = await api<{ gain: number }>(`/topics/${t._id}/done`, { body: { done: value } }); await reload(); if (r.gain) toast(`Topic finished. +${r.gain} points`); void refresh(); };
   return <><p className="mb-2"><Link className="link" href={"/subjects/" + s._id}>{s.name}</Link></p><h1 className="mb-6">{t.title}</h1>
     <div className="grid gap-9 xl:grid-cols-[1fr_15rem]"><div className="min-w-0">
-      <Tabs label="Parts of this topic" value={tab} set={setTab} items={[["notes", "Notes"], ["questions", `Important questions (${t.questions.length})`], ["videos", `Videos (${videos.length})`], ["quiz", `Quiz (${mcqs})`], ["tutor", "Ask the tutor"]]} />
+      <Tabs label="Parts of this topic" value={tab} set={setTab} items={[["notes", "Notes"], ["questions", `Important questions (${t.questions.length})`], ["videos", `Videos (${videos.length})`], ...(posts.length ? [["teachers", `From teachers (${posts.length})`]] as ["teachers", string][] : []), ["quiz", `Quiz (${mcqs})`], ["tutor", "Ask the tutor"]]} />
       {tab === "notes" && <article className="sheet relative px-4 py-6 sm:py-8 sm:pl-16 sm:pr-8 sm:before:absolute sm:before:inset-y-0 sm:before:left-10 sm:before:w-0.5 sm:before:bg-[#eeb3c4]"><Markdown>{t.notes}</Markdown></article>}
       {tab === "questions" && (t.questions.length ? <><p className="mb-4 text-soft">Try to answer first, then open it and compare.</p><div className="sheet">{t.questions.map((q, i) => <details key={i} className="group border-b border-rule px-4 py-4 last:border-0 sm:px-6"><summary className="max-w-[68ch] text-lg font-bold marker:text-margin"><span className="mark"><Inline text={q.q} /></span></summary><div className="mt-3 pl-1"><Markdown>{q.a}</Markdown></div></details>)}</div></> : <Empty>No important questions here yet.</Empty>)}
       {tab === "videos" && <>{video && <><Player key={video._id} v={video} /><p className="mt-3 text-lg font-bold">{video.title}</p>{video.channel && <p className="text-soft">By {video.channel}</p>}</>}
         {videos.length > 1 && <ul className="mt-5 grid gap-2">{videos.map((v, i) => i !== playing && <li key={v._id}><button className="link text-left" onClick={() => setPlaying(i)}>{v.title}</button>{v.channel && <span className="text-soft"> by {v.channel}</span>}</li>)}</ul>}
         <p className="mt-6">{!videos.length && "No video chosen for this topic yet. "}<a className="link" target="_blank" rel="noopener noreferrer" href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(`${t.title} ${s.name} lecture in Urdu Hindi`)}>Find lectures in Urdu or Hindi on YouTube</a></p></>}
+      {tab === "teachers" && <PostList posts={posts} />}
       {tab === "quiz" && (!user ? <NeedLogin why="Log in to take this quiz." /> : mcqs ? <Quiz key={t._id} setup={{ topicId: t._id, count: 10 }} exit={() => setTab("notes")} /> : <Empty>No quiz here yet.</Empty>)}
       {tab === "tutor" && (user ? <Tutor topicId={t._id} starters={[`Explain ${t.title} with a simple example`, `What do examiners ask about ${t.title}?`, "Test me with one question"]} /> : <NeedLogin why="Log in to ask the tutor." />)}
       {(tab === "notes" || tab === "questions" || tab === "videos") && <div className="mt-7 flex flex-wrap items-center gap-3">{user && (done ? <Do className="btn btn-line" run={() => mark(false)}>Done. Mark as not done</Do> : <Do run={() => mark(true)}>Mark as done</Do>)}{next && <Link className="btn btn-line" href={"/topics/" + next._id}>Next: {next.title}</Link>}</div>}
     </div>
-      <nav aria-label="Topics in this subject" className="xl:sticky xl:top-24 xl:self-start"><h2 className="mb-2 !text-base">In this subject</h2><ol>{siblings.map(x => <li key={x._id}><Link aria-current={x._id === t._id ? "page" : undefined} href={"/topics/" + x._id} className={`block border-l-[3px] py-1.5 pl-3 ${x._id === t._id ? "border-ink font-bold text-ink" : "border-rule hover:text-ink hover:underline"}`}>{x.title}{x.done && <span className="font-bold text-right"> (done)</span>}</Link></li>)}</ol></nav></div></>;
+      <nav aria-label="Topics in this subject" className="xl:sticky xl:top-24 xl:self-start"><h2 className="mb-2 !text-base">In this subject</h2><ol>{siblings.map(x => <li key={x._id}><Link aria-current={x._id === t._id ? "page" : undefined} href={"/topics/" + x._id} className={`block border-l-[3px] py-1.5 pl-3 ${x._id === t._id ? "border-ink font-bold text-ink" : "border-rule hover:text-ink hover:underline"}`}>{x.title}{x.done && <span className="font-bold text-good"> (done)</span>}</Link></li>)}</ol></nav></div></>;
 }
 
 export function VideosView() {

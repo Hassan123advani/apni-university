@@ -13,8 +13,8 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 
 r.get('/admin/stats', async (_q, res) => {
   const n = (x, f = {}) => c(x).countDocuments(f);
-  const [users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, reports] = await Promise.all([n('users'), n('users', { mentor: true }), n('topics'), n('videos'), n('mcqs'), n('labs'), n('quizzes', { finishedAt: { $ne: null } }), n('submissions', { ok: true }), n('requests', { status: 'pending' }), c('reports').find().sort({ createdAt: -1 }).limit(50).toArray()]);
-  res.json({ counts: { users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending }, reports });
+  const [users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, channels, reports] = await Promise.all([n('users'), n('users', { mentor: true }), n('topics'), n('videos'), n('mcqs'), n('labs'), n('quizzes', { finishedAt: { $ne: null } }), n('submissions', { ok: true }), n('requests', { status: 'pending' }), n('channels'), c('reports').find().sort({ createdAt: -1 }).limit(50).toArray()]);
+  res.json({ counts: { users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, channels }, reports });
 });
 r.delete('/admin/reports/:id', async (q, res) => { await c('reports').deleteOne({ _id: q.params.id }); res.json({ ok: true }); });
 
@@ -24,9 +24,10 @@ r.get('/admin/users', async (q, res) => {
 });
 r.patch('/admin/users/:id', async (q, res) => {
   if (q.params.id === q.user._id) fail(400, 'You cannot change your own account here');
-  const set = {}; if ('role' in q.body) { set.role = oneOf(q.body.role, 'Role', ['student', 'senior', 'admin']); set.mentor = set.role === 'senior'; } if ('banned' in q.body) set.banned = q.body.banned === true;
+  const set = {}; if ('role' in q.body) { set.role = oneOf(q.body.role, 'Role', ['student', 'senior', 'teacher', 'admin']); set.mentor = ['senior', 'teacher'].includes(set.role); } if ('banned' in q.body) set.banned = q.body.banned === true;
   if (!Object.keys(set).length) fail(400, 'Nothing to change');
   if (!(await c('users').updateOne({ _id: q.params.id }, { $set: set })).matchedCount) fail(404, 'User not found');
+  const now = await c('users').findOne({ _id: q.params.id }); await c('channels').updateOne({ ownerId: q.params.id }, { $set: { closed: !!now.banned || now.role !== 'teacher' } });
   if (set.banned) { await c('logins').deleteMany({ userId: q.params.id }); kick(q.params.id); } res.json({ ok: true });
 });
 r.post('/admin/users/:id/password', async (q, res) => {
@@ -73,6 +74,7 @@ r.delete('/admin/videos/:id', async (q, res) => { const v = await c('videos').fi
 r.get('/admin/settings', async (_q, res) => { const s = await settings(); res.json({ settings: Object.fromEntries(SETTING_KEYS.map(k => [k, isSecret(k) ? !!s[k] : s[k]])), redirect: FRONTEND_URLS[0] + '/api/admin/google/callback' }); });
 r.put('/admin/settings', async (q, res) => {
   const patch = {}; for (const k of SETTING_KEYS) if (k !== 'googleRefresh' && typeof q.body[k] === 'string') patch[k] = q.body[k].trim().slice(0, 500);
+  for (const k of ['payRate', 'payMin']) if (patch[k]) int(patch[k], k === 'payRate' ? 'Rupees per 1000 followers' : 'Least followers', 0, 1000000);
   if (patch.aiBase) patch.aiBase = /^https:\/\//.test(patch.aiBase) ? patch.aiBase : fail(400, 'AI address must start with https://');
   await saveSettings(patch); res.json({ ok: true });
 });

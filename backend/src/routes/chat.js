@@ -8,6 +8,7 @@ export const r = Router();
 export const dmId = (a, b) => 'dm:' + [a, b].sort().join(':');
 export async function canOpen(user, roomId) {
   const room = await c('rooms').findOne({ _id: String(roomId) });
+  if (room?.type === 'channel') return room.ownerId === user._id || user.role === 'admin' || await c('follows').findOne({ _id: `${room.channelId}:${user._id}` }) ? room : null;
   return room && (room.type === 'group' || room.members.includes(user._id)) ? room : null;
 }
 export async function openDm(a, b) {
@@ -16,8 +17,8 @@ export async function openDm(a, b) {
   return _id;
 }
 r.get('/rooms', signedIn, async (q, res) => {
-  const rooms = await c('rooms').find({ $or: [{ type: 'group' }, { members: q.user._id }] }).sort({ lastAt: -1 }).limit(200).toArray();
-  res.json({ rooms: rooms.map(m => ({ id: m._id, type: m.type, last: m.last, lastAt: m.lastAt, name: m.type === 'group' ? m.name : m.names[m.members.find(x => x !== q.user._id)] })) });
+  const rooms = await c('rooms').find({ $or: [{ type: 'group' }, { members: q.user._id }, { type: 'channel', ownerId: q.user._id }, { type: 'channel', channelId: { $in: (await c('follows').find({ userId: q.user._id }).limit(500).toArray()).map(f => f.channelId) } }] }).sort({ lastAt: -1 }).limit(200).toArray();
+  res.json({ rooms: rooms.map(m => ({ id: m._id, type: m.type, last: m.last, lastAt: m.lastAt, name: m.type !== 'dm' ? m.name : m.names[m.members.find(x => x !== q.user._id)] })) });
 });
 r.post('/rooms/dm', signedIn, async (q, res) => {
   const other = await c('users').findOne({ _id: str(q.body.userId, 'Person'), banned: { $ne: true } }) || fail(404, 'Person not found');
@@ -47,7 +48,7 @@ r.post('/rooms/:id/messages', signedIn, async (q, res) => {
 });
 r.delete('/messages/:id', signedIn, async (q, res) => {
   const m = await c('messages').findOne({ _id: q.params.id }) || fail(404, 'Message not found');
-  if (m.userId !== q.user._id && q.user.role !== 'admin') fail(403, 'You can only delete your own messages');
+  if (m.userId !== q.user._id && q.user.role !== 'admin' && (await c('rooms').findOne({ _id: m.roomId }))?.ownerId !== q.user._id) fail(403, 'You can only delete your own messages');
   await c('messages').updateOne({ _id: m._id }, { $set: { deleted: true, text: '' }, $unset: { fileId: 1 } });
   if (m.fileId) await removeFile(m.fileId);
   await c('reports').deleteMany({ messageId: m._id });

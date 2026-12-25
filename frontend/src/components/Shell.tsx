@@ -7,7 +7,7 @@ import { useSession } from "@/lib/session";
 import type { Notice } from "@/lib/types";
 
 const NAV: [string, [string, string][]][] = [
-  ["Learn", [["/dashboard", "Dashboard"], ["/subjects", "Subjects"], ["/videos", "Videos"], ["/tutor", "AI tutor"]]],
+  ["Learn", [["/dashboard", "Dashboard"], ["/subjects", "Subjects"], ["/channels", "Teachers"], ["/videos", "Videos"], ["/tutor", "AI tutor"]]],
   ["Practice", [["/quiz", "Quizzes"], ["/labs", "Coding labs"], ["/compiler", "Compiler"]]],
   ["Together", [["/mentorship", "Mentorship"], ["/sessions", "Live sessions"], ["/hackathons", "Hackathons"], ["/chat", "Chat"], ["/leaderboard", "Leaderboard"]]],
 ];
@@ -52,7 +52,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     const f = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); }; addEventListener("keydown", f);
     return () => { document.body.style.overflow = ""; removeEventListener("keydown", f); };
   }, [menu]);
-  const groups = user?.role === "admin" ? [...NAV, ["Manage", [["/admin", "Admin"]]] as [string, [string, string][]]] : NAV;
+  const groups = user?.role === "teacher" ? [["Teach", [["/studio", "My channel"]]] as [string, [string, string][]], ...NAV] : user?.role === "admin" ? [...NAV, ["Manage", [["/admin", "Admin"]]] as [string, [string, string][]]] : NAV;
   const nav = <nav aria-label="Main" className="grid gap-6">{groups.map(([name, items]) => <div key={name}><p className="mb-1 px-3 text-[.9375rem] text-[#b9c5ec]">{name}</p>
     <ul>{items.map(([href, label]) => { const on = path === href || path.startsWith(href + "/"); return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`block rounded px-3 py-2 font-bold ${on ? "bg-marker text-ink-deep" : "text-white hover:bg-white/10"}`}>{label}</Link></li>; })}</ul></div>)}</nav>;
   return <div className="min-h-dvh lg:grid lg:grid-cols-[14.5rem_1fr]">
@@ -64,7 +64,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>{menu ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M3 6h18M3 12h18M3 18h18" />}</svg></button>
         <Search />
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          {user ? <><span className="hidden whitespace-nowrap font-bold text-ink md:block" title="You earn points for topics, quizzes, labs and helping others">{user.points} points</span><Bell />
+          {user ? <>{user.role !== "teacher" && <span className="hidden whitespace-nowrap font-bold text-ink md:block" title="You earn points for topics, quizzes, labs and helping others">{user.points} points</span>}<Bell />
             <Link href="/profile" className="grid size-10 place-items-center rounded-full bg-ink font-bold text-white" aria-label={"Your profile, " + user.name}>{user.name[0].toUpperCase()}</Link></>
             : ready && <><Link href="/login" className="btn btn-line btn-small">Log in</Link><Link href="/signup" className="btn btn-small hidden sm:inline-flex">Create account</Link></>}
         </div>

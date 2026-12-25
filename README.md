@@ -15,6 +15,8 @@ Website: https://campussaathi-pk.vercel.app
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
 | Compiler | C, C++, Java, Python, JavaScript, SQL, C#, Go, PHP, Rust, and an HTML/CSS/JS page preview |
 | AI tutor | Any OpenAI-compatible service (Gemini by default), answers in English or Roman Urdu using the course notes. Without a key it answers from the notes |
+| Teacher channels | Teachers post videos and notes, get followers and chat with them. An admin verifies teachers, sets a monthly rate per 1,000 active followers and keeps the payment record (the site never moves money) |
+| Sign in | Email and password, or Continue with Google, as a learner or a teacher |
 | Mentorship | A junior asks, a senior accepts with a time, both get a meeting link (Google Meet or Jitsi) |
 | Live sessions | Open workshops with limited seats |
 | Hackathons | Solo or team, team code, submission, judging, ranking |

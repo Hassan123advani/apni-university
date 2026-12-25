@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { c } from '../db.js';
 import { str, int, fail, id, award, limit } from '../lib.js';
 import { signedIn, publicUser } from '../auth.js';
+import { topicPosts } from './channels.js';
 
 export const r = Router();
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -20,11 +21,11 @@ r.get('/subjects/:id', async (q, res) => {
 });
 r.get('/topics/:id', async (q, res) => {
   const topic = await c('topics').findOne({ _id: q.params.id }) || fail(404, 'This topic does not exist');
-  const [subject, siblings, videos, mcqs, done] = await Promise.all([c('subjects').findOne({ _id: topic.subjectId }),
+  const [subject, siblings, videos, mcqs, done, posts] = await Promise.all([c('subjects').findOne({ _id: topic.subjectId }),
     c('topics').find({ subjectId: topic.subjectId }, { projection: { title: 1 } }).sort({ order: 1 }).toArray(),
     c('videos').find({ $or: [{ topicId: topic._id }, { subjectId: topic.subjectId, topicId: null }] }).sort({ createdAt: -1 }).toArray(),
-    c('mcqs').countDocuments({ topicId: topic._id }), doneSet(q.user)]);
-  res.json({ topic, subject, videos, mcqs, done: done.has(topic._id), siblings: siblings.map(s => ({ ...s, done: done.has(s._id) })) });
+    c('mcqs').countDocuments({ topicId: topic._id }), doneSet(q.user), topicPosts(topic._id)]);
+  res.json({ topic, subject, videos, mcqs, posts, done: done.has(topic._id), siblings: siblings.map(s => ({ ...s, done: done.has(s._id) })) });
 });
 r.post('/topics/:id/done', signedIn, async (q, res) => {
   const t = await c('topics').findOne({ _id: q.params.id }) || fail(404, 'This topic does not exist'), key = `${q.user._id}:${t._id}`;
@@ -76,10 +77,10 @@ r.post('/quizzes/:id/submit', signedIn, async (q, res) => {
 });
 
 r.get('/leaderboard', async (q, res) => {
-  const f = { banned: { $ne: true }, role: { $ne: 'admin' } };
+  const f = { banned: { $ne: true }, role: { $nin: ['admin', 'teacher'] } };
   if (q.query.university && q.user) f.university = q.user.university;
   const users = (await c('users').find(f).sort({ points: -1, createdAt: 1 }).limit(50).toArray()).map(publicUser);
-  const me = q.user && q.user.role !== 'admin' ? { rank: await c('users').countDocuments({ ...f, points: { $gt: q.user.points } }) + 1, points: q.user.points } : null;
+  const me = q.user && !['admin', 'teacher'].includes(q.user.role) ? { rank: await c('users').countDocuments({ ...f, points: { $gt: q.user.points } }) + 1, points: q.user.points } : null;
   res.json({ users, me });
 });
 r.get('/dashboard', signedIn, async (q, res) => {

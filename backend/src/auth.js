@@ -27,7 +27,8 @@ export async function loadUser(req, _res, next) {
 }
 export const signedIn = (req, _res, next) => req.user ? next() : fail(401, 'Please log in first');
 export const admin = (req, _res, next) => !req.user ? fail(401, 'Please log in first') : req.user.role === 'admin' ? next() : fail(403, 'Only an admin can do this');
-export const isMentor = u => u.role === 'admin' || (u.role === 'senior' && u.mentor);
+export const isMentor = u => u.role === 'admin' || (['senior', 'teacher'].includes(u.role) && u.mentor);
 export const mentor = (req, _res, next) => !req.user ? fail(401, 'Please log in first') : isMentor(req.user) ? next() : fail(403, 'Turn on "I want to mentor" in your profile first');
+export const teacher = (req, _res, next) => !req.user ? fail(401, 'Please log in first') : req.user.role === 'teacher' ? next() : fail(403, 'Only a teacher account can do this');
 export const publicUser = u => ({ id: u._id, name: u.name, role: u.role, university: u.university, semester: u.semester, bio: u.bio, skills: u.skills, points: u.points, streak: u.streak, mentor: !!u.mentor });
-export const selfUser = u => ({ ...publicUser(u), email: u.email });
+export const selfUser = u => ({ ...publicUser(u), email: u.email, hasPassword: !!u.pass });

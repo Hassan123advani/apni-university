@@ -16,6 +16,8 @@ import { r as ai } from './routes/ai.js';
 import { r as files } from './routes/files.js';
 import { r as mentor } from './routes/mentor.js';
 import { r as hackathons } from './routes/hackathons.js';
+import { r as google } from './routes/google.js';
+import { r as channels } from './routes/channels.js';
 import { r as admin } from './routes/admin.js';
 
 try { await connect(); } catch (e) {
@@ -32,7 +34,7 @@ app.get(['/', '/healthz'], (_q, res) => res.json({ ok: true, service: 'campussaa
 // Requests that change data must come from our own site.
 app.use((q, res, next) => ['GET', 'HEAD'].includes(q.method) || !q.headers.origin || FRONTEND_URLS.includes(q.headers.origin) ? next() : res.status(403).json({ error: 'Request blocked: unknown website' }));
 app.use(cookieParser(), express.json({ limit: '300kb' }));
-app.use('/api', loadUser, auth, learn, code, ai, files, chat, mentor, hackathons, admin);
+app.use('/api', loadUser, auth, google, channels, learn, code, ai, files, chat, mentor, hackathons, admin);
 app.use((_q, res) => res.status(404).json({ error: 'Not found' }));
 app.use((e, _q, res, _next) => {
   const status = e.status || 500;

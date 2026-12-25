@@ -1,0 +1,69 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { start } from './helper.js';
+
+let app, tea, ali, sara, admin, fake, claims;
+const ok = (r, s = 200) => { assert.equal(r.status, s, JSON.stringify(r.data)); return r.data; };
+const channel = { name: 'Code with Bilal', about: 'Programming explained in Urdu', subjects: ['pf', 'oop', 'nope'] };
+before(async () => {
+  fake = http.createServer((_q, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' }))).listen(4196);
+  app = await start(4104, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4196/token' });
+  tea = await app.signup('Bilal', 'teacher', { semester: undefined }); ali = await app.signup('Ali'); sara = await app.signup('Sara'); admin = await app.admin();
+});
+after(async () => { await app.stop(); fake.close(); });
+
+async function google(c, email, extra = {}, opts = {}) {
+  claims = { email, name: 'Google Person', ...extra };
+  const go = await c.get('/auth/google?next=/quiz&as=teacher'); assert.equal(go.status, 302);
+  const state = new URL(go.headers.get('location')).searchParams.get('state');
+  return (await (opts.other || c).get('/auth/google/callback?code=x&state=' + encodeURIComponent(state))).headers.get('location');
+}
+test('Google: a new person picks an account type, then comes straight in next time', async () => {
+  const c = app.multi(); assert.match(await google(c, 'New@gmail.com'), /\/welcome\?as=teacher/);
+  assert.deepEqual(ok(await c.get('/auth/google/new')), { email: 'new@gmail.com', name: 'Google Person' });
+  ok(await c.post('/auth/google/finish', { role: 'admin', name: 'X Y', university: 'U', semester: 1 }), 400);
+  assert.equal(ok(await c.post('/auth/google/finish', { role: 'student', name: 'X Y', university: 'U', semester: 3 })).user.role, 'student');
+  const d = app.multi(); assert.match(await google(d, 'new@gmail.com'), /\/quiz$/); assert.equal(ok(await d.get('/me')).user.email, 'new@gmail.com');
+});
+test('Google: forged, unverified and foreign answers are refused; an unowned account goes to its real owner', async () => {
+  assert.match(await google(app.multi(), 'a@b.co', { email_verified: false }), /google=failed/); assert.match(await google(app.multi(), 'a@b.co', { aud: 'other' }), /google=failed/);
+  assert.match(await google(app.multi(), 'a@b.co', {}, { other: app.multi() }), /google=failed/, 'the answer must return to the same browser');
+  const thief = await app.signup('Victim'), owner = app.multi(); assert.match(await google(owner, 'victim@uni.edu.pk'), /\/quiz$/);
+  ok(await thief.get('/dashboard'), 401); ok(await app.client().post('/login', { email: 'victim@uni.edu.pk', password: 'password-123' }), 401);
+});
+test('channel, posts, followers and their notifications', async () => {
+  ok(await ali.post('/studio', channel), 403); ok(await tea.post('/studio/posts', { type: 'note', title: 'Hello', body: 'x'.repeat(30) }), 400);
+  const { id } = ok(await tea.post('/studio', channel)); assert.equal(id, 'code-with-bilal'); ok(await tea.post('/studio', channel), 409);
+  const rs = await Promise.all([1, 2, 3].map(() => ali.post(`/channels/${id}/follow`, {}))); rs.forEach(r => ok(r)); assert.equal(ok(await ali.get('/channels/' + id)).channel.followers, 1, 'counts once');
+  ok(await tea.post(`/channels/${id}/follow`, {}), 400); ok(await sara.post(`/channels/${id}/follow`, {})); assert.equal(ok(await sara.post(`/channels/${id}/follow`, { on: false })).followers, 1);
+  const v = ok(await tea.post('/studio/posts', { type: 'video', title: 'Pointers in 10 minutes', link: 'https://youtu.be/vBURTt97EkA', topicId: 'pf.pointers-and-dynamic-memory' }));
+  ok(await tea.post('/studio/posts', { type: 'video', title: 'Bad', link: 'https://evil.example/x' }), 400); const n = ok(await tea.post('/studio/posts', { type: 'note', title: 'Loop notes', body: 'A loop repeats a block of code.' }));
+  assert.ok(ok(await ali.get('/notifications')).items.some(x => x.href === '/posts/' + v.id)); assert.ok(!ok(await sara.get('/notifications')).items.some(x => x.href === '/posts/' + v.id));
+  assert.equal(ok(await sara.get('/topics/pf.pointers-and-dynamic-memory')).posts[0].channel.name, channel.name); assert.equal(ok(await ali.get('/channels')).feed.length, 2);
+  ok(await tea.put('/studio/posts/' + v.id, { title: 'Pointers in ten minutes' })); assert.equal(ok(await ali.get('/posts/' + v.id)).post.ref, 'vBURTt97EkA');
+  ok(await ali.del('/posts/' + n.id), 403); ok(await ali.post(`/posts/${n.id}/report`, {})); assert.equal(ok(await admin.get('/admin/stats')).reports[0].postId, n.id); ok(await tea.del('/posts/' + n.id)); assert.equal(ok(await ali.get('/channels/' + id)).channel.posts, 1); assert.equal(ok(await admin.get('/admin/stats')).reports.length, 0);
+});
+test('channel chat is for followers, and the teacher keeps order', async () => {
+  const url = '/rooms/channel%3Acode-with-bilal/messages'; ok(await sara.get(url), 403);
+  const { message } = ok(await ali.post(url, { type: 'text', text: 'Sir, next topic?' })); ok(await tea.post(url, { type: 'text', text: 'Arrays' }));
+  assert.ok(ok(await ali.get('/rooms')).rooms.some(r => r.id === 'channel:code-with-bilal' && r.name === channel.name)); assert.ok(!ok(await sara.get('/rooms')).rooms.some(r => r.type === 'channel'));
+  ok(await tea.del('/messages/' + message._id));
+});
+test('clips: small for teachers, none for learners', async () => {
+  ok(await ali.post('/files', { kind: 'video', type: 'video/mp4', size: 10 }), 403); ok(await tea.post('/files', { kind: 'video', type: 'video/mp4', size: 30 * 1024 * 1024 }), 400);
+  const f = ok(await tea.post('/files', { kind: 'video', type: 'video/mp4', size: 10 })); ok(await tea.put(`/files/${f.id}/0`, new Uint8Array(10))); ok(await tea.post('/studio/posts', { type: 'video', title: 'Clip', fileId: f.id }));
+});
+test('income: only a verified channel and real followers count, a month is fixed once, only an admin pays', async () => {
+  const money = async () => ok(await tea.get('/studio')).income; ok(await admin.post('/admin/earnings', {}), 400);
+  ok(await admin.put('/admin/settings', { payRate: '-5' }), 400); ok(await admin.put('/admin/settings', { payRate: '50000', payMin: '1' }));
+  assert.deepEqual([(await money()).counted, (await money()).estimate], [0, 0], 'an idle follower does not count');
+  ok(await ali.post('/topics/os.deadlocks/done', {})); assert.deepEqual([(await money()).counted, (await money()).estimate], [1, 0], 'not verified yet');
+  ok(await tea.patch('/admin/channels/code-with-bilal', { verified: true }), 403); ok(await admin.patch('/admin/channels/code-with-bilal', { verified: true })); assert.equal((await money()).estimate, 50);
+  ok(await tea.put('/studio/payout', { payout: 'JazzCash test' })); assert.equal(ok(await ali.get('/channels/code-with-bilal')).channel.payout, undefined);
+  assert.equal(ok(await admin.post('/admin/earnings', {})).made, 1); assert.equal(ok(await admin.post('/admin/earnings', {})).made, 0);
+  const e = ok(await admin.get('/admin/channels')).earnings[0]; assert.deepEqual([e.amount, e.status, e.payout], [50, 'pending', 'JazzCash test']);
+  const pay = '/admin/earnings/' + encodeURIComponent(e._id) + '/paid'; ok(await tea.post(pay, {}), 403); ok(await admin.post(pay, { note: 'ref 1' })); ok(await admin.post(pay, {}), 409); assert.equal((await money()).history[0].status, 'paid');
+  assert.ok(ok(await ali.get('/leaderboard')).users.every(u => u.role !== 'teacher'));
+});
+test('blocking a teacher closes the channel', async () => { ok(await admin.patch('/admin/users/' + tea.user.id, { banned: true })); ok(await ali.get('/channels/code-with-bilal'), 404); assert.equal(ok(await ali.get('/channels')).channels.length, 0); });

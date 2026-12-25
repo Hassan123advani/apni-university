@@ -8,6 +8,11 @@ export const r = Router();
 const mail = v => { const e = str(v, 'Email', { max: 200 }).toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : fail(400, 'Enter a valid email address'); };
 const pass = v => typeof v === 'string' && v.length >= 8 && v.length <= 200 ? v : fail(400, 'Password must be at least 8 characters');
 
+export function allowedEmail(email, s) {
+  const domains = s.emailDomains.split(',').map(x => x.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
+  if (domains.length && !domains.some(d => email.endsWith('@' + d) || email.endsWith('.' + d))) fail(400, `Use your university email (${domains.join(', ')})`);
+}
+
 async function sendCode(email, purpose) {
   const code = String(crypto.randomInt(100000, 1000000));
   await c('codes').updateOne({ _id: `${purpose}:${email}` }, { $set: { hash: sha(code + email), tries: 0, expiresAt: new Date(Date.now() + 15 * 60e3) } }, { upsert: true });
@@ -21,7 +26,7 @@ async function useCode(email, purpose, code) {
 
 r.get('/config', async (_q, res) => {
   const s = await settings();
-  res.json({ emailVerification: !!(s.brevoKey && s.emailFrom), domains: s.emailDomains, ai: !!s.aiKey, googleMeet: !!s.googleRefresh });
+  res.json({ emailVerification: !!(s.brevoKey && s.emailFrom), domains: s.emailDomains, ai: !!s.aiKey, googleLogin: !!(s.googleClientId && s.googleClientSecret), googleMeet: !!s.googleRefresh });
 });
 r.post('/signup-code', async (q, res) => {
   const email = mail(q.body.email);
@@ -32,11 +37,10 @@ r.post('/signup-code', async (q, res) => {
 r.post('/signup', async (q, res) => {
   await limit('signup:' + q.ip, 300, 3600);
   const b = q.body, email = mail(b.email), password = pass(b.password), s = await settings();
-  const domains = s.emailDomains.split(',').map(x => x.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
-  if (domains.length && !domains.some(d => email.endsWith('@' + d) || email.endsWith('.' + d))) fail(400, `Use your university email (${domains.join(', ')})`);
-  const role = oneOf(b.role, 'Role', ['student', 'senior']);
-  const user = { _id: id(), name: str(b.name, 'Name', { max: 60, min: 2 }), email, role, mentor: role === 'senior', university: str(b.university, 'University', { max: 120 }),
-    semester: int(b.semester, 'Semester', 1, 8), bio: '', skills: '', points: 0, streak: 0, createdAt: new Date() };
+  allowedEmail(email, s);
+  const role = oneOf(b.role, 'Role', ['student', 'senior', 'teacher']);
+  const user = { _id: id(), name: str(b.name, 'Name', { max: 60, min: 2 }), email, role, mentor: role !== 'student', university: str(b.university, 'University', { max: 120 }),
+    semester: role === 'teacher' ? 8 : int(b.semester, 'Semester', 1, 8), bio: '', skills: '', points: 0, streak: 0, createdAt: new Date() };
   if (s.brevoKey && s.emailFrom) { await useCode(email, 'signup', b.code); user.verified = true; }
   user.pass = await hashPassword(password);
   try { await c('users').insertOne(user); } catch (e) { if (e.code === 11000) fail(409, 'An account with this email already exists. Log in instead.'); throw e; }
@@ -73,12 +77,12 @@ r.get('/socket-token', signedIn, (q, res) => res.json({ token: sign({ socket: q.
 r.patch('/me', signedIn, async (q, res) => {
   const b = q.body, set = { name: str(b.name, 'Name', { min: 2, max: 60 }), university: str(b.university, 'University', { max: 120 }), semester: int(b.semester, 'Semester', 1, 8),
     bio: str(b.bio, 'About you', { max: 500, optional: true }), skills: str(b.skills, 'Skills', { max: 200, optional: true }), mentor: b.mentor === true };
-  if (q.user.role !== 'admin') set.role = set.mentor ? 'senior' : q.user.role;
+  if (!['admin', 'teacher'].includes(q.user.role)) set.role = set.mentor ? 'senior' : 'student';
   res.json({ user: selfUser(await c('users').findOneAndUpdate({ _id: q.user._id }, { $set: set }, { returnDocument: 'after' })) });
 });
 r.post('/password', signedIn, async (q, res) => {
   await limit('pw:' + q.user._id, 8, 900);
-  if (!await checkPassword(String(q.body.current || ''), q.user.pass)) fail(400, 'Current password is wrong');
+  if (q.user.pass && !await checkPassword(String(q.body.current || ''), q.user.pass)) fail(400, 'Current password is wrong');
   await c('users').updateOne({ _id: q.user._id }, { $set: { pass: await hashPassword(pass(q.body.password)) } });
   await c('logins').deleteMany({ userId: q.user._id });
   await login(res, q.user._id);

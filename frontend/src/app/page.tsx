@@ -37,6 +37,7 @@ export default function Home() {
         <div className="mt-8 grid gap-x-12 gap-y-9 md:grid-cols-2">{[
           ["Ask a senior", "Write what you are stuck on. A senior picks a time, and you both get a meeting link here."],
           ["Join live sessions", "Seniors run open workshops before exams and on skills like Git. Register, then join from this site."],
+          ["Follow teachers", "Teachers run their own channels with videos, notes and a chat for followers. You hear about every new post."],
           ["Compete in hackathons", "Enter alone or with a team code, submit your project, and see the judges' ranking."],
           ["Talk to your class", "Group rooms and private chat with text, photos and voice notes, for quick questions at night."],
         ].map(([t, d]) => <div key={t} className="border-l-[3px] border-[#eeb3c4] pl-5"><h3 className="!text-xl">{t}</h3><p className="mt-1.5 max-w-[52ch] text-lg">{d}</p></div>)}</div></section>

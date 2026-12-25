@@ -1,0 +1,123 @@
+import { Router } from 'express';
+import { c } from '../db.js';
+import { str, int, oneOf, fail, id, limit, notify, settings, encrypt, decrypt } from '../lib.js';
+import { signedIn, teacher, admin } from '../auth.js';
+import { removeFile } from './files.js';
+import { youtube } from './admin.js';
+
+/** Teacher channels: videos, notes, followers, a follower chat, and a monthly income record. */
+export const r = Router();
+const OPEN = { closed: { $ne: true }, hidden: { $ne: true } };
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const view = (h, following) => ({ id: h._id, name: h.name, about: h.about, subjects: h.subjects, teacher: h.teacher, university: h.university, verified: !!h.verified, followers: h.followers, posts: h.posts, ...(following !== undefined && { following }) });
+const month = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 7); // Pakistan month
+const mineOf = u => c('channels').findOne({ ownerId: u._id });
+const need = async u => await mineOf(u) || fail(400, 'Create your channel first');
+const card = { body: 0 };
+const withChannel = async posts => { const m = new Map((await c('channels').find({ _id: { $in: [...new Set(posts.map(p => p.channelId))] }, ...OPEN }).toArray()).map(h => [h._id, h])); return posts.filter(p => m.has(p.channelId)).map(p => ({ ...p, channel: { id: p.channelId, name: m.get(p.channelId).name, verified: !!m.get(p.channelId).verified } })); };
+export const topicPosts = async topicId => withChannel(await c('posts').find({ topicId }, { projection: card }).sort({ createdAt: -1 }).limit(30).toArray());
+
+/** Followers who count for income: real learners who have used the site, not empty accounts. */
+async function counted(channelId) {
+  const m = channelId ? [{ $match: { channelId } }] : [];
+  const rows = await c('follows').aggregate([...m, { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'u' } }, { $match: { 'u.points': { $gt: 0 }, 'u.banned': { $ne: true } } }, { $group: { _id: '$channelId', n: { $sum: 1 } } }]).toArray();
+  return new Map(rows.map(x => [x._id, x.n]));
+}
+async function pay() { const s = await settings(); return { rate: Number(s.payRate || 0), min: Number(s.payMin || 0) }; }
+const amount = (n, h, p) => p.rate && h.verified && !h.closed && !h.hidden && n >= p.min ? Math.floor(n * p.rate / 1000) : 0;
+
+r.get('/channels', async (q, res) => {
+  const s = str(q.query.q, 'Search', { max: 60, optional: true }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), x = { $regex: s, $options: 'i' }, f = { ...OPEN, ...(s && { $or: [{ name: x }, { teacher: x }] }), ...(typeof q.query.subject === 'string' && q.query.subject && { subjects: q.query.subject }) };
+  const list = await c('channels').find(f).sort({ verified: -1, followers: -1 }).limit(60).toArray(), mine = new Set(q.user ? (await c('follows').find({ userId: q.user._id }).toArray()).map(y => y.channelId) : []);
+  const feed = mine.size ? await withChannel(await c('posts').find({ channelId: { $in: [...mine] } }, { projection: card }).sort({ createdAt: -1 }).limit(9).toArray()) : [];
+  res.json({ channels: list.map(h => view(h, mine.has(h._id))), feed });
+});
+const read = async b => {
+  const subjects = Array.isArray(b.subjects) ? [...new Set(b.subjects.map(String))].slice(0, 10) : [];
+  return { name: str(b.name, 'Channel name', { min: 3, max: 60 }), about: str(b.about, 'About', { min: 10, max: 1000 }), subjects: (await c('subjects').find({ _id: { $in: subjects } }, { projection: { _id: 1 } }).toArray()).map(x => x._id) };
+};
+r.get('/studio', teacher, async (q, res) => {
+  const h = await mineOf(q.user); if (!h) return res.json({ channel: null });
+  const [posts, n, p, earnings, recent] = await Promise.all([c('posts').find({ channelId: h._id }, { projection: card }).sort({ createdAt: -1 }).limit(200).toArray(), counted(h._id), pay(), c('earnings').find({ channelId: h._id }).sort({ month: -1 }).limit(24).toArray(), c('follows').countDocuments({ channelId: h._id, at: { $gt: new Date(Date.now() - 30 * 864e5) } })]);
+  const k = n.get(h._id) || 0; res.json({ channel: view(h), closed: !!(h.closed || h.hidden), posts, recent, income: { ...p, counted: k, estimate: amount(k, h, p), month: month(), history: earnings, payout: h.payout ? decrypt(h.payout) : '' } });
+});
+r.post('/studio', teacher, async (q, res) => {
+  if (await mineOf(q.user)) fail(409, 'You already have a channel');
+  const d = await read(q.body), h = { _id: slug(d.name) || id().slice(0, 8), ...d, ownerId: q.user._id, teacher: q.user.name, university: q.user.university, followers: 0, posts: 0, verified: false, createdAt: new Date() };
+  if (['studio', 'new'].includes(h._id) || await c('channels').findOne({ _id: h._id })) h._id = `${h._id}-${id().slice(0, 4)}`;
+  await c('channels').insertOne(h);
+  await c('rooms').insertOne({ _id: 'channel:' + h._id, type: 'channel', channelId: h._id, ownerId: q.user._id, name: h.name, members: [], lastAt: new Date() });
+  res.json({ id: h._id });
+});
+r.put('/studio', teacher, async (q, res) => {
+  const h = await need(q.user), d = await read(q.body); await c('channels').updateOne({ _id: h._id }, { $set: { ...d, teacher: q.user.name, university: q.user.university } }); await c('rooms').updateOne({ _id: 'channel:' + h._id }, { $set: { name: d.name } }); res.json({ ok: true });
+});
+r.put('/studio/payout', teacher, async (q, res) => { const h = await need(q.user), t = str(q.body.payout, 'Payment details', { max: 300, optional: true }); await c('channels').updateOne({ _id: h._id }, t ? { $set: { payout: encrypt(t) } } : { $unset: { payout: 1 } }); res.json({ ok: true }); });
+
+async function readPost(b, user) {
+  const type = oneOf(b.type, 'Type', ['video', 'note']), topicId = str(b.topicId, 'Topic', { max: 200, optional: true }), t = topicId ? await c('topics').findOne({ _id: topicId }) || fail(404, 'Topic not found') : null;
+  const p = { type, title: str(b.title, 'Title', { min: 3, max: 150 }), topicId: t?._id || null, topicTitle: t?.title || null, subjectId: t?.subjectId || null, body: str(b.body, type === 'note' ? 'Notes' : 'Description', { max: type === 'note' ? 60000 : 3000, min: type === 'note' ? 20 : 1, optional: type === 'video' }) };
+  if (type === 'video') { if (b.fileId) { const f = await c('files').findOne({ _id: str(b.fileId, 'File'), ownerId: user._id, kind: 'video', ready: true }) || fail(400, 'The video did not finish uploading'); p.kind = 'file'; p.ref = f._id; } else { p.kind = 'youtube'; p.ref = youtube(b.link); } }
+  return p;
+}
+r.post('/studio/posts', teacher, async (q, res) => {
+  const h = await need(q.user); if (h.closed || h.hidden) fail(403, 'Your channel is closed by an admin'); await limit('post:' + q.user._id, 30, 86400);
+  const p = { _id: id(), channelId: h._id, ownerId: q.user._id, ...await readPost(q.body, q.user), createdAt: new Date() };
+  await c('posts').insertOne(p); await c('channels').updateOne({ _id: h._id }, { $inc: { posts: 1 } });
+  await notify((await c('follows').find({ channelId: h._id }).limit(5000).toArray()).map(f => f.userId), `${h.name}: ${p.title}`, '/posts/' + p._id);
+  res.json({ id: p._id });
+});
+r.put('/studio/posts/:id', teacher, async (q, res) => {
+  const old = await c('posts').findOne({ _id: q.params.id, ownerId: q.user._id }) || fail(404, 'Post not found'), b = q.body;
+  const p = await readPost({ ...b, type: old.type, ...(old.type === 'video' && !b.link && !b.fileId && { link: 'https://youtu.be/aaaaaaaaaaa' }) }, q.user);
+  if (old.type === 'video' && !b.link && !b.fileId) { p.kind = old.kind; p.ref = old.ref; }
+  await c('posts').updateOne({ _id: old._id }, { $set: p }); if (old.kind === 'file' && p.ref !== old.ref) await removeFile(old.ref); res.json({ ok: true });
+});
+r.delete('/posts/:id', signedIn, async (q, res) => {
+  const p = await c('posts').findOne({ _id: q.params.id }) || fail(404, 'Post not found'); if (p.ownerId !== q.user._id && q.user.role !== 'admin') fail(403, 'You can only delete your own posts');
+  if ((await c('posts').deleteOne({ _id: p._id })).deletedCount) await c('channels').updateOne({ _id: p.channelId }, { $inc: { posts: -1 } });
+  if (p.kind === 'file') await removeFile(p.ref); await c('reports').deleteMany({ postId: p._id }); res.json({ ok: true });
+});
+r.get('/posts/:id', async (q, res) => {
+  const [p] = await withChannel(await c('posts').find({ _id: q.params.id }).toArray()); if (!p) fail(404, 'This post does not exist');
+  const more = await c('posts').find({ channelId: p.channelId, _id: { $ne: p._id } }, { projection: card }).sort({ createdAt: -1 }).limit(6).toArray(); res.json({ post: p, more });
+});
+r.post('/posts/:id/report', signedIn, async (q, res) => {
+  const p = await c('posts').findOne({ _id: q.params.id }) || fail(404, 'Post not found'), h = await c('channels').findOne({ _id: p.channelId });
+  await c('reports').updateOne({ _id: `post:${p._id}:${q.user._id}` }, { $set: { postId: p._id, text: p.title, type: 'text', author: h?.name, authorId: p.ownerId, by: q.user.name, createdAt: new Date() } }, { upsert: true }); res.json({ ok: true });
+});
+r.get('/channels/:id', async (q, res) => {
+  const h = await c('channels').findOne({ _id: q.params.id }), own = h && q.user?._id === h.ownerId; if (!h || ((h.closed || h.hidden) && !own && q.user?.role !== 'admin')) fail(404, 'This channel does not exist');
+  const [posts, f] = await Promise.all([c('posts').find({ channelId: h._id }, { projection: card }).sort({ createdAt: -1 }).limit(200).toArray(), q.user ? c('follows').findOne({ _id: `${h._id}:${q.user._id}` }) : null]);
+  res.json({ channel: view(h, !!f), posts, own: !!own, room: 'channel:' + h._id });
+});
+r.post('/channels/:id/follow', signedIn, async (q, res) => {
+  const h = await c('channels').findOne({ _id: q.params.id, ...OPEN }) || fail(404, 'This channel does not exist'), key = `${h._id}:${q.user._id}`; if (h.ownerId === q.user._id) fail(400, 'You cannot follow your own channel');
+  await limit('follow:' + q.user._id, 60, 3600);
+  // The follow has one fixed id, so two quick clicks can never count twice.
+  if (q.body.on === false) { if ((await c('follows').deleteOne({ _id: key })).deletedCount) await c('channels').updateOne({ _id: h._id }, { $inc: { followers: -1 } }); }
+  else if ((await c('follows').updateOne({ _id: key }, { $setOnInsert: { channelId: h._id, userId: q.user._id, at: new Date() } }, { upsert: true })).upsertedCount) await c('channels').updateOne({ _id: h._id }, { $inc: { followers: 1 } });
+  res.json({ followers: (await c('channels').findOne({ _id: h._id })).followers });
+});
+
+// Admin: who is a real teacher, and who is owed how much. The site keeps the record; people send the money themselves.
+r.get('/admin/channels', admin, async (_q, res) => {
+  const [list, n, p, earnings] = await Promise.all([c('channels').find().sort({ followers: -1 }).limit(300).toArray(), counted(), pay(), c('earnings').find().sort({ month: -1, amount: -1 }).limit(300).toArray()]);
+  const names = new Map(list.map(h => [h._id, h]));
+  res.json({ ...p, month: month(), channels: list.map(h => ({ ...view(h), hidden: !!h.hidden, closed: !!h.closed, counted: n.get(h._id) || 0, estimate: amount(n.get(h._id) || 0, h, p) })), earnings: earnings.map(e => ({ ...e, name: names.get(e.channelId)?.name || e.channelId, teacher: names.get(e.channelId)?.teacher || '', payout: names.get(e.channelId)?.payout ? decrypt(names.get(e.channelId).payout) : '' })) });
+});
+r.patch('/admin/channels/:id', admin, async (q, res) => {
+  const set = {}; for (const k of ['verified', 'hidden']) if (k in q.body) set[k] = q.body[k] === true; if (!Object.keys(set).length) fail(400, 'Nothing to change');
+  const h = await c('channels').findOneAndUpdate({ _id: q.params.id }, { $set: set }) || fail(404, 'Channel not found'); if (set.verified && !h.verified) await notify(h.ownerId, `Your channel ${h.name} is now verified`, '/studio'); res.json({ ok: true });
+});
+r.post('/admin/earnings', admin, async (_q, res) => {
+  const p = await pay(); if (!p.rate) fail(400, 'Set the rupees per 1000 followers first');
+  const [list, n, m] = [await c('channels').find().toArray(), await counted(), month()]; let made = 0;
+  // A month is written once per channel and never recalculated, so a promised amount cannot change later.
+  for (const h of list) { const k = n.get(h._id) || 0, a = amount(k, h, p); if (a && (await c('earnings').updateOne({ _id: `${h._id}:${m}` }, { $setOnInsert: { channelId: h._id, ownerId: h.ownerId, month: m, followers: k, rate: p.rate, amount: a, status: 'pending', createdAt: new Date() } }, { upsert: true })).upsertedCount) { made++; await notify(h.ownerId, `Your income for ${m} is Rs ${a.toLocaleString('en-PK')}`, '/studio'); } }
+  res.json({ made });
+});
+r.post('/admin/earnings/:id/paid', admin, async (q, res) => {
+  const e = await c('earnings').findOneAndUpdate({ _id: q.params.id, status: 'pending' }, { $set: { status: 'paid', paidAt: new Date(), note: str(q.body.note, 'Note', { max: 200, optional: true }) } }) || fail(409, 'This is already marked as paid');
+  await notify(e.ownerId, `Rs ${e.amount.toLocaleString('en-PK')} for ${e.month} was sent to you`, '/studio'); res.json({ ok: true });
+});

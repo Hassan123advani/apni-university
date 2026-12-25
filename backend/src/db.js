@@ -46,6 +46,8 @@ async function indexes() {
     ix('teams', { hackathonId: 1 }), ix('teams', { hackathonId: 1, 'members.id': 1 }, { unique: true }),
     ix('teams', { code: 1 }, { unique: true }),
     ix('notifications', { userId: 1, createdAt: -1 }), ix('chunks', { fileId: 1, n: 1 }, { unique: true }),
-    ix('awards', { userId: 1 }),
+    ix('awards', { userId: 1 }), ix('channels', { ownerId: 1 }, { unique: true }), ix('channels', { followers: -1 }),
+    ix('follows', { channelId: 1 }), ix('follows', { userId: 1 }), ix('posts', { channelId: 1, createdAt: -1 }), ix('posts', { topicId: 1 }),
+    ix('earnings', { month: 1 }), ix('earnings', { channelId: 1 }),
   ]);
 }

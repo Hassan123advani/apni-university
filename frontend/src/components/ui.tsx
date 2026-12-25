@@ -66,4 +66,4 @@ export function Tabs<T extends string>({ value, set, items, label }: { value: T;
     {items.map(([k, name]) => <button key={k} aria-pressed={value === k} onClick={() => set(k)} className={`whitespace-nowrap border-b-4 px-3 py-2 font-bold ${value === k ? "border-ink text-ink" : "border-transparent text-soft hover:text-ink"}`}>{name}</button>)}
   </div>;
 }
-export const roleName = (r: string) => r === "senior" ? "Senior" : r === "admin" ? "Admin" : "Student";
+export const roleName = (r: string) => r === "teacher" ? "Teacher" : r === "senior" ? "Senior" : r === "admin" ? "Admin" : "Learner";

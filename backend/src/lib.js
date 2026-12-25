@@ -104,7 +104,7 @@ export async function notify(userIds, text, href) {
 
 const SECRET_KEYS = ['aiKey', 'judge0Key', 'googleClientSecret', 'googleRefresh', 'brevoKey'];
 const ENV_FALLBACK = { aiKey: 'AI_API_KEY', aiBase: 'AI_BASE_URL', aiModel: 'AI_MODEL', judge0Key: 'JUDGE0_KEY', googleClientId: 'GOOGLE_CLIENT_ID',
-  googleClientSecret: 'GOOGLE_CLIENT_SECRET', googleRefresh: 'GOOGLE_REFRESH_TOKEN', brevoKey: 'BREVO_API_KEY', emailFrom: 'EMAIL_FROM', emailDomains: 'ALLOWED_EMAIL_DOMAINS' };
+  googleClientSecret: 'GOOGLE_CLIENT_SECRET', googleRefresh: 'GOOGLE_REFRESH_TOKEN', brevoKey: 'BREVO_API_KEY', emailFrom: 'EMAIL_FROM', emailDomains: 'ALLOWED_EMAIL_DOMAINS', payRate: 'PAY_RATE', payMin: 'PAY_MIN' };
 export const SETTING_KEYS = Object.keys(ENV_FALLBACK);
 export const isSecret = k => SECRET_KEYS.includes(k);
 export async function settings() {

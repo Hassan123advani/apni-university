@@ -9,15 +9,16 @@
 
 **Admin login:** email aur password `backend\.env` file mein hain (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Yeh file kisi ko na bhejein.
 
-## Teen tarah ke log
+## Char tarah ke log
 
 | Kaun | Kya kar sakta hai |
 |---|---|
-| Student | Notes, videos, quiz, labs, AI tutor, chat, senior se madad, sessions aur hackathons |
-| Senior | Student wala sab kuch, aur juniors ki requests accept karna aur live sessions rakhna |
+| Teacher | Apna channel, videos aur notes dalna, followers se chat, live sessions, monthly income dekhna |
+| Learner | Notes, videos, quiz, labs, AI tutor, chat, senior se madad, sessions aur hackathons |
+| Senior | Learner wala sab kuch, aur juniors ki requests accept karna aur live sessions rakhna |
 | Admin | Sab kuch, aur content, log, reports, hackathons aur settings |
 
-Koi bhi student Profile mein "I want to mentor juniors" on karke senior ban sakta hai.
+Koi bhi learner Profile mein "I want to mentor juniors" on karke senior ban sakta hai.
 
 ## Mentorship kaise chalti hai
 
@@ -26,6 +27,16 @@ Koi bhi student Profile mein "I want to mentor juniors" on karke senior ban sakt
 3. Jo senior pehle accept kare aur waqt de, request us ki ho jati hai.
 4. Dono ko meeting link mil jata hai aur private chat khul jati hai.
 5. Session ke baad junior rating deta hai aur senior ko 15 points milte hain.
+
+## Teacher channel aur income
+
+1. Teacher account banayein, phir **My channel** se channel kholein.
+2. **Add video** (YouTube link, ya 25 MB tak ka clip) aur **Add notes** se post karein. Har follower ko notification jata hai.
+3. Admin > **Teachers and income** mein teacher ko **Verify** karta hai aur rate likhta hai, maslan 1000 active followers par kitne rupay.
+4. Mahine ke aakhir mein admin **Make the list** dabata hai. Har verified teacher ki raqam tay ho jati hai.
+5. Paise admin khud JazzCash, Easypaisa ya bank se bhejta hai, phir **Mark as paid** dabata hai. Website khud paise nahi bhejti.
+
+Sirf "active" followers gine jate hain, yaani jinhon ne koi topic, quiz ya lab kiya ho. Is se nakli accounts se kamai nahi ho sakti.
 
 ## Admin ke kaam
 
@@ -42,7 +53,7 @@ Website in ke baghair bhi chalti hai. Key milne par Admin > Settings mein paste 
 | Key | Kya milega | Kahan se |
 |---|---|---|
 | Gemini | Asli AI tutor, English aur Roman Urdu mein | https://aistudio.google.com/apikey |
-| Google OAuth | Google Meet ke links | Settings page par steps likhe hain |
+| Google OAuth | "Continue with Google" login, aur Google Meet ke links | Settings page par steps likhe hain |
 | Brevo | Email verification aur password reset | https://app.brevo.com/settings/keys/api |
 | Judge0 | Zyada students ke liye tez compiler | https://rapidapi.com/judge0-official/api/judge0-ce |
 
