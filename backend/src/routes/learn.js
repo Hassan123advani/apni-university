@@ -1,11 +1,10 @@
 import { Router } from 'express';
 import { c } from '../db.js';
-import { str, int, fail, id, award, limit } from '../lib.js';
+import { str, fail, award } from '../lib.js';
 import { signedIn, publicUser } from '../auth.js';
 import { topicPosts } from './channels.js';
 
 export const r = Router();
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const doneSet = async u => new Set(u ? (await c('progress').find({ userId: u._id }).toArray()).map(p => p.topicId) : []);
 
 r.get('/subjects', async (q, res) => {
@@ -48,32 +47,6 @@ r.get('/search', async (q, res) => {
   hits = [...new Map([...hits, ...await searchTopics(s, 12)].map(h => [h._id, h])).values()].slice(0, 12);
   const names = new Map((await c('subjects').find({}, { projection: { name: 1 } }).toArray()).map(x => [x._id, x.name]));
   res.json({ results: hits.map(h => ({ id: h._id, title: h.title, subject: names.get(h.subjectId), excerpt: h.notes.replace(/[#*`|>-]+/g, ' ').replace(/\s+/g, ' ').slice(0, 140) })) });
-});
-
-// Quizzes: options are shuffled on the server and the key never leaves it until the quiz is submitted.
-r.post('/quizzes', signedIn, async (q, res) => {
-  await limit('quiz:' + q.user._id, 60, 3600);
-  const count = int(q.body.count ?? 10, 'Question count', 1, 40), topicId = str(q.body.topicId, 'Topic', { optional: true }), subjectId = str(q.body.subjectId, 'Subject', { optional: true });
-  if (!topicId && !subjectId) fail(400, 'Choose a subject');
-  const mcqs = await c('mcqs').aggregate([{ $match: topicId ? { topicId } : { subjectId } }, { $sample: { size: count } }]).toArray();
-  if (!mcqs.length) fail(404, 'No MCQs here yet');
-  const label = topicId ? (await c('topics').findOne({ _id: topicId })).title : (await c('subjects').findOne({ _id: subjectId })).name;
-  const items = mcqs.map(m => { const order = shuffle(m.options.map((_, i) => i)); return { mcqId: m._id, topicId: m.topicId, q: m.q, options: order.map(i => m.options[i]), answer: order.indexOf(m.answer), why: m.why }; });
-  const minutes = q.body.timed ? Math.max(3, items.length) : 0, now = Date.now();
-  const quiz = { _id: id(), userId: q.user._id, subjectId: mcqs[0].subjectId, topicId: topicId || null, label, items, minutes, startedAt: new Date(now), endsAt: minutes ? new Date(now + minutes * 60e3) : null };
-  await c('quizzes').insertOne(quiz);
-  res.json({ id: quiz._id, label, endsAt: quiz.endsAt, items: items.map(({ q, options }) => ({ q, options })) });
-});
-r.post('/quizzes/:id/submit', signedIn, async (q, res) => {
-  const a = Array.isArray(q.body.answers) ? q.body.answers.map(x => Number.isInteger(x) ? x : null) : fail(400, 'Answers are missing');
-  const quiz = await c('quizzes').findOne({ _id: q.params.id, userId: q.user._id }) || fail(404, 'Quiz not found');
-  if (quiz.endsAt && Date.now() > +quiz.endsAt + 30000) a.fill(null); // 30 seconds of grace for slow internet
-  const score = quiz.items.filter((x, i) => a[i] === x.answer).length, total = quiz.items.length, percent = Math.round(score / total * 100);
-  const w = await c('quizzes').updateOne({ _id: quiz._id, finishedAt: null }, { $set: { finishedAt: new Date(), answers: a.slice(0, total), score, total, percent } });
-  if (!w.modifiedCount) fail(409, 'This quiz was already submitted');
-  // One prize per question, so retaking a quiz only pays for newly correct answers.
-  let gain = 0; for (const [i, x] of quiz.items.entries()) if (a[i] === x.answer) gain += await award(q.user, 'mcq:' + x.mcqId, 1);
-  res.json({ score, total, percent, gain, review: quiz.items.map((x, i) => ({ q: x.q, options: x.options, answer: x.answer, why: x.why, chosen: a[i] ?? null, topicId: x.topicId })) });
 });
 
 r.get('/leaderboard', async (q, res) => {

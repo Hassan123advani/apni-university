@@ -6,6 +6,7 @@ import { api, message, useApi, useTitle, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import type { LabRow, RunResult, Subject, TopicRow } from "@/lib/types";
 import { Markdown } from "@/components/Markdown";
+import { AiKey, type Mine } from "@/components/AiKey";
 import { Quiz } from "@/components/Quiz";
 import { Tutor } from "@/components/Tutor";
 import { Empty, Field, Loading, NeedLogin, PageHead, Private, Problem, Tabs } from "@/components/ui";
@@ -13,18 +14,26 @@ import { Empty, Field, Loading, NeedLogin, PageHead, Private, Problem, Tabs } fr
 const Editor = dynamic(() => import("@/components/Editor"), { ssr: false, loading: () => <div className="h-[26rem] border-[1.5px] border-[#7584ad] bg-white p-4 text-soft">Loading the editor…</div> });
 
 export function QuizView() { return <Private why="Log in to take quizzes."><QuizIn /></Private>; }
+type QuizKind = "bank" | "ai" | "mistakes";
 function QuizIn() {
-  const { user } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects"), [subject, setSubject] = useState(""), [topic, setTopic] = useState(""), [count, setCount] = useState(10), [timed, setTimed] = useState(true), [on, setOn] = useState(false);
+  const { user, config } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects"), [subject, setSubject] = useState(""), [topic, setTopic] = useState(""), [count, setCount] = useState(10), [minutes, setMinutes] = useState(10), [on, setOn] = useState(false);
+  const [kind, setKind] = useState<QuizKind>("bank"), [level, setLevel] = useState("mixed"), [focus, setFocus] = useState(""), [lang, setLang] = useState("en"), [mine, setMine] = useState<Mine | null>(null);
   const chosen = subject || data?.subjects.find(s => s.semester === user!.semester)?._id || data?.subjects[0]?._id || "", detail = useApi<{ topics: TopicRow[] }>(chosen ? "/subjects/" + chosen : null);
-  if (on) return <Quiz setup={{ ...(topic ? { topicId: topic } : { subjectId: chosen }), count, timed }} exit={() => setOn(false)} />;
+  if (on) return <Quiz setup={kind === "mistakes" ? { mistakes: true, count, minutes } : { ...(topic ? { topicId: topic } : { subjectId: chosen }), count, minutes, ...(kind === "ai" && { ai: true, level, focus, lang }) }} exit={() => setOn(false)} />;
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
-  return <><PageHead title="Quizzes">Questions and options are mixed every time. You see the score and the reasons right after.</PageHead>
-    <form className="sheet grid max-w-xl gap-5 p-5 sm:p-7" onSubmit={e => { e.preventDefault(); setOn(true); }}>
-      <Field label="Subject">{id => <select id={id} className="input" value={chosen} onChange={e => { setSubject(e.target.value); setTopic(""); }}>{data.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field>
-      <Field label="Topic">{id => <select id={id} className="input" value={topic} onChange={e => setTopic(e.target.value)}><option value="">The whole subject</option>{detail.data?.topics.map(t => <option key={t._id} value={t._id}>{t.title}</option>)}</select>}</Field>
-      <Field label="Questions" hint="If there are fewer in the bank, you get all of them.">{id => <select id={id} className="input" value={count} onChange={e => setCount(+e.target.value)}>{[5, 10, 15, 20].map(n => <option key={n} value={n}>Up to {n}</option>)}</select>}</Field>
-      <label className="flex cursor-pointer items-center gap-3 font-bold"><input type="checkbox" className="size-5 accent-ink" checked={timed} onChange={e => setTimed(e.target.checked)} />Timed, one minute per question (at least 3 minutes)</label>
-      <div><button className="btn">Start quiz</button></div></form></>;
+  const ready = kind !== "ai" || !!mine || !!config?.ai;
+  return <><PageHead title="Quizzes">Choose a quiz, answer, and see your score with the reason for every answer.</PageHead><div className="max-w-3xl">
+    <fieldset className="mb-6"><legend className="mb-2 font-bold">What kind of quiz?</legend><div className="grid gap-2 sm:grid-cols-3">{([["bank", "Ready questions", "From our question bank. Works at once."], ["ai", "New questions by AI", "Fresh MCQs every time, never the same."], ["mistakes", "My mistakes", "Only the ones you got wrong before."]] as [QuizKind, string, string][]).map(([k, n, d]) => <label key={k} className={`flex cursor-pointer items-start gap-3 rounded border-[1.5px] px-4 py-3 ${kind === k ? "border-ink bg-[#e8edf8]" : "border-rule bg-white hover:border-ink"}`}><input type="radio" name="kind" className="mt-1.5" checked={kind === k} onChange={() => setKind(k)} /><span><span className="block font-bold text-ink">{n}</span><span className="block text-[.9375rem] text-soft">{d}</span></span></label>)}</div></fieldset>
+    {kind === "ai" && <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen />}
+    <form className="sheet grid gap-5 p-5 sm:grid-cols-2 sm:p-7" onSubmit={e => { e.preventDefault(); setOn(true); }}>
+      {kind !== "mistakes" && <><Field label="Subject">{id => <select id={id} className="input" value={chosen} onChange={e => { setSubject(e.target.value); setTopic(""); }}>{data.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field>
+        <Field label="Topic">{id => <select id={id} className="input" value={topic} onChange={e => setTopic(e.target.value)}><option value="">The whole subject</option>{detail.data?.topics.map(t => <option key={t._id} value={t._id}>{t.title}</option>)}</select>}</Field></>}
+      <Field label="Number of questions">{id => <select id={id} className="input" value={count} onChange={e => setCount(+e.target.value)}>{[5, 10, 15, 20, ...(kind === "ai" ? [30] : [])].map(n => <option key={n} value={n}>{kind === "ai" ? n : `Up to ${n}`}</option>)}</select>}</Field>
+      <Field label="Time">{id => <select id={id} className="input" value={minutes} onChange={e => setMinutes(+e.target.value)}><option value={0}>No time limit</option>{[5, 10, 15, 20, 30, 45, 60].map(n => <option key={n} value={n}>{n} minutes</option>)}</select>}</Field>
+      {kind === "ai" && <><Field label="Level">{id => <select id={id} className="input" value={level} onChange={e => setLevel(e.target.value)}>{[["mixed", "Mixed"], ["easy", "Easy"], ["medium", "Medium, like a mid-term"], ["hard", "Hard, like a final exam"]].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</Field>
+        <Field label="Language">{id => <select id={id} className="input" value={lang} onChange={e => setLang(e.target.value)}><option value="en">English</option><option value="ur">Roman Urdu</option></select>}</Field>
+        <div className="sm:col-span-2"><Field label="Anything special? (optional)">{id => <input id={id} className="input" maxLength={200} value={focus} onChange={e => setFocus(e.target.value)} placeholder="For example: only code output questions" />}</Field></div></>}
+      <div className="sm:col-span-2"><button className="btn" disabled={!ready}>{kind === "ai" ? "Make my quiz" : "Start quiz"}</button>{!ready && <p className="mt-2 text-soft">Connect your free AI key above first.</p>}</div></form></div></>;
 }
 
 export const LANG_NAMES: Record<string, string> = { cpp: "C++", c: "C", java: "Java", python: "Python", javascript: "JavaScript", sql: "SQL", csharp: "C#", go: "Go", php: "PHP", rust: "Rust" };

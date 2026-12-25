@@ -5,7 +5,7 @@ import http from 'node:http';
 import { start } from './helper.js';
 
 let app, u, fake, seen, status = 200, full = '';
-const asked = [], tried = [];
+const asked = [], tried = [], written = [];
 before(async () => {
   fake = http.createServer(async (q, res) => {
     if (q.method === 'GET') { // the service lists its models; only one key is good
@@ -15,6 +15,7 @@ before(async () => {
     let body = ''; for await (const x of q) body += x; seen = { url: q.url, auth: q.headers.authorization, body: JSON.parse(body) };
     tried.push(seen.body.model);
     if (seen.body.model === full) return res.writeHead(429).end('{}');
+    if (!seen.body.stream && status === 200) return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ choices: [{ message: { content: written.shift() ?? '[]' } }] }));
     if (status !== 200) return res.writeHead(status).end('{"error":"no"}');
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     const line = 'data: ' + JSON.stringify({ choices: [{ delta: { content: 'Salam دوست, ' } }] }) + '\n\n', bytes = Buffer.from(line), cut = bytes.indexOf(Buffer.from('د')) + 1; // split inside a letter on purpose
@@ -47,4 +48,21 @@ test('a person can connect their own key, and only they use it', async () => {
   full = 'gemini-3.8-flash'; tried.length = 0; assert.equal((await say(u)).status, 200); assert.deepEqual(tried, ['gemini-3.8-flash', 'gemini-flash-latest']); full = '';
   status = 401; const no = await say(u); assert.match(no.data.error, /refused your key/); status = 200;
   assert.equal((await u.del('/ai/key')).status, 200); await say(u); assert.equal(seen.auth, 'Bearer test-key');
+});
+const mcq = (q, extra = {}) => ({ q, options: ['right ' + q, 'wrong one', 'wrong two', 'wrong three'], answer: 0, why: 'Because of ' + q, topic: 1, ...extra });
+const names = ['alpha paging tables', 'banker safe sequence', 'cache lines mapping', 'disk scheduling elevator', 'exec fork children', 'file inode blocks', 'gantt chart waiting', 'heap stack growth', 'interrupt vector handler', 'journal crash recovery'];
+test('AI writes a new quiz: broken and repeated questions are dropped, the key stays hidden', async () => {
+  written.push('Here you go: ```json\n' + JSON.stringify([...names.slice(0, 3).map(n => mcq(n)), mcq(names[0]), mcq('three options only', { options: ['a', 'b', 'c'] }), mcq('bad key here', { answer: 7 }), mcq('catch all here', { options: ['x', 'y', 'z', 'All of the above'] })]) + '\n```', JSON.stringify(names.slice(2, 6).map(n => mcq(n))));
+  const r = await u.post('/quizzes/ai', { topicId: 'os.deadlocks', count: 5, minutes: 20, level: 'hard', focus: 'only short ones' }); assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.items.length, 5); assert.equal(r.data.ai, true); assert.ok(!/"answer"|"why"/.test(JSON.stringify(r.data))); assert.ok(Math.abs(new Date(r.data.endsAt) - Date.now() - 20 * 60e3) < 9000);
+  assert.deepEqual(r.data.items.map(x => x.q).sort(), names.slice(0, 5)); const prompt = seen.body.messages[1].content; assert.match(prompt, /only short ones/); assert.match(prompt, new RegExp(names[0]));
+  const done = await u.post(`/quizzes/${r.data.id}/submit`, { answers: r.data.items.map(x => x.options.findIndex(o => o.startsWith('right'))) }); assert.equal(done.data.score, 5); assert.equal(done.data.gain, 5);
+  assert.equal(done.data.review[0].topicId, 'os.deadlocks'); assert.equal((await u.get('/quizzes/' + r.data.id)).data.score, 5);
+});
+test('AI quiz never repeats what the person already saw, and points are limited each day', async () => {
+  written.push(JSON.stringify(names.map(n => mcq(n)))); written.push('sorry, no');
+  const r = await u.post('/quizzes/ai', { topicId: 'os.deadlocks', count: 5 }); assert.deepEqual(r.data.items.map(x => x.q).sort(), names.slice(5)); assert.equal(r.data.endsAt, null);
+  assert.equal((await u.post(`/quizzes/${r.data.id}/submit`, { answers: r.data.items.map(x => x.options.findIndex(o => o.startsWith('right'))) })).data.gain, 0);
+  written.push(JSON.stringify(names.map(n => mcq(n)))); const none = await u.post('/quizzes/ai', { topicId: 'os.deadlocks', count: 5 }); assert.equal(none.status, 502);
+  assert.equal((await u.post('/quizzes/ai', { topicId: 'nope', count: 5 })).status, 404); assert.equal((await u.post('/quizzes/ai', { subjectId: 'os', count: 5, level: 'evil' })).status, 400);
 });

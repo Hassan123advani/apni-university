@@ -26,11 +26,28 @@ r.patch('/ai/key', signedIn, async (q, res) => {
 r.delete('/ai/key', signedIn, async (q, res) => { await c('aikeys').deleteOne({ _id: q.user._id }); res.json({ ok: true }); });
 
 /** The person's own key first, then the key of the site, then none. `models` is tried in order when one has no free quota left. */
-async function aiFor(user) {
+export async function aiFor(user) {
   const mine = await c('aikeys').findOne({ _id: user._id }), p = mine && provider(mine.provider), key = p && decrypt(mine.key);
   if (key) return { own: p.name, key, base: baseOf(p), models: [...new Set([mine.model, ...(p.free ? mine.models.slice(0, 3) : [])])] };
   const s = await settings();
   return s.aiKey ? { key: s.aiKey, base: s.aiBase || 'https://generativelanguage.googleapis.com/v1beta/openai', models: [s.aiModel || 'gemini-flash-latest'] } : null;
+}
+
+/** Sends a chat to the service. Returns the open response, or null when the person closed the page. */
+export async function callAI(ai, messages, { stream = false, signal } = {}) {
+  let up;
+  try {
+    for (const model of ai.models) {
+      up = await fetch(ai.base.replace(/\/$/, '') + '/chat/completions', { method: 'POST', signal, redirect: 'error',
+        headers: { authorization: `Bearer ${ai.key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model, stream, messages }) });
+      if (up.ok || ![404, 429, 503].includes(up.status) || model === ai.models.at(-1)) break;
+      await up.body?.cancel();
+    }
+  } catch (e) { if (e.name === 'AbortError') return null; fail(502, e.name === 'TimeoutError' ? 'The AI took too long. Try again with fewer questions.' : 'The AI service could not be reached. Try again.'); }
+  if (up.ok) return up;
+  console.error('AI', ai.own || 'site', up.status, (await up.text()).replaceAll(ai.key, '***').slice(0, 300));
+  if (ai.own) fail(502, up.status === 429 ? `Your ${ai.own} limit is used up for now. Wait a while, choose another model, or connect another service.` : [401, 403].includes(up.status) ? `${ai.own} refused your key. Connect it again.` : up.status === 402 ? `Your ${ai.own} account has no credit left.` : `${ai.own} could not answer. Try again, or choose another model.`);
+  fail(502, up.status === 429 ? 'The free AI limit is used up for now. Try again in a few minutes.' : 'The AI service refused the request. An admin should check the AI key in Settings.');
 }
 
 // Reply format: first line is JSON { mode, related }, everything after it is the answer text.
@@ -53,20 +70,7 @@ r.post('/ai/chat', signedIn, async (q, res) => {
   const lang = q.body.lang === 'ur' ? 'Reply in simple Roman Urdu (Urdu in English letters), keeping technical terms in English.' : 'Reply in simple English.';
   const system = `You are the study tutor of Apni University, a learning site for BSCS students in Pakistan. Teach step by step with a small example, then end with one short question that checks understanding. For assignments and lab tasks, guide with hints before giving a full solution. If you are not sure, say so. ${lang}\n\nCourse notes that may help:\n${context.map(t => `## ${t.title}\n${t.notes.slice(0, 4000)}`).join('\n\n')}`;
   const stop = new AbortController(); res.on('close', () => stop.abort());
-  let up;
-  try {
-    for (const model of ai.models) {
-      up = await fetch(ai.base.replace(/\/$/, '') + '/chat/completions', { method: 'POST', signal: stop.signal, redirect: 'error',
-        headers: { authorization: `Bearer ${ai.key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model, stream: true, messages: [{ role: 'system', content: system }, ...msgs] }) });
-      if (up.ok || ![404, 429, 503].includes(up.status) || model === ai.models.at(-1)) break;
-      await up.body?.cancel();
-    }
-  } catch { if (stop.signal.aborted) return; fail(502, 'The AI service could not be reached. Try again.'); }
-  if (!up.ok) {
-    console.error('AI', ai.own || 'site', up.status, (await up.text()).replaceAll(ai.key, '***').slice(0, 300));
-    if (ai.own) fail(502, up.status === 429 ? `Your ${ai.own} limit is used up for now. Wait a while, choose another model, or connect another service.` : [401, 403].includes(up.status) ? `${ai.own} refused your key. Connect it again.` : up.status === 402 ? `Your ${ai.own} account has no credit left.` : `${ai.own} could not answer. Try again, or choose another model.`);
-    fail(502, up.status === 429 ? 'The free AI limit is used up for now. Try again in a few minutes.' : 'The AI service refused the request. An admin should check the AI key in Settings.');
-  }
+  const up = await callAI(ai, [{ role: 'system', content: system }, ...msgs], { stream: true, signal: stop.signal }); if (!up) return;
   head('ai');
   let buf = ''; const dec = new TextDecoder();
   try {

@@ -49,6 +49,12 @@ test('quiz hides the key, marks correctly, submits once', async () => {
   assert.equal(ok(await ali.get('/dashboard')).quizzes.length, 1);
   assert.ok(ok(await ali.get('/leaderboard')).users.every(u => u.role !== 'admin' && !u.email));
 });
+test('quizzes give unseen questions first, and wrong ones can be practised again', async () => {
+  const zoe = await app.signup('Zoe'); ok(await zoe.post('/quizzes', { mistakes: true }), 404); ok(await zoe.post('/quizzes/ai', { subjectId: 'os', count: 5 }), 409);
+  const a = ok(await zoe.post('/quizzes', { subjectId: 'os', count: 10 })), b = ok(await zoe.post('/quizzes', { subjectId: 'os', count: 10 })); assert.ok(!a.items.some(x => b.items.some(y => y.q === x.q)));
+  ok(await zoe.get('/quizzes/' + a.id), 404); const r = ok(await zoe.post(`/quizzes/${a.id}/submit`, { answers: Array(10).fill(0) })), wrong = r.review.filter(x => x.chosen !== x.answer).map(x => x.q).sort();
+  const again = ok(await zoe.post('/quizzes', { mistakes: true, count: 40 })); assert.deepEqual(again.items.map(x => x.q).sort(), wrong); ok(await ali.get('/quizzes/' + a.id), 404);
+});
 test('lab answers stay hidden until solved', async () => {
   const d = ok(await ali.get('/labs/sum-two')); assert.equal(d.solution, null); assert.equal(d.lab.solution, undefined); assert.equal(d.lab.tests, undefined); assert.ok(d.lab.samples.every(x => !x.hidden));
 });

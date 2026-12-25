@@ -9,14 +9,14 @@ type Paper = { id: string; label: string; endsAt: string | null; items: { q: str
 type Result = { score: number; total: number; percent: number; gain: number; review: { q: string; options: string[]; answer: number; why: string; chosen: number | null; topicId: string }[] };
 const letters = "ABCDEF";
 
-export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: string; count: number; timed?: boolean }; exit: () => void }) {
+export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: string; count: number; timed?: boolean; minutes?: number; mistakes?: boolean; ai?: boolean; level?: string; focus?: string; lang?: string }; exit: () => void }) {
   const { refresh } = useSession(), [paper, setPaper] = useState<Paper | null>(null), [answers, setAnswers] = useState<(number | null)[]>([]), [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false), [left, setLeft] = useState<number | null>(null), top = useRef<HTMLDivElement>(null), sent = useRef(false), latest = useRef(answers), [round, setRound] = useState(0);
   latest.current = answers;
   const key = JSON.stringify(setup);
   useEffect(() => {
     let on = true; setPaper(null); setResult(null); setError(""); sent.current = false;
-    const t = setTimeout(() => api<Paper>("/quizzes", { body: JSON.parse(key) }).then(p => { if (on) { setPaper(p); setAnswers(p.items.map(() => null)); } }, e => { if (on) setError(message(e)); }), 0);
+    const t = setTimeout(() => api<Paper>(JSON.parse(key).ai ? "/quizzes/ai" : "/quizzes", { body: JSON.parse(key) }).then(p => { if (on) { setPaper(p); setAnswers(p.items.map(() => null)); } }, e => { if (on) setError(message(e)); }), 0);
     return () => { on = false; clearTimeout(t); };
   }, [key, round]);
   const submit = useCallback(async () => {
@@ -30,7 +30,7 @@ export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: s
     f(); const t = setInterval(f, 1000); return () => clearInterval(t);
   }, [paper, result, submit]);
 
-  if (!paper) return error ? <p role="alert" className="py-6">{error} <button className="link" onClick={exit}>Go back</button></p> : <p role="status" className="py-6 text-soft">Preparing your paper…</p>;
+  if (!paper) return error ? <p role="alert" className="py-6">{error} <button className="link" onClick={exit}>Go back</button></p> : <p role="status" className="py-6 text-soft">{setup.ai ? "The AI is writing new questions for you. This can take up to a minute…" : "Preparing your paper…"}</p>;
   const done = answers.filter(a => a !== null).length;
   const list = result ? result.review : paper.items;
   return <div ref={top} className="scroll-mt-20">
@@ -39,6 +39,7 @@ export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: s
       <div className="flex items-center gap-3">{!result && left !== null && <span role="timer" className={`text-lg font-bold tabular-nums ${left < 60 ? "text-margin" : "text-ink"}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>}
         {result && <button className="btn btn-small" onClick={() => setRound(r => r + 1)}>New quiz</button>}<button className="btn btn-line btn-small" onClick={() => { if (result || !done || confirm("Leave this quiz? Your answers will be lost.")) exit(); }}>{result ? "Finish" : "Leave"}</button></div>
     </div>
+    {setup.ai && <p className="border-x border-rule bg-[#fff6c4] px-4 py-2 sm:px-6">These questions were just written by AI. It can make mistakes, so check with the notes if an answer looks wrong.</p>}
     <ol className="sheet border-t-0">{list.map((item, i) => { const r = result?.review[i]; return <li key={i} className="border-b border-rule px-4 py-6 last:border-0 sm:px-6"><fieldset disabled={!!result}>
       <legend className="mb-3 max-w-[68ch] text-lg font-bold">{i + 1}. <Inline text={item.q} /></legend>
       <div className="grid gap-2">{item.options.map((o, j) => {
