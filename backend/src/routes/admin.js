@@ -76,6 +76,14 @@ r.put('/admin/settings', async (q, res) => {
   const patch = {}; for (const k of SETTING_KEYS) if (k !== 'googleRefresh' && typeof q.body[k] === 'string') patch[k] = q.body[k].trim().slice(0, 500);
   for (const k of ['payRate', 'payMin']) if (patch[k]) int(patch[k], k === 'payRate' ? 'Rupees per 1000 followers' : 'Least followers', 0, 1000000);
   if (patch.aiBase) patch.aiBase = /^https:\/\//.test(patch.aiBase) ? patch.aiBase : fail(400, 'AI address must start with https://');
+  if (patch.googleClientSecret) {
+    // People often paste both keys, or a whole message. Pick out the real ones, then ask Google before saving.
+    const all = `${patch.googleClientSecret} ${patch.googleClientId || ''}`, old = await settings();
+    patch.googleClientSecret = all.match(/GOCSPX-[\w-]{28}/)?.[0] || patch.googleClientSecret;
+    patch.googleClientId = all.match(/\d+-[a-z0-9]+\.apps\.googleusercontent\.com/)?.[0] || patch.googleClientId || old.googleClientId;
+    let why = ''; try { await googleToken({ code: 'check', client_id: patch.googleClientId, client_secret: patch.googleClientSecret, redirect_uri: FRONTEND_URLS[0] + '/api/auth/google/callback', grant_type: 'authorization_code' }); } catch (e) { why = e.message; }
+    if (/client/i.test(why)) fail(400, /^GOCSPX-/.test(patch.googleClientSecret) ? 'Google says this ID and secret do not match. Copy both again from Google Cloud.' : 'That is not a Google client secret. It starts with GOCSPX-');
+  }
   await saveSettings(patch); res.json({ ok: true });
 });
 r.get('/admin/google/connect', async (q, res) => {

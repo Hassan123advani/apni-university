@@ -7,7 +7,10 @@ let app, tea, ali, sara, admin, fake, claims;
 const ok = (r, s = 200) => { assert.equal(r.status, s, JSON.stringify(r.data)); return r.data; };
 const channel = { name: 'Code with Bilal', about: 'Programming explained in Urdu', subjects: ['pf', 'oop', 'nope'] };
 before(async () => {
-  fake = http.createServer((_q, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' }))).listen(4196);
+  fake = http.createServer(async (q, res) => {
+    let body = ''; for await (const x of q) body += x; const f = new URLSearchParams(body);
+    if (f.get('code') === 'check') { const good = f.get('client_secret') === 'GOCSPX-' + 'a'.repeat(28) && f.get('client_id') === '12-ab.apps.googleusercontent.com'; return res.writeHead(good ? 400 : 401, { 'content-type': 'application/json' }).end(JSON.stringify({ error_description: good ? 'Malformed auth code.' : 'The provided client secret is invalid.' })); }
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' })); }).listen(4196);
   app = await start(4104, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4196/token' });
   tea = await app.signup('Bilal', 'teacher', { semester: undefined }); ali = await app.signup('Ali'); sara = await app.signup('Sara'); admin = await app.admin();
 });
@@ -74,3 +77,10 @@ test('deleting an account removes the person and keeps others intact', async () 
   assert.equal(ok(await ali.get('/channels/code-with-bilal')).channel.followers, n - 1); const seen = JSON.stringify(ok(await ali.get(url))); assert.ok(!seen.includes('my secret') && !seen.includes('Zed')); assert.ok(ok(await ali.get('/rooms')).rooms.some(r => r.name === 'Deleted account'));
 });
 test('blocking a teacher closes the channel', async () => { ok(await admin.patch('/admin/users/' + tea.user.id, { banned: true })); ok(await ali.get('/channels/code-with-bilal'), 404); assert.equal(ok(await ali.get('/channels')).channels.length, 0); });
+test('Google keys are checked with Google before they are saved', async () => {
+  const good = 'GOCSPX-' + 'a'.repeat(28), id = '12-ab.apps.googleusercontent.com', put = b => admin.put('/admin/settings', b);
+  assert.match(ok(await put({ googleClientId: id, googleClientSecret: 'my-login-password' }), 400).error, /GOCSPX/);
+  assert.match(ok(await put({ googleClientId: id, googleClientSecret: good.replace('aa', 'bb') }), 400).error, /do not match/);
+  assert.equal(ok(await admin.get('/admin/settings')).settings.googleClientId, 'cid');
+  ok(await put({ googleClientId: '', googleClientSecret: `${id} ${good} ye keys hen` })); assert.equal(ok(await admin.get('/admin/settings')).settings.googleClientId, id);
+});
