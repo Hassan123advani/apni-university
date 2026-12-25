@@ -33,7 +33,7 @@ r.post('/admin/users/:id/password', async (q, res) => {
   if (q.params.id === q.user._id) fail(400, 'Change your own password from your profile');
   const password = crypto.randomBytes(6).toString('base64url') + '7a';
   if (!(await c('users').updateOne({ _id: q.params.id }, { $set: { pass: await hashPassword(password) } })).matchedCount) fail(404, 'User not found');
-  await c('logins').deleteMany({ userId: q.params.id }); res.json({ password });
+  await c('logins').deleteMany({ userId: q.params.id }); kick(q.params.id); res.json({ password });
 });
 
 r.post('/admin/subjects', async (q, res) => {

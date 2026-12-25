@@ -10,7 +10,7 @@ import { Quiz } from "@/components/Quiz";
 import { Tutor } from "@/components/Tutor";
 import { Empty, Field, Loading, NeedLogin, PageHead, Private, Problem, Tabs } from "@/components/ui";
 
-const Editor = dynamic(() => import("@/components/Editor"), { ssr: false, loading: () => <div className="h-[26rem] border-[1.5px] border-[#97a3c6] bg-white p-4 text-soft">Loading the editor…</div> });
+const Editor = dynamic(() => import("@/components/Editor"), { ssr: false, loading: () => <div className="h-[26rem] border-[1.5px] border-[#7584ad] bg-white p-4 text-soft">Loading the editor…</div> });
 
 export function QuizView() { return <Private why="Log in to take quizzes."><QuizIn /></Private>; }
 function QuizIn() {
@@ -56,7 +56,7 @@ export function Compiler() {
       <button className="btn" onClick={run} disabled={busy || (lang !== "web" && !user)}>{busy ? "Running…" : lang === "web" ? "Show page" : "Run"}</button><button className="link" onClick={() => { if (confirm("Replace your code with the starter code?")) { setCode(START[lang]); save("code:" + lang, START[lang]); } }}>Start fresh</button></div>
     {lang !== "web" && !user && <NeedLogin why="Log in to run code." />}
     <div className="grid gap-5 lg:grid-cols-2"><div className="min-w-0"><Editor lang={lang} value={code} set={v => { setCode(v); save("code:" + lang, v); }} height="30rem" run={run} /></div>
-      {lang === "web" ? <iframe title="Your page" sandbox="allow-scripts" srcDoc={page} className="h-[30rem] w-full border-[1.5px] border-[#97a3c6] bg-white" />
+      {lang === "web" ? <iframe title="Your page" sandbox="allow-scripts" srcDoc={page} className="h-[30rem] w-full border-[1.5px] border-[#7584ad] bg-white" />
         : <div className="grid min-w-0 content-start gap-4">{lang !== "sql" && <Field label="Input for the program" hint="Type everything your program will read, before you press Run.">{id => <textarea id={id} rows={3} className="input !min-h-20 font-mono" value={stdin} onChange={e => setStdin(e.target.value)} />}</Field>}<Output r={r} error={error} busy={busy} /></div>}</div>
     <p className="mt-6 max-w-[75ch] text-[.9375rem] text-soft">Programs run in a sandbox of a free public compiler service (Compiler Explorer, with Wandbox as backup). Do not put passwords or private data in your code.</p></>;
 }

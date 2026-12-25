@@ -18,7 +18,11 @@ import { r as mentor } from './routes/mentor.js';
 import { r as hackathons } from './routes/hackathons.js';
 import { r as admin } from './routes/admin.js';
 
-await connect();
+try { await connect(); } catch (e) {
+  // Say plainly what is wrong. The message never contains the link or the password.
+  console.error('DATABASE:', /auth/i.test(e.message) ? 'MongoDB refused the login. Check that the database user exists and MONGODB_PASSWORD matches it.' : e.message);
+  process.exit(1);
+}
 await seed();
 
 const app = express();

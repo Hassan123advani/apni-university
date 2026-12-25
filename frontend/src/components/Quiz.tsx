@@ -43,7 +43,7 @@ export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: s
       <legend className="mb-3 max-w-[68ch] text-lg font-bold">{i + 1}. <Inline text={item.q} /></legend>
       <div className="grid gap-2">{item.options.map((o, j) => {
         const picked = r ? r.chosen === j : answers[i] === j, right = r?.answer === j;
-        return <label key={j} className={`flex gap-3 rounded border-[1.5px] px-3 py-2.5 ${right ? "border-right bg-[#e4f4ec]" : r && picked ? "border-margin bg-[#fdeaf0]" : picked ? "border-ink bg-[#e9eefb]" : "border-rule"} ${r ? "" : "cursor-pointer hover:border-ink"}`}>
+        return <label key={j} className={`flex gap-3 rounded border-[1.5px] px-3 py-2.5 ${right ? "border-right bg-[#e4f4ec]" : r && picked ? "border-margin bg-[#fdeaf0]" : picked ? "border-ink bg-[#e9eefb]" : "border-[#7584ad]"} ${r ? "" : "cursor-pointer hover:border-ink"}`}>
           <input type="radio" name={"q" + i} className="mt-1 size-4 shrink-0 accent-ink" checked={picked} onChange={() => setAnswers(a => a.map((x, k) => k === i ? j : x))} />
           <span><span className="font-bold">{letters[j]}.</span> <Inline text={o} />{right && <strong className="text-right"> (correct)</strong>}{r && picked && !right && <strong className="text-margin"> (your answer)</strong>}</span></label>; })}</div></fieldset>
       {r && <p className="mt-3 max-w-[68ch]">{r.chosen === null && <strong>You skipped this one. </strong>}<Inline text={r.why} /> {r.chosen !== r.answer && <Link className="link" href={"/topics/" + r.topicId}>Read the topic again</Link>}</p>}

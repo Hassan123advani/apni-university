@@ -12,6 +12,6 @@ const look = EditorView.theme({ "&": { fontSize: "15px", backgroundColor: "#fff"
 
 export default function Editor({ value, set, lang, height = "26rem", run }: { value: string; set: (v: string) => void; lang: string; height?: string; run?: () => void }) {
   const ext = useMemo(() => [mode(lang), look, EditorView.lineWrapping, EditorView.contentAttributes.of({ "aria-label": "Code editor" })], [lang]);
-  return <div className="border-[1.5px] border-[#97a3c6] focus-within:border-ink" onKeyDownCapture={e => { if (run && (e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); run(); } }}>
+  return <div className="border-[1.5px] border-[#7584ad] focus-within:border-ink" onKeyDownCapture={e => { if (run && (e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); run(); } }}>
     <CodeMirror value={value} onChange={set} height={height} extensions={ext} theme="light" indentWithTab={false} basicSetup={{ tabSize: 4 }} /></div>;
 }

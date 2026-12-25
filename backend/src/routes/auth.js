@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { c } from '../db.js';
-import { str, oneOf, int, fail, id, sha, limit, hashPassword, checkPassword, settings, sendEmail, sign } from '../lib.js';
+import { str, oneOf, int, fail, id, sha, limit, hashPassword, checkPassword, settings, sendEmail, sign, kick } from '../lib.js';
 import { login, logout, signedIn, selfUser, publicUser } from '../auth.js';
 
 export const r = Router();
@@ -65,7 +65,7 @@ r.post('/reset', async (q, res) => {
   await limit('reset:' + q.ip, 200, 3600);
   await useCode(email, 'reset', q.body.code);
   const u = await c('users').findOneAndUpdate({ email }, { $set: { pass: await hashPassword(password) } });
-  if (u) await c('logins').deleteMany({ userId: u._id });
+  if (u) { await c('logins').deleteMany({ userId: u._id }); kick(u._id); }
   res.json({ ok: true });
 });
 r.get('/me', (q, res) => res.json({ user: q.user ? selfUser(q.user) : null }));
