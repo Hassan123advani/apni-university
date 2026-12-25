@@ -9,7 +9,7 @@ const skills = catalog.filter(s => s.semester === 9), topics = catalog.reduce((a
 export default function Home() {
   return <div className="bg-paper">
     <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
-      <Link href="/" className="flex items-center gap-3 text-ink"><span className="font-head text-2xl font-extrabold tracking-tight">Hamjamaat</span><span lang="ur" dir="rtl" className="hidden font-urdu text-xl leading-[2.2] sm:inline">ہم جماعت</span></Link>
+      <Link href="/" className="flex items-center gap-3 text-ink"><span className="font-head text-2xl font-extrabold tracking-tight">CampusSaathi</span><span lang="ur" dir="rtl" className="hidden font-urdu text-xl leading-[2.2] sm:inline">کیمپس ساتھی</span></Link>
       <LandingActions small />
     </header>
     <main>
@@ -44,6 +44,6 @@ export default function Home() {
       <section className="bg-board text-chalk"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-4 py-14 sm:px-8"><div><h2 className="!text-3xl !text-white">Free, open source, and on your phone</h2>
         <p className="mt-3 max-w-[56ch] text-lg">Open this site in Chrome and choose “Add to Home screen” to use it like an app. The code and notes are open, so any student can fix a mistake or add a topic.</p></div><LandingActions dark /></div></section>
     </main>
-    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><p>Hamjamaat means classmate. Made for BSCS students. Video lectures belong to their YouTube channels.</p></footer>
+    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><p>CampusSaathi means your companion on campus. Made for BSCS students. Video lectures belong to their YouTube channels.</p></footer>
   </div>;
 }

@@ -1,4 +1,4 @@
-# Hamjamaat guide (Roman Urdu)
+# CampusSaathi guide (Roman Urdu)
 
 ## Apne computer par chalana
 

@@ -43,7 +43,7 @@ export async function checkPassword(p, stored) {
   return crypto.timingSafeEqual(await scrypt(p, Buffer.from(salt, 'hex'), 64), Buffer.from(hash, 'hex'));
 }
 
-const key = crypto.scryptSync(APP_SECRET, 'hamjamaat-settings', 32);
+const key = crypto.scryptSync(APP_SECRET, 'campussaathi-settings', 32);
 export function encrypt(text) {
   const iv = crypto.randomBytes(12), k = crypto.createCipheriv('aes-256-gcm', key, iv);
   const body = Buffer.concat([k.update(text, 'utf8'), k.final()]);
@@ -122,7 +122,7 @@ export async function sendEmail(to, subject, text) {
   if (!s.brevoKey || !s.emailFrom) return false;
   const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', signal: AbortSignal.timeout(15000),
     headers: { 'api-key': s.brevoKey, 'content-type': 'application/json' },
-    body: JSON.stringify({ sender: { email: s.emailFrom, name: 'Hamjamaat' }, to: [{ email: to }], subject, textContent: text }) });
+    body: JSON.stringify({ sender: { email: s.emailFrom, name: 'CampusSaathi' }, to: [{ email: to }], subject, textContent: text }) });
   if (!r.ok) { console.error('Email failed', r.status, (await r.text()).slice(0, 200)); fail(502, 'The email could not be sent. Try again in a few minutes.'); }
   return true;
 }

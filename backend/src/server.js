@@ -28,7 +28,7 @@ await seed();
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
-app.get(['/', '/healthz'], (_q, res) => res.json({ ok: true, service: 'hamjamaat-backend' }));
+app.get(['/', '/healthz'], (_q, res) => res.json({ ok: true, service: 'campussaathi-backend' }));
 // Requests that change data must come from our own site.
 app.use((q, res, next) => ['GET', 'HEAD'].includes(q.method) || !q.headers.origin || FRONTEND_URLS.includes(q.headers.origin) ? next() : res.status(403).json({ error: 'Request blocked: unknown website' }));
 app.use(cookieParser(), express.json({ limit: '300kb' }));

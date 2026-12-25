@@ -57,7 +57,7 @@ export async function upload(file: Blob, kind: "image" | "voice" | "video", room
 }
 
 /** Puts the real name of a page in the browser tab. */
-export function useTitle(name?: string) { useEffect(() => { if (name) document.title = `${name} | Hamjamaat`; }, [name]); }
+export function useTitle(name?: string) { useEffect(() => { if (name) document.title = `${name} | CampusSaathi`; }, [name]); }
 
 export const when = (d: string | Date) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(d));
 export const clock = (d: string | Date) => new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(d));

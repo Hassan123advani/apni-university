@@ -15,7 +15,7 @@ export async function connect() {
     if (PROD) throw new Error('MONGODB_URI is required in production');
     // No Atlas account yet: run a private MongoDB on this computer. Data survives restarts.
     const { MongoMemoryServer } = await import('mongodb-memory-server-core');
-    const dbPath = process.env.LOCAL_DB_PATH || path.join(os.homedir(), '.hamjamaat', 'db');
+    const dbPath = process.env.LOCAL_DB_PATH || path.join(os.homedir(), '.campussaathi', 'db');
     mkdirSync(dbPath, { recursive: true });
     console.log('Local MongoDB start ho raha hai (pehli dafa download hoga)...');
     local = await MongoMemoryServer.create({ binary: { version: '7.0.24' }, instance: { dbPath, storageEngine: 'wiredTiger' } });
@@ -23,7 +23,7 @@ export async function connect() {
   }
   client = new MongoClient(uri, { maxPoolSize: 20 });
   await client.connect();
-  db = client.db(process.env.MONGODB_DB || 'hamjamaat');
+  db = client.db(process.env.MONGODB_DB || 'campussaathi');
   await indexes();
 }
 export async function close() { await client?.close(); await local?.stop({ doCleanup: false }); }
