@@ -55,6 +55,14 @@ test('quizzes give unseen questions first, and wrong ones can be practised again
   ok(await zoe.get('/quizzes/' + a.id), 404); const r = ok(await zoe.post(`/quizzes/${a.id}/submit`, { answers: Array(10).fill(0) })), wrong = r.review.filter(x => x.chosen !== x.answer).map(x => x.q).sort();
   const again = ok(await zoe.post('/quizzes', { mistakes: true, count: 40 })); assert.deepEqual(again.items.map(x => x.q).sort(), wrong); ok(await ali.get('/quizzes/' + a.id), 404);
 });
+test('exam: one at a time, help is locked, leaving is counted', async () => {
+  const kim = await app.signup('Kim'), e = ok(await kim.post('/quizzes', { subjectId: 'os', count: 5, exam: true, minutes: 20 })); assert.equal(e.exam, true); assert.ok(e.endsAt);
+  ok(await kim.post('/quizzes', { subjectId: 'os', count: 5, exam: true }), 409); assert.equal(ok(await kim.get('/exam')).exam.id, e.id);
+  for (const [m, u] of [['get', '/topics/os.deadlocks'], ['get', '/search?q=paging'], ['post', '/ai/chat'], ['post', '/code/run']]) ok(await kim[m](u, m === 'post' ? {} : undefined), 423); ok(await ali.get('/topics/os.deadlocks')); ok(await kim.get('/me'));
+  ok(await ali.post(`/quizzes/${e.id}/strike`, { why: 'tab' }), 404); ok(await kim.post(`/quizzes/${e.id}/strike`, { why: 'x' }), 400);
+  assert.equal(ok(await kim.post(`/quizzes/${e.id}/strike`, { why: 'tab' })).closed, false); ok(await kim.post(`/quizzes/${e.id}/strike`, { why: 'copy' })); assert.equal(ok(await kim.post(`/quizzes/${e.id}/strike`, { why: 'window' })).closed, true);
+  assert.equal(ok(await kim.post(`/quizzes/${e.id}/submit`, { answers: [0] })).strikes, 3); ok(await kim.get('/topics/os.deadlocks')); assert.equal(ok(await kim.get('/exam')).exam, null);
+});
 test('lab answers stay hidden until solved', async () => {
   const d = ok(await ali.get('/labs/sum-two')); assert.equal(d.solution, null); assert.equal(d.lab.solution, undefined); assert.equal(d.lab.tests, undefined); assert.ok(d.lab.samples.every(x => !x.hidden));
 });

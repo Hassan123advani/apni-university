@@ -1,33 +1,43 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, message, useApi, useTitle, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import type { LabRow, RunResult, Subject, TopicRow } from "@/lib/types";
 import { Markdown } from "@/components/Markdown";
 import { AiKey, type Mine } from "@/components/AiKey";
-import { Quiz } from "@/components/Quiz";
+import { AI_NOTE, Questions, Quiz, type Result } from "@/components/Quiz";
 import { Tutor } from "@/components/Tutor";
 import { Empty, Field, Loading, NeedLogin, PageHead, Private, Problem, Tabs } from "@/components/ui";
 
-const Editor = dynamic(() => import("@/components/Editor"), { ssr: false, loading: () => <div className="h-[26rem] border-[1.5px] border-[#7584ad] bg-white p-4 text-soft">Loading the editor…</div> });
+const Editor = dynamic(() => import("@/components/Editor"), { ssr: false, loading: () => <div className="h-[26rem] border-[1.5px] border-[#8590ae] bg-white p-4 text-soft">Loading the editor…</div> });
 
 export function QuizView() { return <Private why="Log in to take quizzes."><QuizIn /></Private>; }
 type QuizKind = "bank" | "ai" | "mistakes";
+const WEAK = "weak";
+function Review({ id }: { id: string }) {
+  const { data, error, loading, reload } = useApi<Result & { ai: boolean }>("/quizzes/" + encodeURIComponent(id));
+  if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
+  return <><p className="mb-2"><Link className="link" href="/quiz">All quizzes</Link></p><PageHead title={data.label}>You had {data.score} of {data.total} right, {data.percent}%.</PageHead>{data.ai && <p className="rounded-xl bg-[#fff1d9] px-4 py-2.5">{AI_NOTE}</p>}<Questions list={data.review} answers={[]} review={data.review} /></>;
+}
 function QuizIn() {
-  const { user, config } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects"), [subject, setSubject] = useState(""), [topic, setTopic] = useState(""), [count, setCount] = useState(10), [minutes, setMinutes] = useState(10), [on, setOn] = useState(false);
+  const params = useSearchParams(), old = params.get("result"); return old ? <Review id={old} /> : <QuizSetup weakFirst={params.has("weak")} />;
+}
+function QuizSetup({ weakFirst }: { weakFirst: boolean }) {
+  const { user, config } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects"), [subject, setSubject] = useState(weakFirst ? WEAK : ""), [topic, setTopic] = useState(""), [count, setCount] = useState(10), [minutes, setMinutes] = useState(10), [on, setOn] = useState(false);
   const [kind, setKind] = useState<QuizKind>("bank"), [level, setLevel] = useState("mixed"), [focus, setFocus] = useState(""), [lang, setLang] = useState("en"), [mine, setMine] = useState<Mine | null>(null);
-  const chosen = subject || data?.subjects.find(s => s.semester === user!.semester)?._id || data?.subjects[0]?._id || "", detail = useApi<{ topics: TopicRow[] }>(chosen ? "/subjects/" + chosen : null);
-  if (on) return <Quiz setup={kind === "mistakes" ? { mistakes: true, count, minutes } : { ...(topic ? { topicId: topic } : { subjectId: chosen }), count, minutes, ...(kind === "ai" && { ai: true, level, focus, lang }) }} exit={() => setOn(false)} />;
+  const chosen = subject || data?.subjects.find(s => s.semester === user!.semester)?._id || data?.subjects[0]?._id || "", detail = useApi<{ topics: TopicRow[] }>(chosen && chosen !== WEAK ? "/subjects/" + chosen : null);
+  if (on) return <Quiz setup={kind === "mistakes" ? { mistakes: true, count, minutes } : { ...(chosen === WEAK ? { weak: true } : topic ? { topicId: topic } : { subjectId: chosen }), count, minutes, ...(kind === "ai" && { ai: true, level, focus, lang }) }} exit={() => setOn(false)} />;
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const ready = kind !== "ai" || !!mine || !!config?.ai;
   return <><PageHead title="Quizzes">Choose a quiz, answer, and see your score with the reason for every answer.</PageHead><div className="max-w-3xl">
-    <fieldset className="mb-6"><legend className="mb-2 font-bold">What kind of quiz?</legend><div className="grid gap-2 sm:grid-cols-3">{([["bank", "Ready questions", "From our question bank. Works at once."], ["ai", "New questions by AI", "Fresh MCQs every time, never the same."], ["mistakes", "My mistakes", "Only the ones you got wrong before."]] as [QuizKind, string, string][]).map(([k, n, d]) => <label key={k} className={`flex cursor-pointer items-start gap-3 rounded border-[1.5px] px-4 py-3 ${kind === k ? "border-ink bg-[#e8edf8]" : "border-rule bg-white hover:border-ink"}`}><input type="radio" name="kind" className="mt-1.5" checked={kind === k} onChange={() => setKind(k)} /><span><span className="block font-bold text-ink">{n}</span><span className="block text-[.9375rem] text-soft">{d}</span></span></label>)}</div></fieldset>
+    <fieldset className="mb-6"><legend className="mb-2 font-bold">What kind of quiz?</legend><div className="grid gap-2 sm:grid-cols-3">{([["bank", "Ready questions", "From our question bank. Works at once."], ["ai", "New questions by AI", "Fresh MCQs every time, never the same."], ["mistakes", "My mistakes", "Only the ones you got wrong before."]] as [QuizKind, string, string][]).map(([k, n, d]) => <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] px-4 py-3 ${kind === k ? "border-ink bg-[#e8edf8]" : "border-rule bg-white hover:border-ink"}`}><input type="radio" name="kind" className="mt-1.5" checked={kind === k} onChange={() => setKind(k)} /><span><span className="block font-bold text-ink">{n}</span><span className="block text-[.9375rem] text-soft">{d}</span></span></label>)}</div></fieldset>
     {kind === "ai" && <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen />}
     <form className="sheet grid gap-5 p-5 sm:grid-cols-2 sm:p-7" onSubmit={e => { e.preventDefault(); setOn(true); }}>
-      {kind !== "mistakes" && <><Field label="Subject">{id => <select id={id} className="input" value={chosen} onChange={e => { setSubject(e.target.value); setTopic(""); }}>{data.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field>
-        <Field label="Topic">{id => <select id={id} className="input" value={topic} onChange={e => setTopic(e.target.value)}><option value="">The whole subject</option>{detail.data?.topics.map(t => <option key={t._id} value={t._id}>{t.title}</option>)}</select>}</Field></>}
+      {kind !== "mistakes" && <><Field label="Subject">{id => <select id={id} className="input" value={chosen} onChange={e => { setSubject(e.target.value); setTopic(""); }}><option value={WEAK}>My weak topics (chosen for you)</option>{data.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field>
+        <Field label="Topic">{id => <select id={id} className="input" disabled={chosen === WEAK} value={topic} onChange={e => setTopic(e.target.value)}><option value="">The whole subject</option>{detail.data?.topics.map(t => <option key={t._id} value={t._id}>{t.title}</option>)}</select>}</Field></>}
       <Field label="Number of questions">{id => <select id={id} className="input" value={count} onChange={e => setCount(+e.target.value)}>{[5, 10, 15, 20, ...(kind === "ai" ? [30] : [])].map(n => <option key={n} value={n}>{kind === "ai" ? n : `Up to ${n}`}</option>)}</select>}</Field>
       <Field label="Time">{id => <select id={id} className="input" value={minutes} onChange={e => setMinutes(+e.target.value)}><option value={0}>No time limit</option>{[5, 10, 15, 20, 30, 45, 60].map(n => <option key={n} value={n}>{n} minutes</option>)}</select>}</Field>
       {kind === "ai" && <><Field label="Level">{id => <select id={id} className="input" value={level} onChange={e => setLevel(e.target.value)}>{[["mixed", "Mixed"], ["easy", "Easy"], ["medium", "Medium, like a mid-term"], ["hard", "Hard, like a final exam"]].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</Field>
@@ -65,7 +75,7 @@ export function Compiler() {
       <button className="btn" onClick={run} disabled={busy || (lang !== "web" && !user)}>{busy ? "Running…" : lang === "web" ? "Show page" : "Run"}</button><button className="link" onClick={() => { if (confirm("Replace your code with the starter code?")) { setCode(START[lang]); save("code:" + lang, START[lang]); } }}>Start fresh</button></div>
     {lang !== "web" && !user && <NeedLogin why="Log in to run code." />}
     <div className="grid gap-5 lg:grid-cols-2"><div className="min-w-0"><Editor lang={lang} value={code} set={v => { setCode(v); save("code:" + lang, v); }} height="30rem" run={run} /></div>
-      {lang === "web" ? <iframe title="Your page" sandbox="allow-scripts" srcDoc={page} className="h-[30rem] w-full border-[1.5px] border-[#7584ad] bg-white" />
+      {lang === "web" ? <iframe title="Your page" sandbox="allow-scripts" srcDoc={page} className="h-[30rem] w-full border-[1.5px] border-[#8590ae] bg-white" />
         : <div className="grid min-w-0 content-start gap-4">{lang !== "sql" && <Field label="Input for the program" hint="Type everything your program will read, before you press Run.">{id => <textarea id={id} rows={3} className="input !min-h-20 font-mono" value={stdin} onChange={e => setStdin(e.target.value)} />}</Field>}<Output r={r} error={error} busy={busy} /></div>}</div>
     <p className="mt-6 max-w-[75ch] text-[.9375rem] text-soft">Programs run in a sandbox of a free public compiler service (Compiler Explorer, with Wandbox as backup). Do not put passwords or private data in your code.</p></>;
 }

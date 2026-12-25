@@ -15,7 +15,7 @@ function Google({ next, as }: { next: string; as?: string }) {
 const GOOGLE: Record<string, string> = { failed: "Google login did not finish. Try again.", off: "Google login is not switched on yet. Use your email.", blocked: "This account has been blocked by an admin." };
 const KINDS: [string, string, string][] = [["student", "Learner", "Notes, quizzes, labs, and follow teachers"], ["teacher", "Teacher", "Your own channel with videos, notes and chat"]];
 function Kind({ value, set }: { value: string; set: (v: string) => void }) {
-  return <fieldset><legend className="mb-1 font-bold">Account type</legend><div className="grid gap-2 sm:grid-cols-2">{KINDS.map(([k, t, d]) => <label key={k} className="flex cursor-pointer gap-3 rounded border-[1.5px] border-[#7584ad] p-3 has-checked:border-ink has-checked:bg-[#e9eefb]"><input type="radio" name="role" value={k} checked={value === k} onChange={() => set(k)} className="mt-1 size-4 accent-ink" /><span><strong className="block text-ink">{t}</strong><span className="text-[.9375rem] text-soft">{d}</span></span></label>)}</div></fieldset>;
+  return <fieldset><legend className="mb-1 font-bold">Account type</legend><div className="grid gap-2 sm:grid-cols-2">{KINDS.map(([k, t, d]) => <label key={k} className="flex cursor-pointer gap-3 rounded border-[1.5px] border-[#8590ae] p-3 has-checked:border-ink has-checked:bg-[#e9eefb]"><input type="radio" name="role" value={k} checked={value === k} onChange={() => set(k)} className="mt-1 size-4 accent-ink" /><span><strong className="block text-ink">{t}</strong><span className="text-[.9375rem] text-soft">{d}</span></span></label>)}</div></fieldset>;
 }
 const Semester = () => <Field label="Semester">{id => <select id={id} name="semester" className="input">{SEMESTERS.map((s, i) => <option key={s} value={i + 1}>{s}</option>)}</select>}</Field>;
 
@@ -28,7 +28,7 @@ function useEnter() {
 }
 export function Login() {
   const { next, setUser } = useEnter(), { slow } = useSession(), google = GOOGLE[useSearchParams().get("google") || ""];
-  return <><h1 className="!text-3xl">Log in</h1>{slow && <p className="mt-3 text-soft">The server is waking up. This can take up to a minute.</p>}{google && <p role="alert" className="mt-3 font-bold text-[#ad1f47]">{google}</p>}<Google next={next} />
+  return <><h1 className="!text-3xl">Log in</h1>{slow && <p className="mt-3 text-soft">The server is waking up. This can take up to a minute.</p>}{google && <p role="alert" className="mt-3 font-bold text-[#b3233f]">{google}</p>}<Google next={next} />
     <Form className="mt-6" button="Log in" busy="Logging in…" run={async v => setUser((await api<{ user: Me }>("/login", { body: v })).user)}>
       <Text label="Email" name="email" type="email" autoComplete="email" required /><Text label="Password" name="password" type="password" autoComplete="current-password" required /></Form>
     <p className="mt-6">New here? <Link className="link" href={"/signup?next=" + encodeURIComponent(next)}>Create an account</Link></p><p className="mt-2"><Link className="link" href="/reset">Forgot your password?</Link></p></>;

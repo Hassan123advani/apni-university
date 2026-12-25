@@ -11,7 +11,7 @@ export function Loading({ what = "Loading" }: { what?: string }) {
 }
 export function Problem({ error, retry }: { error: ApiError; retry?: () => void }) {
   if (error.status === 401) return <NeedLogin />;
-  return <div className="my-6 border-l-4 border-margin bg-white px-4 py-3" role="alert"><p>{error.message}</p>{retry && <button className="link mt-1" onClick={retry}>Try again</button>}</div>;
+  return <div className="my-6 border-l-4 border-margin bg-white px-4 py-3" role="alert"><p>{error.message}</p>{error.status === 423 ? <Link className="link mt-1 inline-block" href="/exam">Go to my exam</Link> : retry && <button className="link mt-1" onClick={retry}>Try again</button>}</div>;
 }
 export function NeedLogin({ why = "Log in to open this page." }: { why?: string }) {
   const [here, setHere] = useState("");
@@ -41,7 +41,7 @@ export function Form({ run, button, busy: busyText, children, className = "", ex
   return <form className={"grid gap-4 " + className} onSubmit={async e => {
     e.preventDefault(); if (busy) return; const form = e.currentTarget; setBusy(true); setError("");
     try { await run(Object.fromEntries(new FormData(form)) as Record<string, string>, form); } catch (x) { setError(message(x)); } finally { setBusy(false); }
-  }}>{children}{error && <p role="alert" className="font-bold text-[#ad1f47]">{error}</p>}<div className="flex flex-wrap items-center gap-3"><button className="btn" disabled={busy}>{busy ? busyText || "Please wait…" : button}</button>{extra}</div></form>;
+  }}>{children}{error && <p role="alert" className="font-bold text-[#b3233f]">{error}</p>}<div className="flex flex-wrap items-center gap-3"><button className="btn" disabled={busy}>{busy ? busyText || "Please wait…" : button}</button>{extra}</div></form>;
 }
 /** A button that runs something once, shows errors as a message and can ask first. */
 export function Do({ run, children, ask, className = "btn", ...p }: { run: () => Promise<unknown>; ask?: string } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">) {
@@ -54,12 +54,12 @@ export function Do({ run, children, ask, className = "btn", ...p }: { run: () =>
 export function Dialog({ open, close, title, children, wide }: { open: boolean; close: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId();
   useEffect(() => { const d = ref.current; if (open && !d?.open) d?.showModal(); if (!open && d?.open) d.close(); }, [open]);
-  return <dialog ref={ref} aria-labelledby={id} onClose={close} onClick={e => { if (e.target === ref.current) close(); }} className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-4xl" : "max-w-lg"} rounded-md bg-white p-0 text-text backdrop:bg-ink-deep/60`}>
+  return <dialog ref={ref} aria-labelledby={id} onClose={close} onClick={e => { if (e.target === ref.current) close(); }} className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-4xl" : "max-w-lg"} rounded-2xl bg-white p-0 text-text backdrop:bg-ink-deep/60`}>
     {open && <div className="p-5 sm:p-6"><div className="mb-4 flex items-start justify-between gap-4"><h2 id={id}>{title}</h2><button className="link" onClick={close}>Close</button></div>{children}</div>}
   </dialog>;
 }
 export function Meter({ value, total, label }: { value: number; total: number; label: string }) {
-  return <div role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={total} className="h-2.5 w-full bg-[#dfe6f4]"><div className="h-full bg-ink" style={{ width: `${total ? value / total * 100 : 0}%` }} /></div>;
+  return <div role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={total} className="h-2 w-full rounded-full bg-[#dfe5f6]"><div className="h-full rounded-full bg-ink" style={{ width: `${total ? value / total * 100 : 0}%` }} /></div>;
 }
 export function Tabs<T extends string>({ value, set, items, label }: { value: T; set: (v: T) => void; items: [T, string][]; label: string }) {
   return <div role="group" aria-label={label} className="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] shadow-[inset_0_-2px_0_var(--color-rule)]">

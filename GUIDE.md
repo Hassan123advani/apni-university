@@ -68,3 +68,9 @@ Google ke baghair meeting Jitsi par hoti hai: host ko ek dafa Jitsi par login ka
 ## AI tutor ki key
 
 Har user **AI tutor** ke page par apni free key jod sakta hai (Google AI Studio, Groq ya OpenRouter). Phir limit usi user ki kharch hoti hai, aap ki nahi. Aap ko koi AI key daalne ki zaroorat nahi.
+
+## Quiz, exam aur progress
+
+- **Quizzes:** hamare sawal, AI ke naye sawal, ya apni purani ghaltiyan.
+- **Exams:** ghari chalti hai, poori screen par khulta hai. Tab badalne par warning, teesri warning par exam khud submit. Us dauran notes, chat, compiler aur AI tutor band.
+- **My progress:** rozana ka graph, mazboot aur kamzor topics. "Practise my weak topics" se kamzor topics ka quiz banta hai.

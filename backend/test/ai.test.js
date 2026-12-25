@@ -66,3 +66,11 @@ test('AI quiz never repeats what the person already saw, and points are limited 
   written.push(JSON.stringify(names.map(n => mcq(n)))); const none = await u.post('/quizzes/ai', { topicId: 'os.deadlocks', count: 5 }); assert.equal(none.status, 502);
   assert.equal((await u.post('/quizzes/ai', { topicId: 'nope', count: 5 })).status, 404); assert.equal((await u.post('/quizzes/ai', { subjectId: 'os', count: 5, level: 'evil' })).status, 400);
 });
+test('AI makes a quiz about the weak topics it found by itself', async () => {
+  const sam = await app.signup('Sam'); await sam.put('/ai/key', { provider: 'google', key: 'my-own-good-key' });
+  assert.equal((await sam.post('/quizzes/ai', { weak: true, count: 3 })).status, 404);
+  const z = (await sam.post('/quizzes', { topicId: 'os.deadlocks', count: 4 })).data; await sam.post(`/quizzes/${z.id}/submit`, { answers: [] });
+  const g = (await sam.get('/progress')).data; assert.equal(g.weak[0].id, 'os.deadlocks'); assert.equal(g.weak[0].level, 'weak'); assert.equal(g.days.at(-1).total, 4); assert.equal(g.subjects.find(x => x.id === 'os').percent, 0);
+  written.length = 0; written.push(JSON.stringify(names.map(n => mcq(n)))); const r = await sam.post('/quizzes/ai', { weak: true, count: 3 }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.label, 'My weak topics'); assert.match(seen.body.messages[1].content, /1\. Deadlock/i);
+  await sam.post(`/quizzes/${r.data.id}/submit`, { answers: r.data.items.map(x => x.options.findIndex(o => o.startsWith('right'))) }); assert.equal((await sam.get('/progress')).data.weak[0].percent, 43);
+});

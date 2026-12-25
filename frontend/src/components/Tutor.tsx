@@ -33,11 +33,11 @@ export function Tutor({ topicId, starters }: { topicId?: string; starters: strin
     <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen={!topicId} />
     {!turns.length && <div className="mb-5"><p className="mb-2 font-bold">Try asking</p><ul className="grid gap-2">{starters.map(s => <li key={s}><button className="link text-left" onClick={() => ask(s)}>{s}</button></li>)}</ul></div>}
     <div aria-live="polite" className="grid gap-6">{turns.map((t, i) => t.role === "user" ? <p key={i} className="max-w-[60ch] justify-self-end whitespace-pre-wrap rounded-md bg-ink px-4 py-3 text-white">{t.content}</p>
-      : <div key={i} className="border-l-[3px] border-[#eeb3c4] pl-4 sm:pl-6"><Markdown>{t.content || "…"}</Markdown>
+      : <div key={i} className="border-l-[3px] border-[#ffb648] pl-4 sm:pl-6"><Markdown>{t.content || "…"}</Markdown>
         {!!t.related?.length && <p className="mt-4">From the notes: {t.related.map((r, j) => <span key={r.id}>{j > 0 && ", "}<Link className="link" href={"/topics/" + r.id}>{r.title}</Link></span>)}</p>}</div>)}
       {busy && turns.at(-1)?.role === "user" && <p className="text-soft">Thinking…</p>}</div>
     <div ref={end} />
-    {error && <p role="alert" className="mt-4 font-bold text-[#ad1f47]">{error}</p>}
+    {error && <p role="alert" className="mt-4 font-bold text-[#b3233f]">{error}</p>}
     <form className="mt-6 flex items-end gap-2" onSubmit={e => { e.preventDefault(); void ask(text); }}>
       <textarea aria-label="Your question" className="input !min-h-[3.25rem]" rows={2} maxLength={6000} value={text} placeholder="Ask anything from your course" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(text); } }} />
       {busy ? <button type="button" className="btn btn-line" onClick={() => stop.current?.abort()}>Stop</button> : <button className="btn" disabled={!text.trim()}>Ask</button>}

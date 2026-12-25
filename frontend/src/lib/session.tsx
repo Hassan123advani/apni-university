@@ -50,7 +50,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({ user, ready, slow, config, socket, unread, setUser, refresh, setUnread, toast }), [user, ready, slow, config, socket, unread, setUser, refresh, toast]);
   return <Ctx.Provider value={value}>{children}
     <div aria-live="polite" className="fixed bottom-4 left-4 right-4 z-50 flex flex-col items-start gap-2 sm:right-auto sm:max-w-sm">
-      {toasts.map(t => <p key={t.id} className={`rounded-md px-4 py-3 font-bold shadow-lg ${t.bad ? "bg-[#ad1f47] text-white" : "bg-ink-deep text-white"}`}>{t.text}</p>)}
+      {toasts.map(t => <p key={t.id} className={`rounded-md px-4 py-3 font-bold shadow-lg ${t.bad ? "bg-[#b3233f] text-white" : "bg-ink-deep text-white"}`}>{t.text}</p>)}
     </div>
   </Ctx.Provider>;
 }

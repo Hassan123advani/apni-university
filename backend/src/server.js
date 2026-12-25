@@ -11,7 +11,7 @@ import { loadUser } from './auth.js';
 import { canOpen, r as chat } from './routes/chat.js';
 import { r as auth } from './routes/auth.js';
 import { r as learn } from './routes/learn.js';
-import { r as quizzes } from './routes/quizzes.js';
+import { r as quizzes, examLock } from './routes/quizzes.js';
 import { r as code } from './routes/code.js';
 import { r as ai } from './routes/ai.js';
 import { r as files } from './routes/files.js';
@@ -35,7 +35,7 @@ app.get(['/', '/healthz'], (_q, res) => res.json({ ok: true, service: 'campussaa
 // Requests that change data must come from our own site.
 app.use((q, res, next) => ['GET', 'HEAD'].includes(q.method) || !q.headers.origin || FRONTEND_URLS.includes(q.headers.origin) ? next() : res.status(403).json({ error: 'Request blocked: unknown website' }));
 app.use(cookieParser(), express.json({ limit: '300kb' }));
-app.use('/api', loadUser, auth, google, channels, learn, quizzes, code, ai, files, chat, mentor, hackathons, admin);
+app.use('/api', loadUser, examLock, auth, google, channels, learn, quizzes, code, ai, files, chat, mentor, hackathons, admin);
 app.use((_q, res) => res.status(404).json({ error: 'Not found' }));
 app.use((e, _q, res, _next) => {
   const status = e.status || 500;
