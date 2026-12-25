@@ -4,17 +4,24 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { start } from './helper.js';
 
-let app, u, fake, seen, status = 200;
+let app, u, fake, seen, status = 200, full = '';
+const asked = [], tried = [];
 before(async () => {
   fake = http.createServer(async (q, res) => {
+    if (q.method === 'GET') { // the service lists its models; only one key is good
+      const good = q.headers.authorization === 'Bearer my-own-good-key'; asked.push(q.url);
+      return res.writeHead(good ? 200 : 401, { 'content-type': 'application/json' }).end(JSON.stringify({ data: ['models/gemini-embedding-1', 'models/gemini-3.8-flash', 'models/gemini-9-pro', 'models/gemini-flash-lite-latest', 'models/gemini-flash-latest'].map(id => ({ id })) }));
+    }
     let body = ''; for await (const x of q) body += x; seen = { url: q.url, auth: q.headers.authorization, body: JSON.parse(body) };
+    tried.push(seen.body.model);
+    if (seen.body.model === full) return res.writeHead(429).end('{}');
     if (status !== 200) return res.writeHead(status).end('{"error":"no"}');
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     const line = 'data: ' + JSON.stringify({ choices: [{ delta: { content: 'Salam دوست, ' } }] }) + '\n\n', bytes = Buffer.from(line), cut = bytes.indexOf(Buffer.from('د')) + 1; // split inside a letter on purpose
     res.write(bytes.subarray(0, cut)); await new Promise(r => setTimeout(r, 50)); res.write(bytes.subarray(cut));
     res.end('data: ' + JSON.stringify({ choices: [{ delta: { content: 'a deadlock is a circle.' } }] }) + '\n\ndata: [DONE]\n\n');
   }).listen(4195);
-  app = await start(4103, { AI_API_KEY: 'test-key', AI_BASE_URL: 'http://localhost:4195/v1', AI_MODEL: 'test-model' }); u = await app.signup('Student');
+  app = await start(4103, { AI_API_KEY: 'test-key', AI_BASE_URL: 'http://localhost:4195/v1', AI_MODEL: 'test-model', AI_TEST_BASE: 'http://localhost:4195/v1' }); u = await app.signup('Student');
 });
 after(async () => { await app.stop(); fake.close(); });
 
@@ -25,4 +32,19 @@ test('streams the answer and sends the matching notes', async () => {
 });
 test('a used-up limit gives a clear message', async () => {
   status = 429; const r = await u.post('/ai/chat', { messages: [{ role: 'user', content: 'hello there' }] }); assert.equal(r.status, 502); assert.match(r.data.error, /used up/);
+});
+test('a person can connect their own key, and only they use it', async () => {
+  status = 200; const say = who => who.post('/ai/chat', { messages: [{ role: 'user', content: 'what is a deadlock?' }] });
+  assert.equal((await app.client().get('/ai/key')).status, 401);
+  const list = await u.get('/ai/key'); assert.equal(list.data.mine, null); assert.deepEqual(list.data.providers.filter(p => p.free).map(p => p.id), ['google', 'groq', 'openrouter']);
+  const bad = await u.put('/ai/key', { provider: 'google', key: 'wrong-key-here' }); assert.equal(bad.status, 400); assert.match(bad.data.error, /did not accept/);
+  assert.equal((await u.put('/ai/key', { provider: 'evil', key: 'my-own-good-key' })).status, 400); assert.equal((await u.put('/ai/key', { provider: 'google', key: { $ne: 1 } })).status, 400);
+  const ok = await u.put('/ai/key', { provider: 'google', key: ' my-own-good-key ' }); assert.equal(ok.status, 200);
+  assert.deepEqual(ok.data.mine.models, ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.8-flash']); assert.ok(!JSON.stringify([ok.data, (await u.get('/ai/key')).data, (await u.get('/me')).data]).includes('my-own'));
+  await say(u); assert.equal(seen.auth, 'Bearer my-own-good-key'); assert.equal(seen.body.model, 'gemini-flash-latest');
+  const other = await app.signup('Other'); await say(other); assert.equal(seen.auth, 'Bearer test-key');
+  assert.equal((await u.patch('/ai/key', { model: 'gemini-9-pro' })).status, 400); assert.equal((await u.patch('/ai/key', { model: 'gemini-3.8-flash' })).status, 200);
+  full = 'gemini-3.8-flash'; tried.length = 0; assert.equal((await say(u)).status, 200); assert.deepEqual(tried, ['gemini-3.8-flash', 'gemini-flash-latest']); full = '';
+  status = 401; const no = await say(u); assert.match(no.data.error, /refused your key/); status = 200;
+  assert.equal((await u.del('/ai/key')).status, 200); await say(u); assert.equal(seen.auth, 'Bearer test-key');
 });

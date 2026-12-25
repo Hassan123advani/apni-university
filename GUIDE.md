@@ -64,3 +64,7 @@ Google ke baghair meeting Jitsi par hoti hai: host ko ek dafa Jitsi par login ka
 - Render 15 minute khali rehne par so jata hai. Agli visit par jaagne mein ek minute tak lag sakta hai.
 - Atlas database 512 MB ka hai.
 - Compiler muft public services par chalta hai. Ek waqt mein bohat log hon to thora intezar ho sakta hai.
+
+## AI tutor ki key
+
+Har user **AI tutor** ke page par apni free key jod sakta hai (Google AI Studio, Groq ya OpenRouter). Phir limit usi user ki kharch hoti hai, aap ki nahi. Aap ko koi AI key daalne ki zaroorat nahi.

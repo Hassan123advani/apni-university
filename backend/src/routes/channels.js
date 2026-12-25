@@ -70,7 +70,7 @@ export async function removeUser(u) {
   await c('meetings').updateMany({ hostId: u._id }, { $set: { status: 'cancelled', hostName: 'Deleted account' } }); await c('meetings').updateMany({ attendees: u._id }, { $pull: { attendees: u._id } });
   await c('rooms').updateMany({ type: 'dm', members: u._id }, { $set: { [`names.${u._id}`]: 'Deleted account', last: '' } });
   for (const n of ['progress', 'quizzes', 'submissions', 'awards', 'notifications', 'logins']) await c(n).deleteMany(own);
-  await c('users').deleteOne({ _id: u._id });
+  await c('aikeys').deleteOne({ _id: u._id }); await c('users').deleteOne({ _id: u._id });
 }
 
 async function readPost(b, user) {

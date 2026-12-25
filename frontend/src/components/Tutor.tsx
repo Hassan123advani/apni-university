@@ -3,11 +3,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { message } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { AiKey, type Mine } from "./AiKey";
 import { Markdown } from "./Markdown";
 
 type Turn = { role: "user" | "assistant"; content: string; mode?: "ai" | "notes"; related?: { id: string; title: string }[] };
 export function Tutor({ topicId, starters }: { topicId?: string; starters: string[] }) {
-  const { user, config } = useSession(), store = "tutor:" + (user?.id || "") + ":" + (topicId || "all"), [turns, setTurns] = useState<Turn[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [lang, setLang] = useState<"en" | "ur">("en");
+  const { user, config } = useSession(), store = "tutor:" + (user?.id || "") + ":" + (topicId || "all"), [turns, setTurns] = useState<Turn[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [lang, setLang] = useState<"en" | "ur">("en"), [mine, setMine] = useState<Mine | null>(null);
   const stop = useRef<AbortController | null>(null), end = useRef<HTMLDivElement>(null);
   useEffect(() => { try { setTurns(JSON.parse(sessionStorage.getItem(store) || "[]")); if (localStorage.getItem("tutor-lang") === "ur") setLang("ur"); } catch {} return () => stop.current?.abort(); }, [store]);
   useEffect(() => { if (turns.length && !busy) try { sessionStorage.setItem(store, JSON.stringify(turns.slice(-30))); } catch {} }, [turns, busy, store]);
@@ -29,7 +30,7 @@ export function Tutor({ topicId, starters }: { topicId?: string; starters: strin
       <div role="group" aria-label="Answer language" className="flex rounded border-[1.5px] border-ink">{([["en", "English"], ["ur", "Roman Urdu"]] as const).map(([k, n]) => <button key={k} aria-pressed={lang === k} onClick={() => { setLang(k); localStorage.setItem("tutor-lang", k); }} className={`px-3 py-1.5 font-bold ${lang === k ? "bg-ink text-white" : "text-ink"}`}>{n}</button>)}</div>
       {turns.length > 0 && !busy && <button className="link" onClick={() => { setTurns([]); sessionStorage.removeItem(store); }}>Start over</button>}
     </div>
-    {config && !config.ai && <p className="mb-4 border-l-4 border-marker bg-white px-4 py-3">The AI is not switched on yet, so the tutor answers from the course notes, in English. An admin can add a free AI key in Admin, Settings.</p>}
+    <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen={!topicId} />
     {!turns.length && <div className="mb-5"><p className="mb-2 font-bold">Try asking</p><ul className="grid gap-2">{starters.map(s => <li key={s}><button className="link text-left" onClick={() => ask(s)}>{s}</button></li>)}</ul></div>}
     <div aria-live="polite" className="grid gap-6">{turns.map((t, i) => t.role === "user" ? <p key={i} className="max-w-[60ch] justify-self-end whitespace-pre-wrap rounded-md bg-ink px-4 py-3 text-white">{t.content}</p>
       : <div key={i} className="border-l-[3px] border-[#eeb3c4] pl-4 sm:pl-6"><Markdown>{t.content || "…"}</Markdown>
