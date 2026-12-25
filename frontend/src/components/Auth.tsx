@@ -48,7 +48,7 @@ export function Signup() {
       {role === "student" && <Semester />}
       <Text label="Password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={200} hint="At least 8 characters" />
       {verify && sent === email && sent && <Text label="Code from your email" name="code" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} />}
-    </Form><p className="mt-6">Already have an account? <Link className="link" href={"/login?next=" + encodeURIComponent(next)}>Log in</Link></p></>;
+    </Form><p className="mt-5 text-soft">By creating an account you accept our <Link className="link" href="/privacy">privacy policy</Link>.</p><p className="mt-6">Already have an account? <Link className="link" href={"/login?next=" + encodeURIComponent(next)}>Log in</Link></p></>;
 }
 export function Reset() {
   const { config, toast } = useSession(), router = useRouter(), [email, setEmail] = useState("");

@@ -54,6 +54,25 @@ r.put('/studio', teacher, async (q, res) => {
 });
 r.put('/studio/payout', teacher, async (q, res) => { const h = await need(q.user), t = str(q.body.payout, 'Payment details', { max: 300, optional: true }); await c('channels').updateOne({ _id: h._id }, t ? { $set: { payout: encrypt(t) } } : { $unset: { payout: 1 } }); res.json({ ok: true }); });
 
+/** Removes a person and everything that is only theirs. Chat messages stay as "deleted" so other people's talks still make sense. */
+export async function removeUser(u) {
+  const own = { userId: u._id }, h = await mineOf(u);
+  if (h) {
+    for (const p of await c('posts').find({ channelId: h._id, kind: 'file' }).toArray()) await removeFile(p.ref);
+    await c('posts').deleteMany({ channelId: h._id }); await c('follows').deleteMany({ channelId: h._id }); await c('messages').deleteMany({ roomId: 'channel:' + h._id }); await c('rooms').deleteOne({ _id: 'channel:' + h._id });
+    await c('channels').deleteOne({ _id: h._id }); // paid and unpaid income records stay, without a name, for the accounts
+  }
+  for (const f of await c('follows').find(own).toArray()) if ((await c('follows').deleteOne({ _id: f._id })).deletedCount) await c('channels').updateOne({ _id: f.channelId }, { $inc: { followers: -1 } });
+  for (const f of await c('files').find({ ownerId: u._id }, { projection: { _id: 1 } }).toArray()) await removeFile(f._id);
+  await c('messages').updateMany(own, { $set: { name: 'Deleted account', text: '', deleted: true }, $unset: { fileId: 1 } });
+  await c('teams').updateMany({ 'members.id': u._id }, { $set: { 'members.$[m].name': 'Deleted account' } }, { arrayFilters: [{ 'm.id': u._id }] });
+  await c('requests').deleteMany({ juniorId: u._id }); await c('requests').updateMany({ seniorId: u._id }, { $set: { seniorName: 'Deleted account' } });
+  await c('meetings').updateMany({ hostId: u._id }, { $set: { status: 'cancelled', hostName: 'Deleted account' } }); await c('meetings').updateMany({ attendees: u._id }, { $pull: { attendees: u._id } });
+  await c('rooms').updateMany({ type: 'dm', members: u._id }, { $set: { [`names.${u._id}`]: 'Deleted account', last: '' } });
+  for (const n of ['progress', 'quizzes', 'submissions', 'awards', 'notifications', 'logins']) await c(n).deleteMany(own);
+  await c('users').deleteOne({ _id: u._id });
+}
+
 async function readPost(b, user) {
   const type = oneOf(b.type, 'Type', ['video', 'note']), topicId = str(b.topicId, 'Topic', { max: 200, optional: true }), t = topicId ? await c('topics').findOne({ _id: topicId }) || fail(404, 'Topic not found') : null;
   const p = { type, title: str(b.title, 'Title', { min: 3, max: 150 }), topicId: t?._id || null, topicTitle: t?.title || null, subjectId: t?.subjectId || null, body: str(b.body, type === 'note' ? 'Notes' : 'Description', { max: type === 'note' ? 60000 : 3000, min: type === 'note' ? 20 : 1, optional: type === 'video' }) };

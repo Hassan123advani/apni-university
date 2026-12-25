@@ -45,6 +45,6 @@ export default function Home() {
       <section className="bg-board text-chalk"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-4 py-14 sm:px-8"><div><h2 className="!text-3xl !text-white">Free, open source, and on your phone</h2>
         <p className="mt-3 max-w-[56ch] text-lg">Open this site in Chrome and choose “Add to Home screen” to use it like an app. The code and notes are open, so any student can fix a mistake or add a topic.</p></div><LandingActions dark /></div></section>
     </main>
-    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><p>A free study site made for BSCS students. It is not a degree-awarding university. Video lectures belong to their YouTube channels.</p></footer>
+    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><p>A free study site made for BSCS students. It is not a degree-awarding university. Video lectures belong to their YouTube channels. <Link className="link" href="/privacy">Privacy policy</Link></p></footer>
   </div>;
 }

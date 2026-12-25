@@ -66,4 +66,11 @@ test('income: only a verified channel and real followers count, a month is fixed
   const pay = '/admin/earnings/' + encodeURIComponent(e._id) + '/paid'; ok(await tea.post(pay, {}), 403); ok(await admin.post(pay, { note: 'ref 1' })); ok(await admin.post(pay, {}), 409); assert.equal((await money()).history[0].status, 'paid');
   assert.ok(ok(await ali.get('/leaderboard')).users.every(u => u.role !== 'teacher'));
 });
+test('deleting an account removes the person and keeps others intact', async () => {
+  const zed = await app.signup('Zed'); ok(await zed.post('/channels/code-with-bilal/follow', {})); const n = ok(await ali.get('/channels/code-with-bilal')).channel.followers;
+  const { id } = ok(await zed.post('/rooms/dm', { userId: ali.user.id })), url = `/rooms/${encodeURIComponent(id)}/messages`; ok(await zed.post(url, { type: 'text', text: 'my secret' }));
+  ok(await zed.post('/me/delete', { password: 'wrong' }), 400); ok(await admin.post('/me/delete', { password: 'test-admin-pass' }), 400); ok(await zed.post('/me/delete', { password: 'password-123' }));
+  ok(await zed.get('/dashboard'), 401); ok(await app.client().post('/login', { email: 'zed@uni.edu.pk', password: 'password-123' }), 401);
+  assert.equal(ok(await ali.get('/channels/code-with-bilal')).channel.followers, n - 1); const seen = JSON.stringify(ok(await ali.get(url))); assert.ok(!seen.includes('my secret') && !seen.includes('Zed')); assert.ok(ok(await ali.get('/rooms')).rooms.some(r => r.name === 'Deleted account'));
+});
 test('blocking a teacher closes the channel', async () => { ok(await admin.patch('/admin/users/' + tea.user.id, { banned: true })); ok(await ali.get('/channels/code-with-bilal'), 404); assert.equal(ok(await ali.get('/channels')).channels.length, 0); });

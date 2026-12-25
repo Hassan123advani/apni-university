@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { c } from '../db.js';
 import { str, oneOf, int, fail, id, sha, limit, hashPassword, checkPassword, settings, sendEmail, sign, kick } from '../lib.js';
+import { removeUser } from './channels.js';
 import { login, logout, signedIn, selfUser, publicUser } from '../auth.js';
 
 export const r = Router();
@@ -87,6 +88,12 @@ r.post('/password', signedIn, async (q, res) => {
   await c('logins').deleteMany({ userId: q.user._id });
   await login(res, q.user._id);
   res.json({ ok: true });
+});
+r.post('/me/delete', signedIn, async (q, res) => {
+  await limit('del:' + q.user._id, 8, 900);
+  if (q.user.pass ? !await checkPassword(String(q.body.password || ''), q.user.pass) : q.body.password !== 'DELETE') fail(400, q.user.pass ? 'Password is wrong' : 'Type DELETE to confirm');
+  if (q.user.role === 'admin' && await c('users').countDocuments({ role: 'admin' }) < 2) fail(400, 'You are the only admin. Make someone else an admin first.');
+  await removeUser(q.user); kick(q.user._id); await logout(q, res); res.json({ ok: true });
 });
 r.get('/users', signedIn, async (q, res) => {
   const s = str(q.query.q, 'Search', { max: 60, optional: true }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
