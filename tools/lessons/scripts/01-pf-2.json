@@ -1,0 +1,1558 @@
+[
+{
+"id": "pf.decisions-if-else-and-switch",
+"pic": "/img/subjects/pf.webp",
+"scenes": [
+{
+"k": "pic",
+"h": "Decisions: if, else and switch",
+"tags": [
+"if~-0.62~-0.1",
+"else~0.62~-0.1"
+],
+"en": "A road splits in two, and there is a sign, but no name on it. Which way should you go? | A program meets such crossings all the time. Today you teach it how to choose.",
+"ur": "एक सड़क दो हिस्सों में बँट गई, और बोर्ड पर कुछ लिखा भी नहीं। किधर जाएँ? | Program को भी बार बार ऐसे चौराहे मिलते हैं। आज आप उसे फ़ैसला करना सिखाएँगे।"
+},
+{
+"k": "graph",
+"h": "A program can choose its way",
+"nodes": {
+"q": [
+"marks >= 50 ?",
+0,
+1.6,
+"warm",
+3.2
+],
+"y": [
+"Pass",
+-2.8,
+-1.2,
+"good"
+],
+"n": [
+"Fail",
+2.8,
+-1.2,
+"bad"
+]
+},
+"edges": [
+"q>y:true",
+"q>n:false"
+],
+"nh": 1,
+"en": "Until now our programs did every line, one after another. But real life has choices. If the marks are fifty or more, you pass. Otherwise, you fail. The program stands at a crossing and asks a question. | If the answer is true, it takes the left road. | If the answer is false, it takes the right road. It never takes both.",
+"ur": "अब तक हमारे program हर line एक के बाद एक चलाते थे। मगर असल ज़िंदगी में फ़ैसले होते हैं। अगर marks fifty या ज़्यादा हैं तो pass, वरना fail। Program एक चौराहे पर खड़ा होकर सवाल पूछता है। | जवाब true हो तो बाएँ रास्ते पर जाता है। | जवाब false हो तो दाएँ रास्ते पर। दोनों रास्तों पर कभी नहीं जाता।",
+"steps": [
+{
+"on": [
+"q"
+]
+},
+{
+"on": [
+"y"
+],
+"flow": [
+"q>y"
+]
+},
+{
+"on": [
+"n"
+],
+"flow": [
+"q>n"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "if and else",
+"code": "int marks = 62;\n\nif (marks >= 50) {\n    cout << \"Pass\";\n} else {\n    cout << \"Fail\";\n}",
+"en": "This is how we write it. Marks is sixty two. | The condition goes inside round brackets. Is sixty two greater than or equal to fifty? Yes, so the condition is true. | The program enters the first block and prints Pass. | The else block is skipped completely, as if it was not there.",
+"ur": "इसे ऐसे लिखते हैं। Marks में sixty two है। | शर्त गोल brackets के अंदर आती है। क्या sixty two, fifty से बड़ा या बराबर है? जी हाँ, तो शर्त true है। | Program पहले block में गया और Pass print किया। | Else वाला block पूरा छोड़ दिया गया, जैसे वह था ही नहीं।",
+"steps": [
+{
+"line": [
+1
+],
+"vars": {
+"marks": "62"
+}
+},
+{
+"line": [
+3
+]
+},
+{
+"line": [
+4
+],
+"out": "Pass"
+},
+{
+"line": [
+5,
+6,
+7
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Many choices: else if, from the top",
+"nodes": {
+"a": [
+">= 80 ?",
+-3.6,
+1.7,
+"warm"
+],
+"A": [
+"Grade A",
+-3.6,
+-0.6,
+"good"
+],
+"b": [
+">= 65 ?",
+0,
+1.7,
+"warm"
+],
+"B": [
+"Grade B",
+0,
+-0.6,
+"good"
+],
+"c": [
+"else",
+3.6,
+1.7,
+"warm"
+],
+"C": [
+"Grade C",
+3.6,
+-0.6,
+"good"
+],
+"m": [
+"marks = 70",
+-3.6,
+-2.1,
+"deep",
+2.4
+]
+},
+"edges": [
+"a>A:true",
+"a>b:false",
+"b>B:true",
+"b>c:false",
+"c>C"
+],
+"en": "For grades we need more than two roads, so we write else if. Take seventy marks. | First question. Is it eighty or more? No. Go to the next question. | Is it sixty five or more? Yes. Grade B, and the ladder ends here. The questions below are never checked. | So order matters. If you ask for sixty five first, then even a student with ninety marks will get a B.",
+"ur": "Grade के लिए दो से ज़्यादा रास्ते चाहिए, इस लिए हम else if लिखते हैं। मान लो marks seventy हैं। | पहला सवाल। क्या eighty या ज़्यादा है? नहीं। अगले सवाल पर जाओ। | क्या sixty five या ज़्यादा है? जी हाँ। Grade B, और सीढ़ी यहीं ख़त्म। नीचे वाले सवाल देखे ही नहीं जाते। | इस लिए तरतीब बहुत अहम है। अगर sixty five पहले पूछ लिया, तो ninety marks वाले को भी B मिलेगा।",
+"steps": [
+{
+"on": [
+"m"
+]
+},
+{
+"on": [
+"a"
+],
+"flow": [
+"a>b"
+]
+},
+{
+"on": [
+"b",
+"B"
+],
+"flow": [
+"b>B"
+]
+},
+{
+"on": [
+"a",
+"b"
+]
+}
+]
+},
+{
+"k": "grid",
+"h": "Joining conditions",
+"rows": [
+[
+"A",
+"B",
+"A && B",
+"A || B",
+"!A"
+],
+[
+"true",
+"true",
+"true",
+"true",
+"false"
+],
+[
+"true",
+"false",
+"false",
+"true",
+"false"
+],
+[
+"false",
+"true",
+"false",
+"true",
+"true"
+],
+[
+"false",
+"false",
+"false",
+"false",
+"true"
+]
+],
+"cw": 2,
+"en": "Sometimes one question is not enough. We join them with logical operators. | And needs both sides to be true. Look at this column. Only the first row is true. | Or needs at least one side. Only the last row is false. | Not turns the answer around. | And there is a clever trick. In an and, if the left side is false, C++ does not even look at the right side. This is called short circuit.",
+"ur": "कभी कभी एक सवाल काफ़ी नहीं होता। तब हम logical operators से शर्तें जोड़ते हैं। | And में दोनों तरफ़ true होना ज़रूरी है। यह column देखो, सिर्फ़ पहली row true है। | Or में कम से कम एक तरफ़ true हो। सिर्फ़ आख़िरी row false है। | Not जवाब को उलट देता है। | और एक मज़े की बात। And में अगर बाईं तरफ़ false है, तो C++ दाईं तरफ़ देखता ही नहीं। इसे short circuit कहते हैं।",
+"steps": [
+{
+"hi": [
+"0*"
+]
+},
+{
+"hi": [
+"*2"
+]
+},
+{
+"hi": [
+"*3"
+]
+},
+{
+"hi": [
+"*4"
+]
+},
+{
+"hi": [
+"3,0",
+"3,2",
+"4,0",
+"4,2"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "switch: a menu of exact values",
+"code": "switch (choice) {\n  case 1: cout << \"Tea\";\n          break;\n  case 2: cout << \"Coffee\";\n          break;\n  default: cout << \"Wrong choice\";\n}",
+"en": "When you compare one value with a list of exact values, use switch. It is like a menu. The user chose one. | The program jumps straight to case one and prints Tea. | Then break takes it out of the switch. | If you forget the break, it falls into the next case and prints Coffee as well. That is a favourite exam question. | And default catches everything that did not match.",
+"ur": "जब एक value को गिनी चुनी values से मिलाना हो, तो switch use करो। यह एक menu की तरह है। User ने one चुना। | Program सीधा case one पर पहुँचा और Tea print किया। | फिर break उसे switch से बाहर ले आया। | अगर break भूल गए, तो program अगले case में गिर जाता है और Coffee भी print कर देता है। यह exam का पसंदीदा सवाल है। | और default उन सब के लिए है जो किसी case से नहीं मिले।",
+"steps": [
+{
+"line": [
+1
+],
+"vars": {
+"choice": "1"
+}
+},
+{
+"line": [
+2
+],
+"out": "Tea"
+},
+{
+"line": [
+3
+]
+},
+{
+"line": [
+4
+]
+},
+{
+"line": [
+6
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "if or switch?",
+"items": [
+"if~Ranges and joined conditions, like marks >= 50 && absent == 0",
+"switch~One int or char against exact values, like 1, 2, 3 or 'a'"
+],
+"en": "So which one should you choose? Use if for ranges, like marks between fifty and eighty, and for joined conditions. | Use switch when one integer or character is compared with exact values. A switch cannot check a range like greater than fifty, and it cannot compare a string or a double.",
+"ur": "तो कौन सा चुनें? If तब use करो जब range हो, जैसे fifty से eighty के बीच, या जब शर्तें जुड़ी हुई हों। | Switch तब, जब एक integer या character को पक्की values से मिलाना हो। Switch में greater than fifty जैसी range नहीं आ सकती, और इसमें string या double भी नहीं चलता।"
+},
+{
+"k": "cards",
+"h": "Three mistakes to avoid",
+"items": [
+"if (x = 5)~One equal sign stores 5, so it is always true.",
+"Missing break~The next case runs too.",
+"50 <= x <= 80~Write x >= 50 && x <= 80"
+],
+"en": "Before the quiz, remember three mistakes. If x equals five, with a single equal sign, stores five and is always true. | A missing break lets the next case run too. | And you cannot write fifty less than x less than eighty like in maths. Write two conditions and join them with and.",
+"ur": "Quiz से पहले तीन ग़लतियाँ याद रखो। If के अंदर एक equal sign लगाया तो five store हो जाएगा, और शर्त हमेशा true रहेगी। | Break भूल गए तो अगला case भी चल जाएगा। | और maths की तरह एक ही line में दोनों हदें नहीं लिख सकते। दो शर्तें लिखो और उन्हें and से जोड़ो।"
+}
+]
+},
+{
+"id": "pf.loops",
+"pic": "/img/subjects/pf.webp",
+"scenes": [
+{
+"k": "pic",
+"h": "Loops",
+"tags": [
+"round 1~-0.65~0.75",
+"round 2~0.65~0.75"
+],
+"en": "Look at this car. It goes round the track, and comes back to the same place, again and again. | A loop in a program is the same track. Let us learn how to start it, and more important, how to stop it.",
+"ur": "इस गाड़ी को देखो। यह चक्कर लगाती है, और बार बार उसी जगह वापस आ जाती है। | Program का loop भी ऐसा ही track है। आज सीखेंगे कि इसे कैसे शुरू करें, और उससे भी ज़रूरी, कैसे रोकें।"
+},
+{
+"k": "graph",
+"h": "A loop does the boring work for you",
+"nodes": {
+"c": [
+"i <= 3 ?",
+0,
+1.7,
+"warm",
+2.4
+],
+"b": [
+"print i",
+0,
+-0.2
+],
+"u": [
+"i = i + 1",
+-3.6,
+-0.2
+],
+"e": [
+"Finished",
+3.6,
+1.7,
+"good"
+]
+},
+"edges": [
+"c>b:true",
+"b>u",
+"u>c",
+"c>e:false"
+],
+"en": "Imagine writing Salam one hundred times. You would copy the same line a hundred times. A loop does it in three lines. | It asks a question. If the answer is true, it does the work. | Then it changes the counter, and goes back to the question. | Round and round, until the answer is false. Then it leaves.",
+"ur": "सोचो आपको सौ दफ़ा Salam लिखना है। क्या एक ही line सौ बार लिखोगे? Loop यह काम तीन lines में कर देता है। | वह एक सवाल पूछता है। जवाब true हो तो काम करता है। | फिर counter बदलता है और वापस सवाल पर आ जाता है। | ऐसे ही घूमता रहता है, जब तक जवाब false न हो जाए। फिर बाहर निकल आता है।",
+"steps": [
+{
+"on": [
+"b"
+]
+},
+{
+"on": [
+"c",
+"b"
+],
+"flow": [
+"c>b"
+]
+},
+{
+"on": [
+"u"
+],
+"flow": [
+"b>u",
+"u>c"
+]
+},
+{
+"on": [
+"e"
+],
+"flow": [
+"c>e"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "The for loop, step by step",
+"code": "for (int i = 1; i <= 3; i++) {\n    cout << i << \" \";\n}\ncout << \"Done\";",
+"en": "A for loop keeps three things in one line. Where to start, how long to go on, and how to change. | First, i becomes one. This happens only once. Is one less than or equal to three? Yes. Print one. | Now i plus plus makes it two. Still fine. Print two. | Then three. Print three. | Now i is four. Is four less than or equal to three? No. The loop ends, and the program prints Done.",
+"ur": "For loop तीन चीज़ें एक line में रखता है। कहाँ से शुरू करना है, कब तक चलना है, और हर बार क्या बदलना है। | पहले i one बनता है। यह सिर्फ़ एक दफ़ा होता है। क्या one, three से छोटा या बराबर है? जी। One print करो। | अब i plus plus ने उसे two बना दिया। अब भी ठीक है। Two print करो। | फिर three। Three print करो। | अब i four है। क्या four, three से छोटा या बराबर है? नहीं। Loop ख़त्म, और Done print हो गया।",
+"steps": [
+{
+"line": [
+1
+]
+},
+{
+"line": [
+1,
+2
+],
+"vars": {
+"i": "1"
+},
+"out": "1"
+},
+{
+"line": [
+1,
+2
+],
+"vars": {
+"i": "2"
+},
+"out": "2"
+},
+{
+"line": [
+1,
+2
+],
+"vars": {
+"i": "3"
+},
+"out": "3"
+},
+{
+"line": [
+4
+],
+"vars": {
+"i": "4"
+},
+"out": "Done"
+}
+],
+"join": " "
+},
+{
+"k": "cards",
+"h": "Three loops, three situations",
+"items": [
+"for~You know the number of rounds. Print a table of 7.",
+"while~You do not know the number. Read until the user types 0.",
+"do while~The work must happen at least once. Show a menu, then ask again."
+],
+"en": "C++ has three loops. Use for when you know the number of rounds, like printing the table of seven. | Use while when you do not know it, like reading numbers until the user types zero. The question comes first, so it may not run at all. | Use do while when the work must happen at least once. It works first and asks later, which is perfect for a menu.",
+"ur": "C++ में तीन loops हैं। For तब, जब पता हो कि कितनी दफ़ा चलना है, जैसे seven का table। | While तब, जब पता न हो, जैसे user zero लिखने तक numbers देता रहे। इसमें सवाल पहले होता है, इस लिए हो सकता है यह एक दफ़ा भी न चले। | Do while तब, जब काम कम से कम एक दफ़ा होना ही हो। यह पहले काम करता है और बाद में पूछता है। Menu के लिए बेहतरीन है।"
+},
+{
+"k": "grid",
+"h": "Nested loops draw rows and columns",
+"rows": [
+[
+"*",
+"",
+"",
+""
+],
+[
+"*",
+"*",
+"",
+""
+],
+[
+"*",
+"*",
+"*",
+""
+],
+[
+"*",
+"*",
+"*",
+"*"
+]
+],
+"head": false,
+"cw": 1.1,
+"en": "A loop can live inside another loop. The outer loop chooses the row, and the inner loop fills that row. In row one, the inner loop runs once. One star. | In row two it runs twice. | In row three, three times. | And in row four, four times. The inner loop finishes all its rounds before the outer loop takes one step. That is how every star pattern in your exam is made.",
+"ur": "एक loop दूसरे loop के अंदर भी रह सकता है। बाहर वाला loop row चुनता है, और अंदर वाला उस row को भरता है। पहली row में अंदर वाला एक दफ़ा चला। एक star। | दूसरी row में दो दफ़ा। | तीसरी में तीन दफ़ा। | और चौथी में चार दफ़ा। बाहर वाला एक क़दम चले, उससे पहले अंदर वाला अपने सारे चक्कर पूरे करता है। Exam के सारे star patterns इसी तरह बनते हैं।",
+"steps": [
+{
+"rows": 1,
+"hi": [
+"0*"
+]
+},
+{
+"rows": 2,
+"hi": [
+"1*"
+]
+},
+{
+"rows": 3,
+"hi": [
+"2*"
+]
+},
+{
+"rows": 4,
+"hi": [
+"3*"
+]
+}
+]
+},
+{
+"k": "row",
+"h": "break and continue",
+"cells": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"idx": false,
+"en": "Two words change the walk of a loop. Here the loop goes over the numbers one to six. | Continue skips one round. If i is three, continue, and three is left out, but the loop goes on to four. | Break stops everything. If i is five, break, and the loop ends right there. Five and six are never reached.",
+"ur": "दो words loop की चाल बदल देते हैं। यहाँ loop one से six तक चल रहा है। | Continue एक चक्कर छोड़ देता है। अगर i three है तो continue, और three छूट गया, मगर loop four पर चला गया। | Break सब कुछ रोक देता है। अगर i five है तो break, और loop वहीं ख़त्म। Five और six तक पहुँचा ही नहीं।",
+"steps": [
+{
+"hi": [
+0,
+1,
+2,
+3,
+4,
+5
+]
+},
+{
+"cut": [
+"2"
+],
+"ptr": {
+"i": 3
+},
+"hi": [
+3
+]
+},
+{
+"cut": [
+"4",
+"5"
+],
+"ptr": {
+"i": 4
+}
+}
+]
+},
+{
+"k": "code",
+"h": "The loop that never ends",
+"code": "int i = 1;\nwhile (i <= 5) {\n    cout << i;\n    // i++ is missing!\n}",
+"en": "Now the famous mistake. The question is, is i less than or equal to five? | It prints one. | But nobody changes i. It is one forever, so the answer is true forever. This is an infinite loop. The program hangs. | The cure is simple. Every loop needs something that moves it towards the end. Here, i plus plus.",
+"ur": "अब सबसे मशहूर ग़लती। सवाल है, क्या i five से छोटा या बराबर है? | One print हुआ। | मगर i को किसी ने बदला ही नहीं। वह हमेशा one रहेगा, और जवाब हमेशा true। इसे infinite loop कहते हैं। Program अटक जाता है। | इलाज आसान है। हर loop में कुछ ऐसा होना चाहिए जो उसे ख़त्म होने की तरफ़ ले जाए। यहाँ वह i plus plus है।",
+"steps": [
+{
+"line": [
+2
+],
+"vars": {
+"i": "1"
+}
+},
+{
+"line": [
+3
+],
+"out": "1"
+},
+{
+"line": [
+4
+],
+"out": "1111111111111..."
+},
+{
+"line": [
+4
+]
+}
+],
+"join": ""
+},
+{
+"k": "cards",
+"h": "Before the quiz",
+"items": [
+"Count the rounds~i = 0; i < n runs n times. i <= n runs n + 1 times.",
+"Trace on paper~Write i and the output for each round.",
+"Move to the end~No change in the counter means an infinite loop."
+],
+"en": "Three habits will save your marks. Count the rounds. From zero with less than n, the loop runs n times. With less than or equal, one time more. | Trace on paper. Write the value of i and the output for every round. | And check that the counter really changes. Now go to the quiz.",
+"ur": "तीन आदतें आपके marks बचाएँगी। चक्कर गिनो। Zero से शुरू हो और less than n हो, तो loop n दफ़ा चलता है। Less than or equal हो, तो एक दफ़ा ज़्यादा। | काग़ज़ पर trace करो। हर चक्कर में i की value और output लिखो। | और देखो कि counter वाक़ई बदल रहा है। अब quiz पर जाओ।"
+}
+]
+},
+{
+"id": "pf.functions-and-recursion",
+"pic": "/img/subjects/pf.webp",
+"scenes": [
+{
+"k": "pic",
+"h": "Functions and recursion",
+"tags": [
+"input~-0.55~0.7",
+"output~0.5~-0.6"
+],
+"en": "Oranges go in from the top, | and juice comes out below. You press one button, and you never open the machine. Today you will build such machines in code.",
+"ur": "ऊपर से संतरे डाले, | और नीचे से juice निकल आया। आपने एक बटन दबाया, machine खोलकर नहीं देखी। आज आप code में ऐसी machines बनाएँगे।"
+},
+{
+"k": "graph",
+"h": "A function is a small machine",
+"nodes": {
+"i": [
+"4 , 6",
+-3.9,
+0.4,
+"pale"
+],
+"f": [
+"add",
+0,
+0.4,
+"warm",
+2.6
+],
+"o": [
+"10",
+3.9,
+0.4,
+"good"
+]
+},
+"edges": [
+"i>f:arguments",
+"f>o:return"
+],
+"nh": 1.5,
+"en": "Think of a juice machine. Fruit goes in, juice comes out, and you do not care what happens inside. A function is the same. | You give it values. They are called arguments. Here, four and six. | It works, and it gives back one result with the word return. | Write it once, and use it a thousand times.",
+"ur": "एक juice machine सोचो। फल अंदर गया, juice बाहर आया, और आपको फ़िक्र नहीं कि अंदर क्या हुआ। Function भी ऐसा ही है। | आप उसे values देते हैं। इन्हें arguments कहते हैं। यहाँ four और six। | वह अपना काम करता है और return से एक जवाब वापस देता है। | एक दफ़ा लिखो, हज़ार दफ़ा use करो।",
+"steps": [
+{
+"on": [
+"f"
+]
+},
+{
+"on": [
+"i"
+],
+"flow": [
+"i>f"
+]
+},
+{
+"on": [
+"o"
+],
+"flow": [
+"f>o"
+]
+},
+{
+"on": [
+"f"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "Writing and calling it",
+"code": "int add(int a, int b) {\n    return a + b;\n}\n\nint main() {\n    int s = add(4, 6);\n    cout << s;\n}",
+"en": "The first word, int, says what comes back. Then the name, and then the boxes that receive the values. | The program does not start here. It starts in main. On line six it reaches the call, add four and six. | It jumps up. a becomes four, b becomes six. | It returns ten, and comes back to the same place. Ten goes into s. | And ten is printed.",
+"ur": "पहला word int बताता है कि वापस क्या आएगा। फिर नाम, और फिर वह डब्बे जो values लेंगे। | मगर program यहाँ से शुरू नहीं होता। वह main से शुरू होता है। Line six पर call आई, add four और six। | वह ऊपर कूद गया। a में four, और b में six। | Ten return हुआ, और program उसी जगह वापस आ गया। Ten s में चला गया। | और ten print हो गया।",
+"steps": [
+{
+"line": [
+1
+]
+},
+{
+"line": [
+6
+]
+},
+{
+"line": [
+1
+],
+"vars": {
+"a": "4",
+"b": "6"
+}
+},
+{
+"line": [
+2
+],
+"vars": {
+"s": "10"
+}
+},
+{
+"line": [
+7
+],
+"out": "10"
+}
+]
+},
+{
+"k": "graph",
+"h": "By value: only a copy goes",
+"nodes": {
+"m": [
+"x = 5\nin main",
+-3.4,
+0.5
+],
+"f": [
+"n = 5\nin function",
+3.4,
+0.5
+]
+},
+"edges": [
+"m>f:copy"
+],
+"nh": 1.5,
+"nw": 2.8,
+"en": "Now an important question. If a function changes its parameter, does my variable change? Normally, no. C++ sends only a copy. x is five in main, and n receives a copy, five. | The function makes n one hundred. | But x is still five. It is like giving a friend a photocopy. They can write on it, and your original stays clean.",
+"ur": "अब एक अहम सवाल। अगर function ने अपना parameter बदल दिया, तो क्या मेरा variable बदलेगा? आम तौर पर नहीं। C++ सिर्फ़ copy भेजता है। Main में x five है, और n को five की copy मिली। | Function ने n को one hundred कर दिया। | मगर x अब भी five है। जैसे दोस्त को photocopy दी हो। वह उस पर जो भी लिखे, आपका असल काग़ज़ साफ़ रहता है।",
+"steps": [
+{
+"flow": [
+"m>f"
+]
+},
+{
+"on": [
+"f"
+],
+"put": {
+"f": "n = 100\nin function"
+}
+},
+{
+"on": [
+"m"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "By reference: the same box",
+"nodes": {
+"m": [
+"x = 5",
+-3.4,
+0.9,
+"deep",
+2.6
+],
+"b": [
+"one box\nin memory",
+0,
+-1.5,
+"warm",
+3
+],
+"f": [
+"int &n",
+3.4,
+0.9,
+"deep",
+2.6
+]
+},
+"edges": [
+"m>b",
+"f>b"
+],
+"nh": 1.2,
+"en": "But put an ampersand before the name, and everything changes. Now n is not a copy. It is another name for the same box. | When the function makes n one hundred, | x becomes one hundred too. Use this when the function must change your variable, like a swap, or when the data is big and copying is slow.",
+"ur": "मगर नाम से पहले ampersand लगा दो, तो सब बदल जाता है। अब n copy नहीं है। वह उसी डब्बे का दूसरा नाम है। | जब function n को one hundred करता है, | तो x भी one hundred हो जाता है। यह तब use करो जब function को आपका variable बदलना हो, जैसे swap में, या जब data बड़ा हो और copy करना slow हो।",
+"steps": [
+{
+"flow": [
+"m>b",
+"f>b"
+]
+},
+{
+"on": [
+"f",
+"b"
+],
+"flow": [
+"f>b"
+],
+"put": {
+"b": "100"
+}
+},
+{
+"on": [
+"m",
+"b"
+],
+"put": {
+"m": "x = 100"
+}
+}
+]
+},
+{
+"k": "stack",
+"h": "Recursion: a function calls itself",
+"layers": [],
+"room": 5,
+"w": 4.6,
+"en": "Now the most beautiful idea in programming. A function can call itself. Let us find factorial of four. Four says, my answer is four times factorial of three. But I do not know it yet, so I wait. | Three waits for two. | Two waits for one. | And one says, I know the answer. It is one. This is the base case, and without it the calls would never stop. | Now everyone gets an answer. Two times one is two. | Three times two is six. | Four times six is twenty four.",
+"ur": "अब programming का सबसे ख़ूबसूरत ख़याल। Function ख़ुद को भी बुला सकता है। Factorial of four निकालते हैं। Four कहता है, मेरा जवाब four times factorial of three है। मगर वह अभी पता नहीं, इस लिए मैं इंतज़ार करता हूँ। | Three, two का इंतज़ार करता है। | Two, one का। | और one कहता है, मुझे जवाब पता है। वह one है। इसे base case कहते हैं। यह न हो तो calls कभी नहीं रुकेंगी। | अब सबको जवाब मिलने लगे। Two times one, two। | Three times two, six। | Four times six, twenty four।",
+"steps": [
+{
+"push": [
+"fact(4) = 4 x ?"
+],
+"hi": [
+"top"
+]
+},
+{
+"push": [
+"fact(3) = 3 x ?"
+],
+"hi": [
+"top"
+]
+},
+{
+"push": [
+"fact(2) = 2 x ?"
+],
+"hi": [
+"top"
+]
+},
+{
+"push": [
+"fact(1) = 1~base case"
+],
+"hi": [
+"top"
+]
+},
+{
+"pop": 2,
+"push": [
+"fact(2) = 2"
+],
+"hi": [
+"top"
+]
+},
+{
+"pop": 2,
+"push": [
+"fact(3) = 6"
+],
+"hi": [
+"top"
+]
+},
+{
+"pop": 2,
+"push": [
+"fact(4) = 24"
+],
+"hi": [
+"top"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "The same idea in code",
+"code": "int fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}",
+"en": "Look how short it is. Line two is the base case. It stops the calls. | Line three is the recursive case. It calls itself with a smaller number, so every call comes closer to the base case. | Every recursion you will ever write has these two parts. Forget the base case, and the memory for calls fills up. That error is called stack overflow.",
+"ur": "देखो कितना छोटा है। Line two base case है। यह calls को रोकता है। | Line three recursive case है। यह ख़ुद को छोटे number के साथ बुलाता है, इस लिए हर call base case के क़रीब आती है। | हर recursion में यह दो हिस्से होते हैं। Base case भूल गए तो calls की memory भर जाती है। इस error को stack overflow कहते हैं।",
+"steps": [
+{
+"line": [
+2
+]
+},
+{
+"line": [
+3
+]
+},
+{
+"line": [
+2,
+3
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Keep in mind",
+"items": [
+"One job~A good function does one thing and has a clear name.",
+"Copy or &~By value sends a copy, by reference sends the real box.",
+"Base case first~Then make the problem smaller in every call."
+],
+"en": "Let us finish with three rules. One function, one job, and a clear name. | By value sends a copy, and by reference sends the real box. | In recursion, write the base case first, and then make the problem smaller in every call. Now test yourself in the quiz.",
+"ur": "आख़िर में तीन उसूल। एक function, एक काम, और साफ़ नाम। | By value में copy जाती है, और by reference में असल डब्बा। | Recursion में पहले base case लिखो, फिर हर call में मसला छोटा करो। अब quiz में ख़ुद को आज़माओ।"
+}
+]
+},
+{
+"id": "pf.arrays-and-strings",
+"pic": "/img/subjects/pf.webp",
+"scenes": [
+{
+"k": "pic",
+"h": "Arrays and strings",
+"tags": [
+"0~-0.5~0.3",
+"1~-0.24~0.3",
+"2~0.02~0.3",
+"3~0.28~0.3",
+"4~0.54~0.3"
+],
+"en": "Here are five lockers in a row. | All of them are the same size, | they stand side by side, | and you find yours by its number. | An array in memory looks exactly like this. And the first number is zero.",
+"ur": "यह पाँच lockers हैं, एक ही क़तार में। | सब एक ही size के हैं, | साथ साथ खड़े हैं, | और आप अपना locker उसके number से ढूँढते हैं। | Memory में array बिल्कुल ऐसा ही होता है। और पहला number zero है।"
+},
+{
+"k": "row",
+"h": "An array: many boxes, one name",
+"cells": [
+"72",
+"85",
+"90",
+"64",
+"78"
+],
+"en": "You want to save the marks of fifty students. Will you make fifty variables? No. You make one array. An array is a row of boxes, side by side, under one name. | Every box has a number, called the index. And counting starts from zero, not one. So marks zero is the first student. | And in an array of five, the last index is four. There is no box number five.",
+"ur": "पचास students के marks रखने हैं। क्या पचास variables बनाओगे? नहीं। एक array बनाओ। Array साथ साथ रखे हुए डब्बों की एक क़तार है, जिसका नाम एक ही है। | हर डब्बे का एक number होता है, जिसे index कहते हैं। और गिनती zero से शुरू होती है, one से नहीं। तो marks zero पहला student है। | और पाँच के array में आख़िरी index four है। Five नंबर का कोई डब्बा नहीं।",
+"steps": [
+{
+"hi": []
+},
+{
+"hi": [
+0
+]
+},
+{
+"hi": [
+4
+]
+}
+]
+},
+{
+"k": "row",
+"h": "Finding the biggest number",
+"cells": [
+"72",
+"85",
+"90",
+"64",
+"78"
+],
+"en": "An array and a loop are best friends. Let us find the highest marks. We say, for now the first one is the biggest. | Move to the next. Eighty five is bigger than seventy two. Remember eighty five. | Next, ninety. Bigger again. Remember ninety. | Sixty four, no. | Seventy eight, no. The walk is over, and the answer is ninety. We looked at every box just once.",
+"ur": "Array और loop पक्के दोस्त हैं। चलो सबसे ज़्यादा marks ढूँढते हैं। अभी के लिए मान लेते हैं कि पहला ही सबसे बड़ा है। | अगले पर चलो। Eighty five, seventy two से बड़ा है। Eighty five याद रखो। | फिर ninety। यह और बड़ा है। Ninety याद रखो। | Sixty four, नहीं। | Seventy eight, नहीं। सफ़र ख़त्म, और जवाब है ninety। हर डब्बा सिर्फ़ एक दफ़ा देखा।",
+"steps": [
+{
+"ptr": {
+"i": 0
+},
+"hi": [
+0
+]
+},
+{
+"ptr": {
+"i": 1
+},
+"hi": [
+1
+]
+},
+{
+"ptr": {
+"i": 2
+},
+"hi": [
+2
+]
+},
+{
+"ptr": {
+"i": 3
+},
+"hi": [
+2
+]
+},
+{
+"ptr": {
+"i": 4
+},
+"hi": [
+2
+]
+}
+]
+},
+{
+"k": "row",
+"h": "Danger: outside the array",
+"cells": [
+"72",
+"85",
+"90",
+"64",
+"78",
+"??"
+],
+"tones": [
+"deep",
+"deep",
+"deep",
+"deep",
+"deep",
+"bad"
+],
+"en": "What happens if you ask for index five? C++ does not stop you. | It simply reads the memory after the array. That may be garbage, or it may crash your program. This is called out of bounds. | So write i less than n in the loop, and never i less than or equal to n.",
+"ur": "अगर index five माँग लो तो क्या होगा? C++ आपको नहीं रोकता। | वह array के बाद वाली memory पढ़ लेता है। वहाँ garbage हो सकता है, या program crash हो सकता है। इसे out of bounds कहते हैं। | इस लिए loop में i less than n लिखो, less than or equal to n कभी नहीं।",
+"steps": [
+{
+"upto": 5
+},
+{
+"upto": 6,
+"hi": [
+5
+],
+"ptr": {
+"i": 5
+}
+},
+{
+"ptr": {
+"i": 4
+},
+"hi": [
+4
+]
+}
+]
+},
+{
+"k": "grid",
+"h": "Two dimensions: rows and columns",
+"rows": [
+[
+"",
+"Math",
+"PF",
+"ICT"
+],
+[
+"Ali",
+"70",
+"81",
+"66"
+],
+[
+"Sara",
+"88",
+"92",
+"79"
+]
+],
+"cw": 2.2,
+"en": "A two dimensional array is a table. The first index is the row, and the second is the column. | Row one, all of Ali's marks. | Row two, column two. That is Sara's marks in P F, ninety two. | To visit every cell, use two loops. The outer loop for rows, and the inner loop for columns.",
+"ur": "Two dimensional array एक table है। पहला index row है, और दूसरा column। | पहली row में Ali के सारे marks। | दूसरी row, दूसरा column। यह Sara के P F के marks हैं, ninety two। | हर ख़ाने तक जाने के लिए दो loops चाहिए। बाहर वाला rows के लिए, और अंदर वाला columns के लिए।",
+"steps": [
+{
+"hi": [
+"0*"
+]
+},
+{
+"hi": [
+"1*"
+]
+},
+{
+"hi": [
+"2,2"
+]
+},
+{
+"hi": [
+"1,1",
+"1,2",
+"1,3",
+"2,1",
+"2,2",
+"2,3"
+]
+}
+]
+},
+{
+"k": "row",
+"h": "A string is an array of characters",
+"cells": [
+"S",
+"a",
+"l",
+"a",
+"m",
+"\\0"
+],
+"tones": [
+"deep",
+"deep",
+"deep",
+"deep",
+"deep",
+"warm"
+],
+"en": "The word Salam is also an array, one letter in each box. | But there is a hidden box at the end. It holds backslash zero, the null character. It tells the computer, the word ends here. | So Salam has five letters, but it needs six boxes. Forget this, and you will lose a mark in the exam.",
+"ur": "Salam का word भी एक array है, हर डब्बे में एक letter। | मगर आख़िर में एक छुपा हुआ डब्बा है। उसमें backslash zero है, यानी null character। वह computer को बताता है कि word यहाँ ख़त्म हुआ। | तो Salam में पाँच letters हैं, मगर डब्बे छह चाहिए। यह भूले, तो exam में number गया।",
+"steps": [
+{
+"upto": 5
+},
+{
+"upto": 6,
+"hi": [
+5
+]
+},
+{
+"hi": [
+0,
+1,
+2,
+3,
+4,
+5
+]
+}
+]
+},
+{
+"k": "code",
+"h": "The easy way: std::string",
+"code": "string name = \"Ayesha\";\nname += \" Khan\";\ncout << name.length();\ngetline(cin, name);",
+"en": "In C++ you also have the string type, which does the hard work for you. | You can join two strings with a plus. | Length tells you the number of characters. Ayesha, a space, and Khan make eleven. | And one tip. cin stops at the first space. To read a full name, use getline.",
+"ur": "C++ में string type भी है, जो मुश्किल काम ख़ुद कर देता है। | दो strings को plus से जोड़ सकते हो। | Length बताता है कि कितने characters हैं। Ayesha, एक space, और Khan, कुल eleven। | और एक मशवरा। cin पहले space पर रुक जाता है। पूरा नाम पढ़ना हो तो getline use करो।",
+"steps": [
+{
+"line": [
+1
+],
+"vars": {
+"name": "Ayesha"
+}
+},
+{
+"line": [
+2
+],
+"vars": {
+"name": "Ayesha Khan"
+}
+},
+{
+"line": [
+3
+],
+"out": "11"
+},
+{
+"line": [
+4
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Remember",
+"items": [
+"Index starts at 0~The last index is size - 1.",
+"One loop per dimension~A table needs two loops.",
+"\\0 needs a box~A word of 5 letters takes 6 characters in a char array."
+],
+"en": "Three things to carry home. The index starts at zero, and the last one is size minus one. | One loop for each dimension. | And a char array needs one more box for the null character. The quiz is waiting for you.",
+"ur": "तीन बातें साथ ले जाओ। Index zero से शुरू होता है, और आख़िरी size minus one है। | हर dimension के लिए एक loop। | और char array को null character के लिए एक डब्बा ज़्यादा चाहिए। Quiz आपका इंतज़ार कर रहा है।"
+}
+]
+},
+{
+"id": "pf.pointers-and-dynamic-memory",
+"pic": "/img/subjects/pf.webp",
+"scenes": [
+{
+"k": "pic",
+"h": "Pointers and dynamic memory",
+"tags": [
+"pointer~-0.55~-0.55",
+"address~0.5~-0.6"
+],
+"en": "This arrow is not a letter. | It only tells you where the mailbox is. A pointer does the same job. It does not hold your data, it holds the address of your data. Many students fear this topic. After this lesson, you will not.",
+"ur": "यह तीर ख़ुद ख़त नहीं है। | यह सिर्फ़ बताता है कि डाक का डब्बा कहाँ है। Pointer भी यही करता है। उसमें data नहीं, data का पता होता है। बहुत से students इस topic से डरते हैं। इस video के बाद आप नहीं डरेंगे।"
+},
+{
+"k": "row",
+"h": "Every box has an address",
+"cells": [
+"",
+"25",
+"",
+""
+],
+"names": [
+"1000",
+"1004",
+"1008",
+"1012"
+],
+"tones": [
+"dim",
+"deep",
+"dim",
+"dim"
+],
+"en": "Every house on a street has an address, and every box in memory has one too. Here the variable x holds twenty five, | and its address is one thousand and four. | In C++, writing ampersand x means, give me the address of x. Not the value inside, but the place where it lives.",
+"ur": "गली के हर घर का एक पता होता है, और memory के हर डब्बे का भी। यहाँ variable x में twenty five है, | और उसका पता one thousand four है। | C++ में ampersand x का मतलब है, मुझे x का पता दो। अंदर की value नहीं, वह जगह जहाँ वह रहता है।",
+"steps": [
+{
+"hi": [
+1
+]
+},
+{
+"hi": [
+1
+],
+"ptr": {
+"address": 1
+}
+},
+{
+"hi": [
+1
+],
+"ptr": {
+"&x": 1
+}
+}
+]
+},
+{
+"k": "graph",
+"h": "A pointer keeps an address",
+"nodes": {
+"p": [
+"1004",
+-3.2,
+0.3,
+"warm",
+2.4
+],
+"x": [
+"25",
+3.2,
+0.3,
+"deep",
+2.4
+],
+"pn": [
+"p",
+-3.2,
+-1.3,
+"dim",
+1.2
+],
+"xn": [
+"x at 1004",
+3.2,
+-1.3,
+"dim",
+2.6
+]
+},
+"edges": [
+"p>x:points to"
+],
+"nh": 1.4,
+"en": "A pointer is a variable that holds an address. We write int star p equals ampersand x. Now p holds one thousand and four, | and we say p points to x. | To reach the value through the pointer, write star p. It means, go to that address and look inside. Star p is twenty five. | If you write star p equals thirty, then x itself becomes thirty.",
+"ur": "Pointer वह variable है जिसमें एक पता रखा होता है। हम लिखते हैं int star p equals ampersand x। अब p में one thousand four है, | और हम कहते हैं कि p, x की तरफ़ इशारा करता है। | Pointer से value तक जाने के लिए star p लिखो। मतलब, उस पते पर जाओ और अंदर देखो। Star p twenty five है। | अगर star p equals thirty लिखा, तो x ख़ुद thirty हो जाता है।",
+"steps": [
+{
+"on": [
+"p"
+]
+},
+{
+"flow": [
+"p>x"
+]
+},
+{
+"on": [
+"x"
+],
+"flow": [
+"p>x"
+]
+},
+{
+"on": [
+"x"
+],
+"put": {
+"x": "30"
+}
+}
+]
+},
+{
+"k": "row",
+"h": "Pointers walk through arrays",
+"cells": [
+"10",
+"20",
+"30",
+"40"
+],
+"names": [
+"1000",
+"1004",
+"1008",
+"1012"
+],
+"en": "The name of an array is really the address of its first box. So p equals a makes p point to ten. | Now p plus one does not mean one byte more. It means the next element. An int has four bytes, so the address grows by four. | p plus two points to thirty. That is why a i and star of a plus i are exactly the same thing.",
+"ur": "Array का नाम असल में उसके पहले डब्बे का पता है। तो p equals a लिखने से p, ten की तरफ़ इशारा करता है। | अब p plus one का मतलब एक byte आगे नहीं है। इसका मतलब है अगला element। Int चार bytes का है, इस लिए पता चार बढ़ता है। | p plus two, thirty पर है। इसी लिए a i और star of a plus i बिल्कुल एक ही चीज़ हैं।",
+"steps": [
+{
+"ptr": {
+"p": 0
+},
+"hi": [
+0
+]
+},
+{
+"ptr": {
+"p + 1": 1
+},
+"hi": [
+1
+]
+},
+{
+"ptr": {
+"p + 2": 2
+},
+"hi": [
+2
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Stack and heap",
+"nodes": {
+"s": [
+"Stack\nsmall, automatic",
+-3.2,
+1.2,
+"deep",
+3.6
+],
+"h": [
+"Heap\nlarge, by hand",
+3.2,
+1.2,
+"deep",
+3.6
+],
+"p": [
+"int *p",
+-3.2,
+-1.3,
+"warm",
+2.2
+],
+"a": [
+"new int[n]",
+3.2,
+-1.3,
+"good",
+2.8
+]
+},
+"edges": [
+"s~p",
+"h~a",
+"p>a"
+],
+"nh": 1.3,
+"en": "A program has two kinds of memory. The stack is small and automatic. Local variables live there, and they disappear when the function ends. | The heap is large, and you control it by hand. | When you do not know the size before running, ask for memory with new. It gives you boxes on the heap and returns their address, which you keep in a pointer.",
+"ur": "Program के पास दो क़िस्म की memory होती है। Stack छोटी है और ख़ुद चलती है। Local variables यहीं रहते हैं, और function ख़त्म होते ही ग़ायब हो जाते हैं। | Heap बड़ी है, और उसे आप अपने हाथ से चलाते हैं। | जब चलाने से पहले size पता न हो, तो new से memory माँगो। वह heap पर डब्बे देता है और उनका पता वापस करता है, जो आप pointer में रखते हैं।",
+"steps": [
+{
+"on": [
+"s"
+]
+},
+{
+"on": [
+"h"
+]
+},
+{
+"on": [
+"p",
+"a"
+],
+"flow": [
+"p>a"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "new and delete",
+"code": "int n;\ncin >> n;\nint *marks = new int[n];\nmarks[0] = 90;\ndelete[] marks;\nmarks = nullptr;",
+"en": "Read the size from the user. Say, three. | New makes exactly three boxes. | Use it like a normal array. | When the work is finished, give the memory back with delete. For an array, write the square brackets too. | And then set the pointer to null, so nobody uses an address that is no longer yours.",
+"ur": "User से size पूछो। मान लो three। | New ने बिल्कुल तीन डब्बे बना दिए। | इसे आम array की तरह use करो। | काम ख़त्म हो तो delete से memory वापस कर दो। Array हो तो square brackets भी लिखो। | और फिर pointer को null कर दो, ताकि कोई ऐसा पता use न करे जो अब आपका नहीं रहा।",
+"steps": [
+{
+"line": [
+1,
+2
+],
+"vars": {
+"n": "3"
+}
+},
+{
+"line": [
+3
+]
+},
+{
+"line": [
+4
+],
+"vars": {
+"marks[0]": "90"
+}
+},
+{
+"line": [
+5
+]
+},
+{
+"line": [
+6
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Three dangers",
+"items": [
+"Memory leak~You used new but never delete. The memory is lost until the program ends.",
+"Dangling pointer~The memory was given back, but the pointer still holds the address.",
+"Null pointer~*p when p is nullptr crashes the program."
+],
+"en": "Pointers are powerful, and power needs care. A memory leak happens when you use new and forget delete. | A dangling pointer still holds the address of memory you already gave back. It is like going to an old friend's house after they have moved. | And following a null pointer crashes the program. So check it first.",
+"ur": "Pointers में ताक़त है, और ताक़त के साथ एहतियात चाहिए। Memory leak तब होता है जब new किया और delete भूल गए। | Dangling pointer में उस memory का पता है जो आप वापस कर चुके। जैसे किसी दोस्त के पुराने घर पर पहुँच जाना, जब वह वहाँ से जा चुका हो। | और null pointer के पीछे चले, तो program crash। इस लिए पहले check करो।"
+},
+{
+"k": "big",
+"h": "The whole topic in one line",
+"big": "&x  gives the address",
+"small": "*p goes to the address",
+"en": "If you remember only one thing, remember this. Ampersand gives the address. | Star goes to the address. Every pointer question in your exam is made of these two signs. Draw the boxes and the arrows on paper, and it becomes easy. Now take the quiz.",
+"ur": "अगर सिर्फ़ एक बात याद रखनी है, तो यह रखो। Ampersand पता देता है। | Star उस पते पर जाता है। Exam का हर pointer वाला सवाल इन्हीं दो निशानों से बनता है। काग़ज़ पर डब्बे और तीर बनाओ, सब आसान हो जाएगा। अब quiz दो।",
+"steps": [
+{},
+{
+"big": "*p  goes there",
+"small": "&x gives the address"
+}
+]
+}
+]
+}
+]

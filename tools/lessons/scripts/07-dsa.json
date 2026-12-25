@@ -1,0 +1,1871 @@
+[
+{
+"id": "dsa.complexity-and-big-o",
+"scenes": [
+{
+"k": "pic",
+"h": "Complexity and Big-O",
+"tags": [
+"steady~-0.45~-0.75",
+"fast at first~0.5~0.8"
+],
+"en": "You know this race. The rabbit is fast at the start, but the tortoise wins at the end. | Algorithms race too. One can be quick for ten items and terrible for ten million. Big O tells you who wins when the data becomes large.",
+"ur": "यह दौड़ आप जानते हैं। ख़रगोश शुरू में तेज़ है, मगर जीतता कछुआ है। | Algorithms की भी दौड़ होती है। कोई ten items पर तेज़ है, मगर ten million पर बिल्कुल बैठ जाता है। Big O बताता है कि data बढ़ने पर कौन जीतेगा।"
+},
+{
+"k": "plot",
+"h": "How the work grows",
+"fx": [
+"log(x)/log(2)",
+"x",
+"x*log(x)/log(2)",
+"x*x"
+],
+"names": [
+"O(log n)",
+"O(n)",
+"O(n log n)",
+"O(n^2)"
+],
+"x": [
+1,
+16
+],
+"y": [
+0,
+64
+],
+"xn": "n, size of the data",
+"yn": "steps",
+"en": "This way is more data, and up is more work. The first curve is log n. It is almost flat. Double the data, and you do just one step more. | This is n. Double the data, double the work. | This is n log n, the speed of good sorting. | And this is n squared. Look how it runs away. Ten times the data means one hundred times the work.",
+"ur": "इस तरफ़ data बढ़ता है, और ऊपर काम। पहली लकीर log n है, तक़रीबन सीधी। Data दुगना करो, तो सिर्फ़ एक क़दम ज़्यादा। | यह n है। Data दुगना, काम दुगना। | यह n log n है, अच्छी sorting की रफ़्तार। | और यह n squared है। देखो कैसे भाग रहा है। Data ten गुना, तो काम one hundred गुना।",
+"steps": [
+{
+"upto": 1
+},
+{
+"upto": 2
+},
+{
+"upto": 3
+},
+{
+"upto": 4
+}
+]
+},
+{
+"k": "code",
+"h": "Reading code: one loop, two loops",
+"code": "for (i = 0; i < n; i++)\n    sum += a[i];\n\nfor (i = 0; i < n; i++)\n    for (j = 0; j < n; j++)\n        cout << i << j;",
+"en": "How do you find Big O from code? Count how many times the inner line runs. Here one loop walks over n items, so it is O of n. | Here is a loop inside a loop. For every i, the inner loop runs n times. n times n is n squared. | Loops inside each other multiply. Loops one after another only add, so two separate loops are still O of n.",
+"ur": "Code देखकर Big O कैसे निकालें? गिनो कि अंदर वाली line कितनी दफ़ा चलती है। यहाँ एक loop n items पर चलता है, तो यह O of n है। | यहाँ loop के अंदर loop है। हर i के लिए अंदर वाला n दफ़ा चलता है। n times n, यानी n squared। | एक दूसरे के अंदर वाले loops ज़रब होते हैं। एक के बाद एक आने वाले सिर्फ़ जमा होते हैं, तो दो अलग loops फिर भी O of n हैं।",
+"steps": [
+{
+"line": [
+1,
+2
+]
+},
+{
+"line": [
+4,
+5,
+6
+]
+},
+{
+"line": [
+1,
+4
+]
+}
+]
+},
+{
+"k": "row",
+"h": "Why binary search is log n",
+"cells": [
+"3",
+"8",
+"12",
+"20",
+"27",
+"35",
+"41",
+"58"
+],
+"en": "Find forty one in this sorted list. A simple search checks every box. Binary search looks at the middle first. Twenty. Forty one is bigger, so throw away the left half. | The middle of the rest is thirty five. Still bigger. Throw away half again. | And here is forty one. Eight items, three looks. For one million items, only about twenty looks. That is the magic of cutting in half.",
+"ur": "इस sorted list में forty one ढूँढो। आम search हर डब्बा देखेगी। Binary search पहले बीच में देखती है। Twenty। Forty one इससे बड़ा है, तो बायाँ आधा फेंक दो। | बाक़ी का बीच thirty five है। अब भी बड़ा है। फिर आधा फेंक दो। | और यह रहा forty one। आठ items, तीन नज़रें। One million items के लिए सिर्फ़ तक़रीबन twenty नज़रें। यही आधा आधा करने का कमाल है।",
+"steps": [
+{
+"hi": [
+3
+],
+"ptr": {
+"middle": 3
+}
+},
+{
+"cut": [
+"0",
+"1",
+"2",
+"3"
+],
+"hi": [
+5
+],
+"ptr": {
+"middle": 5
+}
+},
+{
+"cut": [
+"4",
+"5"
+],
+"hi": [
+6
+],
+"ptr": {
+"found": 6
+}
+}
+]
+},
+{
+"k": "big",
+"h": "Drop the small parts",
+"big": "3n^2 + 5n + 2",
+"small": "count everything",
+"en": "Suppose the exact number of steps is three n squared plus five n plus two. | When n is large, the squared part covers everything. So we drop the small terms and the constants, and simply say O of n squared. Big O is about the shape of the growth, not the exact time in seconds.",
+"ur": "मान लो बिल्कुल सही क़दम three n squared plus five n plus two हैं। | जब n बड़ा हो, तो squared वाला हिस्सा सब पर छा जाता है। इस लिए हम छोटी चीज़ें और constants छोड़ देते हैं, और बस O of n squared कहते हैं। Big O बढ़ने की शक्ल बताता है, seconds नहीं।",
+"steps": [
+{},
+{
+"big": "O(n^2)",
+"small": "keep the biggest term, drop the constants"
+}
+]
+},
+{
+"k": "cards",
+"h": "Three symbols",
+"items": [
+"Big-O~Upper bound: never grows faster than this",
+"Omega~Lower bound: at least this",
+"Theta~Both: exactly this growth"
+],
+"en": "The exam asks about three symbols. Big O is a ceiling. The work never grows faster than this. | Omega is the floor. The work is at least this. | Theta means the ceiling and the floor are the same. And be careful. Best case and worst case are about which input you got. That is a different question.",
+"ur": "Exam में तीन निशान पूछे जाते हैं। Big O छत है। काम इससे तेज़ नहीं बढ़ेगा। | Omega फ़र्श है। काम कम से कम इतना होगा। | Theta का मतलब छत और फ़र्श एक ही हैं। और ध्यान रखो। Best case और worst case यह बताते हैं कि input कौन सा मिला। वह एक अलग सवाल है।"
+},
+{
+"k": "cards",
+"h": "Your checklist",
+"items": [
+"Nested loops multiply~n inside n is n^2",
+"Halving is log n~i *= 2 or binary search",
+"Memory counts too~Merge sort needs O(n) extra"
+],
+"en": "Nested loops multiply. | When the data is cut in half each time, think log n. | And do not forget memory. Merge sort is fast, but it needs extra space. Now measure some code yourself in the quiz.",
+"ur": "एक दूसरे के अंदर loops ज़रब होते हैं। | जब data हर बार आधा हो, तो log n सोचो। | और memory को न भूलो। Merge sort तेज़ है, मगर उसे अलग जगह चाहिए। अब quiz में ख़ुद code नापो।"
+}
+]
+},
+{
+"id": "dsa.linked-lists",
+"scenes": [
+{
+"k": "pic",
+"h": "Linked lists",
+"tags": [
+"head~-0.7~0.75",
+"next~0.05~0.75",
+"last~0.75~0.75"
+],
+"en": "A train is the best picture of a linked list. The engine is the head. If you hold the engine, you hold the whole train. | Every wagon is joined only to the next one. | And the last wagon has nothing behind it. That is null.",
+"ur": "Linked list को समझने के लिए train से अच्छी मिसाल नहीं। Engine head है। Engine आपके हाथ में है, तो पूरी train आपके हाथ में है। | हर डब्बा सिर्फ़ अगले डब्बे से जुड़ा है। | और आख़िरी डब्बे के पीछे कुछ नहीं। वही null है।"
+},
+{
+"k": "graph",
+"h": "Each node knows only the next",
+"nodes": {
+"h": [
+"head",
+-4.6,
+1.7,
+"warm",
+1.4
+],
+"a": [
+"10",
+-3.4,
+0,
+"deep",
+1.5
+],
+"b": [
+"20",
+-1,
+0,
+"deep",
+1.5
+],
+"c": [
+"30",
+1.4,
+0,
+"deep",
+1.5
+],
+"n": [
+"null",
+3.8,
+0,
+"dim",
+1.5
+]
+},
+"edges": [
+"h>a",
+"a>b:next",
+"b>c:next",
+"c>n"
+],
+"nh": 1.1,
+"en": "Each node has two things. Its data, and the address of the next node. | In memory these nodes can be anywhere, far from each other. The arrows keep them together. | To reach the third node, you must walk. Ten, then twenty, then thirty. There is no jumping. That is why access is O of n.",
+"ur": "हर node के पास दो चीज़ें हैं। अपना data, और अगले node का पता। | Memory में यह nodes कहीं भी हो सकते हैं, एक दूसरे से दूर। तीर इन्हें जोड़ कर रखते हैं। | तीसरे node तक जाना है तो चलना पड़ेगा। Ten, फिर twenty, फिर thirty। छलाँग नहीं लगा सकते। इसी लिए access O of n है।",
+"steps": [
+{
+"on": [
+"a"
+]
+},
+{
+"flow": [
+"a>b",
+"b>c"
+]
+},
+{
+"on": [
+"c"
+],
+"flow": [
+"h>a",
+"a>b",
+"b>c"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Insert at the front: two arrows",
+"nodes": {
+"h": [
+"head",
+-4.4,
+1.8,
+"warm",
+1.5
+],
+"x": [
+"5",
+-3.6,
+-0.4,
+"good",
+1.5
+],
+"a": [
+"10",
+-1.1,
+-0.4,
+"deep",
+1.5
+],
+"b": [
+"20",
+1.4,
+-0.4,
+"deep",
+1.5
+],
+"n": [
+"null",
+3.9,
+-0.4,
+"dim",
+1.5
+]
+},
+"edges": [
+"h>x",
+"x>a",
+"a>b",
+"b>n"
+],
+"nh": 1.1,
+"en": "Now insert five at the front. In an array, everyone would have to move one place. Here nobody moves. Make a new node with five. | First, its arrow points to the old first node, ten. | Then head points to the new node. Finished. Two arrows, and it does not matter if the list has ten nodes or ten million. That is O of one. But keep this order. If you move head first, you lose the whole train.",
+"ur": "अब सबसे आगे five डालना है। Array में सब को एक एक जगह खिसकना पड़ता। यहाँ कोई नहीं हिलता। Five का एक नया node बनाओ। | पहले उसका तीर पुराने पहले node, यानी ten की तरफ़ करो। | फिर head को नए node की तरफ़ कर दो। हो गया। सिर्फ़ दो तीर, चाहे list में ten nodes हों या ten million। यह O of one है। मगर तरतीब याद रखो। Head को पहले हिलाया, तो पूरी train हाथ से गई।",
+"steps": [
+{
+"show": [
+"a",
+"b",
+"n",
+"x"
+],
+"on": [
+"x"
+]
+},
+{
+"flow": [
+"x>a"
+]
+},
+{
+"show": [
+"h"
+],
+"flow": [
+"h>x"
+],
+"on": [
+"x"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Delete: jump over the node",
+"nodes": {
+"a": [
+"10",
+-3.6,
+0,
+"deep",
+1.6
+],
+"b": [
+"20",
+0,
+-1.6,
+"bad",
+1.6
+],
+"c": [
+"30",
+3.6,
+0,
+"deep",
+1.6
+]
+},
+"edges": [
+"a>b",
+"b>c",
+"a>c"
+],
+"nh": 1.1,
+"en": "To delete twenty, you do not break anything. Find the node before it, ten. | Make ten point directly to thirty. Now nobody points to twenty. | Then free the memory of twenty with delete. If you forget, it is a memory leak.",
+"ur": "Twenty को हटाने के लिए कुछ तोड़ना नहीं पड़ता। उससे पहले वाला node ढूँढो, यानी ten। | Ten का तीर सीधा thirty की तरफ़ कर दो। अब twenty की तरफ़ कोई इशारा नहीं करता। | फिर delete से twenty की memory वापस कर दो। भूल गए, तो memory leak।",
+"steps": [
+{
+"on": [
+"a"
+]
+},
+{
+"flow": [
+"a>c"
+],
+"on": [
+"a",
+"c"
+],
+"gone": [
+"a>b"
+]
+},
+{
+"tone": {
+"b": "dim"
+},
+"put": {
+"b": "freed"
+},
+"gone": [
+"b>c"
+]
+}
+]
+},
+{
+"k": "code",
+"h": "The famous question: reverse it",
+"code": "Node *prev = nullptr;\nwhile (head) {\n    Node *next = head->next;\n    head->next = prev;\n    prev = head;\n    head = next;\n}\nreturn prev;",
+"en": "Interviewers love this one. Reverse a linked list. We use three pointers. First save the next node, or the rest of the train is lost. | Then turn the arrow back, towards prev. | Now move prev and head one step forward. | When head becomes null, prev is standing on the new first node. Draw three boxes on paper and follow the lines once, and you will never forget it.",
+"ur": "Interview का पसंदीदा सवाल। Linked list को उल्टा करो। हम तीन pointers use करते हैं। पहले अगला node सँभाल लो, वरना बाक़ी train हाथ से निकल जाएगी। | फिर तीर को पीछे मोड़ दो, prev की तरफ़। | अब prev और head को एक क़दम आगे बढ़ाओ। | जब head null हो जाए, तो prev नए पहले node पर खड़ा होगा। काग़ज़ पर तीन डब्बे बनाकर एक दफ़ा यह lines चलाओ, फिर कभी नहीं भूलोगे।",
+"steps": [
+{
+"line": [
+1,
+3
+]
+},
+{
+"line": [
+4
+]
+},
+{
+"line": [
+5,
+6
+]
+},
+{
+"line": [
+8
+]
+}
+]
+},
+{
+"k": "grid",
+"h": "Array or linked list?",
+"rows": [
+[
+"",
+"Array",
+"Linked list"
+],
+[
+"Go to item i",
+"O(1)",
+"O(n)"
+],
+[
+"Insert at front",
+"O(n)",
+"O(1)"
+],
+[
+"Memory",
+"only data",
+"data + pointer"
+]
+],
+"cw": 3,
+"en": "So which is better? It depends on the job. If you often jump to item number i, take an array. | If you often insert at the front, take a linked list. | And remember the price. Every node also pays for a pointer.",
+"ur": "तो बेहतर कौन है? यह काम पर है। अगर बार बार item number i पर जाना है, तो array लो। | अगर बार बार आगे डालना है, तो linked list। | और इसकी क़ीमत याद रखो। हर node को एक pointer की जगह भी देनी पड़ती है।",
+"steps": [
+{
+"hi": [
+"1*"
+]
+},
+{
+"hi": [
+"2*"
+]
+},
+{
+"hi": [
+"3*"
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Keep these",
+"items": [
+"Save next first~Before you change any arrow",
+"Doubly linked~Also has prev, so you can walk back",
+"Circular~The last node points to the first"
+],
+"en": "Save the next pointer before you change any arrow. | A doubly linked list also knows the previous node, so you can walk both ways. | In a circular list, the last node points back to the first. Now go to the quiz, and then try the lab.",
+"ur": "कोई भी तीर बदलने से पहले next को सँभाल लो। | Doubly linked list को पिछला node भी पता होता है, तो दोनों तरफ़ चल सकते हो। | Circular list में आख़िरी node पहले की तरफ़ इशारा करता है। अब quiz दो, और फिर lab करो।"
+}
+]
+},
+{
+"id": "dsa.stacks-and-queues",
+"scenes": [
+{
+"k": "pic",
+"h": "Stacks and queues",
+"tags": [
+"stack~-0.4~0.85",
+"queue~0.45~-0.75"
+],
+"en": "Plates in a kitchen. You put a plate on top, and you take from the top. The last one in is the first one out. That is a stack. | People at a ticket window. Whoever comes first is served first. That is a queue. You already know both. Now let us put them in a computer.",
+"ur": "Kitchen की plates। ऊपर रखते हो, और ऊपर से ही उठाते हो। जो आख़िर में आई, वह पहले गई। यह stack है। | Ticket की खिड़की पर लोग। जो पहले आया, उसका काम पहले हुआ। यह queue है। दोनों आप पहले से जानते हैं। अब इन्हें computer में रखते हैं।"
+},
+{
+"k": "stack",
+"h": "Stack: push and pop",
+"layers": [],
+"room": 5,
+"w": 3.8,
+"en": "Push ten. | Push twenty. It sits on ten. | Push thirty. | Now pop. Which one comes out? Thirty, the last one. | Pop again, twenty. You can touch only the top. Push and pop are both O of one, because nobody else has to move.",
+"ur": "Push ten। | Push twenty। वह ten के ऊपर बैठ गया। | Push thirty। | अब pop करो। कौन निकलेगा? Thirty, जो आख़िर में आया था। | फिर pop, twenty। सिर्फ़ सबसे ऊपर वाले को हाथ लगा सकते हो। Push और pop दोनों O of one हैं, क्योंकि किसी और को हिलना नहीं पड़ता।",
+"steps": [
+{
+"push": [
+"10"
+],
+"hi": [
+"top"
+]
+},
+{
+"push": [
+"20"
+],
+"hi": [
+"top"
+]
+},
+{
+"push": [
+"30"
+],
+"hi": [
+"top"
+]
+},
+{
+"pop": 1,
+"hi": [
+"top"
+]
+},
+{
+"pop": 1,
+"hi": [
+"top"
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Where stacks hide",
+"items": [
+"Undo~The last change goes back first",
+"Function calls~The last call returns first",
+"Brackets~{ [ ( ) ] } must close in reverse",
+"Back button~The last page opens first"
+],
+"en": "You use stacks every day. Undo in an editor. The last change goes back first. | Function calls. The last one called is the first to return. | Checking brackets. The last one opened must be closed first. | And the back button of your browser.",
+"ur": "आप stack रोज़ use करते हैं। Editor का undo। आख़िरी तब्दीली पहले वापस होती है। | Function calls। जो आख़िर में बुलाया, वह पहले वापस आता है। | Brackets का check। जो आख़िर में खुला, वह पहले बंद होना चाहिए। | और browser का back button।"
+},
+{
+"k": "row",
+"h": "Queue: enqueue and dequeue",
+"cells": [
+"A",
+"B",
+"C",
+"D",
+"",
+""
+],
+"idx": false,
+"en": "In a queue there are two ends. People leave from the front, | and join at the rear. | A new person, E, joins at the rear. This is enqueue. | Then A leaves from the front. This is dequeue. The one who came first left first. The printer in your lab works exactly like this.",
+"ur": "Queue के दो सिरे होते हैं। लोग front से निकलते हैं, | और rear पर आकर जुड़ते हैं। | एक नया शख़्स, E, rear पर आया। यह enqueue है। | फिर A front से निकल गया। यह dequeue है। जो पहले आया, वह पहले गया। आपकी lab का printer बिल्कुल ऐसे ही काम करता है।",
+"steps": [
+{
+"ptr": {
+"front": 0
+},
+"hi": [
+0
+]
+},
+{
+"ptr": {
+"front": 0,
+"rear": 3
+},
+"hi": [
+3
+]
+},
+{
+"set": {
+"4": "E"
+},
+"ptr": {
+"front": 0,
+"rear": 4
+},
+"hi": [
+4
+]
+},
+{
+"cut": [
+"0"
+],
+"ptr": {
+"front": 1,
+"rear": 4
+},
+"hi": [
+1
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Circular queue: use the empty place",
+"nodes": {
+"0": [
+"empty",
+0,
+2,
+"good",
+1.7
+],
+"1": [
+"B",
+2.7,
+0.8,
+"deep",
+1.7
+],
+"2": [
+"C",
+2.7,
+-1.1,
+"deep",
+1.7
+],
+"3": [
+"D",
+0,
+-2.1,
+"deep",
+1.7
+],
+"4": [
+"E",
+-2.7,
+-1.1,
+"deep",
+1.7
+],
+"5": [
+"F",
+-2.7,
+0.8,
+"deep",
+1.7
+]
+},
+"edges": [
+"0>1",
+"1>2",
+"2>3",
+"3>4",
+"4>5",
+"5>0"
+],
+"nh": 0.85,
+"en": "There is a problem with a simple array. When A leaves, its box at the front stays empty, but the rear has reached the end. The queue looks full, but it is not. | The answer is to join the end with the start, and make a circle. After the last index, the rear comes back to zero. | We do it with the remainder. Rear plus one, percent the size.",
+"ur": "सादा array में एक मसला है। A चला गया तो आगे उसका डब्बा ख़ाली रह गया, मगर rear आख़िर तक पहुँच चुका है। Queue भरी हुई लगती है, मगर है नहीं। | हल यह है कि आख़िर को शुरू से जोड़ दो, और एक दायरा बना दो। आख़िरी index के बाद rear वापस zero पर आ जाता है। | यह हम remainder से करते हैं। Rear plus one, percent size।",
+"steps": [
+{
+"on": [
+"0"
+]
+},
+{
+"flow": [
+"5>0"
+],
+"on": [
+"5",
+"0"
+]
+},
+{
+"put": {
+"0": "G"
+},
+"on": [
+"0"
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "The queue family",
+"items": [
+"Queue~First in, first out",
+"Deque~Add and remove at both ends",
+"Priority queue~The most urgent goes first, like a hospital"
+],
+"en": "The queue has relatives. The simple queue, first in, first out. | The deque works from both ends. | And the priority queue does not care who came first. The most urgent goes first, like the emergency room of a hospital. It is usually built with a heap.",
+"ur": "Queue के रिश्तेदार भी हैं। सादा queue, जो पहले आया वह पहले गया। | Deque दोनों सिरों से काम करती है। | और priority queue यह नहीं देखती कि पहले कौन आया। जो सबसे ज़रूरी है वह पहले, जैसे hospital की emergency। यह आम तौर पर heap से बनती है।"
+},
+{
+"k": "big",
+"h": "In one line",
+"big": "Stack: LIFO",
+"small": "last in, first out",
+"en": "Stack is LIFO. Last in, first out. | Queue is FIFO. First in, first out. Think of the plates and the ticket window, and you will never mix them. Quiz time.",
+"ur": "Stack यानी LIFO। Last in, first out। | Queue यानी FIFO। First in, first out। Plates और ticket की खिड़की याद रखो, कभी ग़लती नहीं होगी। अब quiz।",
+"steps": [
+{},
+{
+"big": "Queue: FIFO",
+"small": "first in, first out"
+}
+]
+}
+]
+},
+{
+"id": "dsa.trees-and-binary-search-trees",
+"scenes": [
+{
+"k": "pic",
+"h": "Trees and binary search trees",
+"tags": [
+"root~0~0.9",
+"leaves~0.7~-0.2"
+],
+"en": "In computer science, trees grow upside down. The root is at the top. | And the leaves are at the bottom. Folders on your computer, the pages of a website, and your family tree all have this shape.",
+"ur": "Computer science में पेड़ उल्टे उगते हैं। जड़, यानी root, सबसे ऊपर होती है। | और पत्ते, यानी leaves, सबसे नीचे। आपके computer के folders, website के pages, और ख़ानदान का शजरा, सब इसी शक्ल के हैं।"
+},
+{
+"k": "graph",
+"h": "One rule: smaller left, bigger right",
+"nodes": {
+"50": [
+"50",
+0,
+2.2,
+"warm",
+1.3
+],
+"30": [
+"30",
+-2.6,
+0.7,
+"deep",
+1.3
+],
+"70": [
+"70",
+2.6,
+0.7,
+"deep",
+1.3
+],
+"20": [
+"20",
+-3.9,
+-0.9,
+"deep",
+1.3
+],
+"40": [
+"40",
+-1.3,
+-0.9,
+"deep",
+1.3
+],
+"60": [
+"60",
+1.3,
+-0.9,
+"deep",
+1.3
+],
+"80": [
+"80",
+3.9,
+-0.9,
+"deep",
+1.3
+]
+},
+"edges": [
+"50>30",
+"50>70",
+"30>20",
+"30>40",
+"70>60",
+"70>80"
+],
+"en": "A binary search tree has one simple rule. Stand at any node. | Everything on the left is smaller. | Everything on the right is bigger. And this is true at every node, not only at the root.",
+"ur": "Binary search tree का सिर्फ़ एक उसूल है। किसी भी node पर खड़े हो जाओ। | बाईं तरफ़ सब उससे छोटे। | दाईं तरफ़ सब उससे बड़े। और यह बात हर node पर सच है, सिर्फ़ root पर नहीं।",
+"steps": [
+{
+"on": [
+"50"
+]
+},
+{
+"on": [
+"30",
+"20",
+"40"
+]
+},
+{
+"on": [
+"70",
+"60",
+"80"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Searching for 60",
+"nodes": {
+"50": [
+"50",
+0,
+2.2,
+"deep",
+1.3
+],
+"30": [
+"30",
+-2.6,
+0.7,
+"deep",
+1.3
+],
+"70": [
+"70",
+2.6,
+0.7,
+"deep",
+1.3
+],
+"20": [
+"20",
+-3.9,
+-0.9,
+"deep",
+1.3
+],
+"40": [
+"40",
+-1.3,
+-0.9,
+"deep",
+1.3
+],
+"60": [
+"60",
+1.3,
+-0.9,
+"deep",
+1.3
+],
+"80": [
+"80",
+3.9,
+-0.9,
+"deep",
+1.3
+]
+},
+"edges": [
+"50>30",
+"50>70",
+"30>20",
+"30>40",
+"70>60",
+"70>80"
+],
+"en": "Find sixty. Start at the root. Sixty is bigger than fifty, so go right. The whole left side is gone from our problem. | Now seventy. Sixty is smaller, so go left. | Found it, in three steps. Each step throws away about half of the tree. So in a balanced tree, searching is O of log n.",
+"ur": "Sixty ढूँढो। Root से शुरू करो। Sixty, fifty से बड़ा है, तो दाएँ जाओ। पूरी बाईं तरफ़ हमारे मसले से निकल गई। | अब seventy। Sixty छोटा है, तो बाएँ जाओ। | मिल गया, सिर्फ़ तीन क़दम में। हर क़दम पर तक़रीबन आधा पेड़ छूट जाता है। इस लिए balanced tree में search O of log n है।",
+"steps": [
+{
+"on": [
+"50"
+],
+"flow": [
+"50>70"
+]
+},
+{
+"on": [
+"70"
+],
+"flow": [
+"70>60"
+]
+},
+{
+"on": [
+"60"
+],
+"tone": {
+"60": "good"
+}
+}
+]
+},
+{
+"k": "graph",
+"h": "Inorder gives sorted order",
+"nodes": {
+"50": [
+"50",
+0,
+2.2,
+"deep",
+1.3
+],
+"30": [
+"30",
+-2.6,
+0.7,
+"deep",
+1.3
+],
+"70": [
+"70",
+2.6,
+0.7,
+"deep",
+1.3
+],
+"20": [
+"20",
+-3.9,
+-0.9,
+"deep",
+1.3
+],
+"40": [
+"40",
+-1.3,
+-0.9,
+"deep",
+1.3
+]
+},
+"edges": [
+"50>30",
+"50>70",
+"30>20",
+"30>40"
+],
+"en": "To visit every node there are three famous walks. In the inorder walk we go left, then the node, then right. So first twenty, | thirty, | forty, | fifty, | and seventy. Look, they came out sorted! Preorder visits the node first, and postorder visits it last.",
+"ur": "हर node तक जाने के तीन मशहूर रास्ते हैं। Inorder में पहले बायाँ, फिर node, फिर दायाँ। तो पहले twenty, | thirty, | forty, | fifty, | और seventy। देखो, सब sorted निकले! Preorder में node पहले आता है, और postorder में सबसे आख़िर में।",
+"steps": [
+{
+"on": [
+"20"
+],
+"tone": {
+"20": "good"
+}
+},
+{
+"on": [
+"30"
+],
+"tone": {
+"30": "good"
+}
+},
+{
+"on": [
+"40"
+],
+"tone": {
+"40": "good"
+}
+},
+{
+"on": [
+"50"
+],
+"tone": {
+"50": "good"
+}
+},
+{
+"on": [
+"70"
+],
+"tone": {
+"70": "good"
+}
+}
+]
+},
+{
+"k": "graph",
+"h": "The bad tree",
+"nodes": {
+"1": [
+"10",
+-3.6,
+2.1,
+"deep",
+1.3
+],
+"2": [
+"20",
+-1.8,
+0.9,
+"deep",
+1.3
+],
+"3": [
+"30",
+0,
+-0.3,
+"deep",
+1.3
+],
+"4": [
+"40",
+1.8,
+-1.5,
+"bad",
+1.3
+]
+},
+"edges": [
+"1>2",
+"2>3",
+"3>4"
+],
+"en": "But there is a danger. Insert sorted numbers. Ten, then twenty, | thirty, | forty. Every number goes right, and the tree becomes a line. Now searching is O of n, no better than a linked list. | Balanced trees like A V L and red black trees fix this. They turn the nodes a little, called rotation, to keep the tree short.",
+"ur": "मगर एक ख़तरा है। Sorted numbers डालो। Ten, फिर twenty, | thirty, | forty। हर number दाएँ जाता है, और पेड़ एक सीधी लकीर बन जाता है। अब search O of n है, यानी linked list से बेहतर नहीं। | A V L और red black जैसे balanced trees इसे ठीक करते हैं। वह nodes को थोड़ा घुमा देते हैं, जिसे rotation कहते हैं, ताकि पेड़ छोटा रहे।",
+"steps": [
+{
+"on": [
+"1",
+"2"
+]
+},
+{
+"on": [
+"3"
+]
+},
+{
+"on": [
+"4"
+]
+},
+{
+"on": [
+"2"
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Deleting a node",
+"items": [
+"No child~Just remove it",
+"One child~The child takes its place",
+"Two children~Copy the smallest of the right side, then remove that one"
+],
+"en": "Deleting has three cases. A leaf with no child, just remove it. | One child, then the child takes its place. | Two children is the interesting one. Find the smallest value in the right side, the inorder successor. Copy it here, and then delete it from there. This is a very common exam question.",
+"ur": "Delete की तीन सूरतें हैं। कोई बच्चा नहीं, तो बस हटा दो। | एक बच्चा है, तो बच्चा उसकी जगह ले लेगा। | दो बच्चे हों, तो मज़ेदार है। दाईं तरफ़ की सबसे छोटी value ढूँढो, यानी inorder successor। उसे यहाँ copy करो, और फिर वहाँ से delete कर दो। यह exam का बहुत आम सवाल है।"
+},
+{
+"k": "cards",
+"h": "Remember",
+"items": [
+"Left < node < right~At every node",
+"Inorder is sorted~The quick check for a BST",
+"Balance matters~log n or n, it depends on the height"
+],
+"en": "Left is smaller, right is bigger, at every node. | The inorder walk of a B S T is always sorted. | And the speed depends on the height, so keep it balanced. Now draw a tree from your own phone number, and take the quiz.",
+"ur": "बायाँ छोटा, दायाँ बड़ा, हर node पर। | B S T का inorder हमेशा sorted होता है। | और रफ़्तार height पर है, इस लिए balance रखो। अब अपने phone number के digits से एक tree बनाओ, और quiz दो।"
+}
+]
+},
+{
+"id": "dsa.sorting",
+"scenes": [
+{
+"k": "pic",
+"h": "Sorting",
+"tags": [
+"smallest~-0.65~0.2",
+"largest~0.65~0.85"
+],
+"en": "Coloured pencils, from the shortest to the tallest. It looks nice, but sorting is not about beauty. | When the data is sorted, you can search with binary search, find repeats, and pick the top ten at once. Let us see how a computer sorts.",
+"ur": "रंगीन pencils, छोटी से बड़ी तक। अच्छी लगती हैं, मगर sorting ख़ूबसूरती के लिए नहीं है। | Data sorted हो, तो binary search चल सकती है, दोहराई हुई चीज़ें मिल जाती हैं, और top ten फ़ौरन निकल आते हैं। देखते हैं computer sort कैसे करता है।"
+},
+{
+"k": "bars",
+"h": "Bubble sort: big ones float right",
+"values": [
+5,
+3,
+8,
+2,
+6
+],
+"en": "Bubble sort compares two neighbours. Five and three. The left one is bigger, so swap. | Five and eight. Fine. | Eight and two. Swap. | Eight and six. Swap. | After the first round, the biggest one, eight, has reached its place, like a bubble that rises in water. Repeat for the rest. It is easy, but it is O of n squared.",
+"ur": "Bubble sort दो पड़ोसियों को मिलाता है। Five और three। बायाँ बड़ा है, तो जगह बदलो। | Five और eight। ठीक है। | Eight और two। जगह बदलो। | Eight और six। जगह बदलो। | पहले चक्कर के बाद सबसे बड़ा, eight, अपनी जगह पहुँच गया, जैसे पानी में बुलबुला ऊपर आता है। बाक़ी के लिए यही दोहराओ। आसान है, मगर O of n squared है।",
+"steps": [
+{
+"swap": [
+0,
+1
+],
+"hi": [
+0,
+1
+]
+},
+{
+"hi": [
+1,
+2
+]
+},
+{
+"swap": [
+2,
+3
+],
+"hi": [
+2,
+3
+]
+},
+{
+"swap": [
+3,
+4
+],
+"hi": [
+3,
+4
+]
+},
+{
+"done": [
+"4"
+]
+}
+]
+},
+{
+"k": "bars",
+"h": "Selection sort: find the smallest",
+"values": [
+5,
+3,
+8,
+2,
+6
+],
+"en": "Selection sort thinks differently. Look at everything and find the smallest. It is two. | Swap it with the first place. Two is home. | Now the smallest of the rest is three. It is already in its place. | Next, five. Swap it with eight. | Then six and eight change places, and we are done. It makes few swaps, but it still looks at everything again and again, so it is O of n squared too.",
+"ur": "Selection sort अलग सोचता है। सब को देखो और सबसे छोटा ढूँढो। वह two है। | उसे पहली जगह वाले से बदल दो। Two अपने घर पहुँच गया। | अब बाक़ी में सबसे छोटा three है। वह पहले ही अपनी जगह पर है। | फिर five। उसे eight से बदलो। | फिर six और eight जगह बदलते हैं, और काम ख़त्म। Swap कम होते हैं, मगर हर बार सब को देखना पड़ता है, तो यह भी O of n squared है।",
+"steps": [
+{
+"hi": [
+3
+]
+},
+{
+"swap": [
+0,
+3
+],
+"hi": [
+0
+],
+"done": [
+"0"
+]
+},
+{
+"hi": [
+1
+],
+"done": [
+"1"
+]
+},
+{
+"swap": [
+2,
+3
+],
+"hi": [
+2
+],
+"done": [
+"2"
+]
+},
+{
+"swap": [
+3,
+4
+],
+"done": [
+"3",
+"4"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Merge sort: divide and join",
+"nodes": {
+"a": [
+"5 3 8 2",
+0,
+2.2,
+"deep",
+3
+],
+"b": [
+"5 3",
+-2.4,
+0.8,
+"deep",
+1.8
+],
+"c": [
+"8 2",
+2.4,
+0.8,
+"deep",
+1.8
+],
+"d": [
+"3 5",
+-2.4,
+-0.7,
+"good",
+1.8
+],
+"e": [
+"2 8",
+2.4,
+-0.7,
+"good",
+1.8
+],
+"f": [
+"2 3 5 8",
+0,
+-2.1,
+"warm",
+3
+]
+},
+"edges": [
+"a>b",
+"a>c",
+"b>d",
+"c>e",
+"d>f",
+"e>f"
+],
+"en": "Merge sort is much smarter. A big problem is hard, so cut it in half, | and again, until the parts are tiny and easy to sort. | Now join them. Look at the two first numbers, two and three. Take the smaller one, two. Then three, five, eight. | Cutting gives log n levels, and joining costs n at each level. So the total is n log n. For one million items, that is thousands of times faster than bubble sort.",
+"ur": "Merge sort बहुत होशियार है। बड़ा मसला मुश्किल है, तो उसे आधा कर दो, | और फिर आधा, जब तक हिस्से इतने छोटे न हो जाएँ कि sort करना आसान हो। | अब इन्हें जोड़ो। दोनों के पहले numbers देखो, two और three। छोटा उठाओ, two। फिर three, five, eight। | काटने से log n मंज़िलें बनती हैं, और हर मंज़िल पर जोड़ने में n लगता है। तो कुल n log n। One million items पर यह bubble sort से हज़ारों गुना तेज़ है।",
+"steps": [
+{
+"show": [
+"a"
+],
+"on": [
+"a"
+]
+},
+{
+"show": [
+"b",
+"c",
+"d",
+"e"
+],
+"flow": [
+"a>b",
+"a>c"
+]
+},
+{
+"show": [
+"f"
+],
+"flow": [
+"d>f",
+"e>f"
+]
+},
+{
+"on": [
+"f"
+]
+}
+]
+},
+{
+"k": "row",
+"h": "Quick sort: choose a pivot",
+"cells": [
+"5",
+"3",
+"8",
+"2",
+"6"
+],
+"idx": false,
+"en": "Quick sort chooses one number, the pivot. Let us take five. | Everyone smaller goes to its left, and everyone bigger goes to its right. | Now five is exactly in its final place. | Do the same with the left part and the right part. Usually it is n log n, and very fast in practice. But with a bad pivot every time, it falls to n squared. So a random pivot is a good idea.",
+"ur": "Quick sort एक number चुनता है, जिसे pivot कहते हैं। Five ले लेते हैं। | जो छोटे हैं सब उसके बाएँ, और जो बड़े हैं सब उसके दाएँ। | अब five बिल्कुल अपनी आख़िरी जगह पर है। | यही काम बाएँ और दाएँ हिस्से पर करो। आम तौर पर n log n, और असल में बहुत तेज़। मगर हर बार बुरा pivot मिले, तो n squared हो जाता है। इस लिए random pivot अच्छा है।",
+"steps": [
+{
+"hi": [
+0
+],
+"ptr": {
+"pivot": 0
+}
+},
+{
+"set": {
+"0": "2",
+"1": "3",
+"2": "5",
+"3": "8",
+"4": "6"
+},
+"hi": [
+2
+],
+"ptr": {
+"pivot": 2
+}
+},
+{
+"hi": [
+2
+]
+},
+{
+"hi": [
+0,
+1
+]
+}
+]
+},
+{
+"k": "grid",
+"h": "Compare them",
+"rows": [
+[
+"",
+"Average",
+"Worst",
+"Extra memory",
+"Stable"
+],
+[
+"Bubble",
+"n^2",
+"n^2",
+"1",
+"yes"
+],
+[
+"Selection",
+"n^2",
+"n^2",
+"1",
+"no"
+],
+[
+"Merge",
+"n log n",
+"n log n",
+"n",
+"yes"
+],
+[
+"Quick",
+"n log n",
+"n^2",
+"log n",
+"no"
+]
+],
+"cw": 2.05,
+"en": "This table is worth learning. The simple sorts are n squared. | Merge sort is always n log n, but it needs extra memory. | Quick sort is usually the fastest, but its worst case is n squared. | And stable means that equal items keep their old order. Merge is stable, quick is not.",
+"ur": "यह table याद करने के लायक़ है। सादा sorts n squared हैं। | Merge sort हमेशा n log n है, मगर उसे अलग memory चाहिए। | Quick sort आम तौर पर सबसे तेज़ है, मगर worst case n squared है। | और stable का मतलब है कि बराबर चीज़ें अपनी पुरानी तरतीब में रहें। Merge stable है, quick नहीं।",
+"steps": [
+{
+"hi": [
+"1*",
+"2*"
+]
+},
+{
+"hi": [
+"3*"
+]
+},
+{
+"hi": [
+"4*"
+]
+},
+{
+"hi": [
+"*4"
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "Which one when?",
+"items": [
+"Small or almost sorted~Insertion sort is great",
+"Must be stable~Merge sort",
+"General use~Your language's built-in sort"
+],
+"en": "For a small or almost sorted list, insertion sort is excellent. | When equal items must keep their order, use merge sort. | And in real projects, use the built in sort of your language. But in the exam, you must do it by hand. So take five numbers and practise now.",
+"ur": "List छोटी हो या तक़रीबन sorted हो, तो insertion sort बेहतरीन है। | बराबर चीज़ों की तरतीब रखनी हो, तो merge sort। | और असल projects में अपनी language का built in sort use करो। मगर exam में हाथ से करना होगा। तो पाँच numbers लो और अभी practice करो।"
+}
+]
+},
+{
+"id": "dsa.graph-traversal-and-hashing",
+"scenes": [
+{
+"k": "pic",
+"h": "Graph traversal and hashing",
+"tags": [
+"hashing~-0.5~0.85",
+"graph~0.55~-0.75"
+],
+"en": "Two pictures, two ideas. In this cabinet every key has its own hook, so you find it at once. That is hashing. | And on this map, places are joined by roads. That is a graph. Today you learn to walk through a graph, and to find things instantly.",
+"ur": "दो चीज़ें, दो ख़याल। इस अलमारी में हर चाबी की अपनी जगह है, इस लिए फ़ौरन मिल जाती है। यह hashing है। | और इस नक़्शे पर जगहें सड़कों से जुड़ी हैं। यह graph है। आज graph में चलना सीखेंगे, और चीज़ों को फ़ौरन ढूँढना।"
+},
+{
+"k": "graph",
+"h": "BFS: neighbours first",
+"nodes": {
+"a": [
+"A",
+-3.8,
+0.3,
+"deep",
+1.2
+],
+"b": [
+"B",
+-1.4,
+1.8,
+"deep",
+1.2
+],
+"c": [
+"C",
+-1.4,
+-1.2,
+"deep",
+1.2
+],
+"d": [
+"D",
+1.2,
+1.8,
+"deep",
+1.2
+],
+"e": [
+"E",
+1.2,
+-1.2,
+"deep",
+1.2
+],
+"f": [
+"F",
+3.8,
+0.3,
+"deep",
+1.2
+]
+},
+"edges": [
+"a~b",
+"a~c",
+"b~d",
+"c~e",
+"d~f",
+"e~f"
+],
+"en": "Imagine a rumour that starts with A. First A's friends hear it, B and C. | Then the friends of friends, D and E. | And at last F. This is breadth first search, B F S. It spreads in circles, like a stone thrown into water. | It uses a queue. And because it goes ring by ring, it finds the shortest path when every road costs the same.",
+"ur": "सोचो एक अफ़वाह A से शुरू हुई। पहले A के दोस्तों ने सुनी, B और C ने। | फिर दोस्तों के दोस्तों ने, D और E ने। | और आख़िर में F ने। यह breadth first search है, यानी B F S। यह दायरों में फैलता है, जैसे पानी में पत्थर फेंका हो। | यह queue use करता है। और चूँकि दायरा दर दायरा चलता है, इस लिए जब हर सड़क की क़ीमत एक हो, तो सबसे छोटा रास्ता ढूँढ लेता है।",
+"steps": [
+{
+"on": [
+"b",
+"c"
+],
+"flow": [
+"a~b",
+"a~c"
+],
+"tone": {
+"a": "good"
+}
+},
+{
+"on": [
+"d",
+"e"
+],
+"flow": [
+"b~d",
+"c~e"
+],
+"tone": {
+"b": "good",
+"c": "good"
+}
+},
+{
+"on": [
+"f"
+],
+"flow": [
+"d~f",
+"e~f"
+],
+"tone": {
+"d": "good",
+"e": "good"
+}
+},
+{
+"on": [
+"a",
+"f"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "DFS: go deep, then come back",
+"nodes": {
+"a": [
+"A",
+-3.8,
+0.3,
+"deep",
+1.2
+],
+"b": [
+"B",
+-1.4,
+1.8,
+"deep",
+1.2
+],
+"c": [
+"C",
+-1.4,
+-1.2,
+"deep",
+1.2
+],
+"d": [
+"D",
+1.2,
+1.8,
+"deep",
+1.2
+],
+"e": [
+"E",
+1.2,
+-1.2,
+"deep",
+1.2
+],
+"f": [
+"F",
+3.8,
+0.3,
+"deep",
+1.2
+]
+},
+"edges": [
+"a~b",
+"a~c",
+"b~d",
+"c~e",
+"d~f",
+"e~f"
+],
+"en": "Depth first search is like walking in a maze. Choose one road and go as deep as you can. A, then B, | then D, | then F, | then E, and C. When there is no new road, step back and try another. | D F S uses a stack, or simply recursion. It is good for finding cycles and for ordering tasks.",
+"ur": "Depth first search भूलभुलैया में चलने जैसा है। एक रास्ता चुनो और जितना अंदर जा सकते हो जाओ। A, फिर B, | फिर D, | फिर F, | फिर E, और C। नया रास्ता न मिले, तो एक क़दम पीछे आओ और दूसरा आज़माओ। | D F S stack use करता है, या बस recursion। यह cycle ढूँढने और कामों की तरतीब लगाने के लिए अच्छा है।",
+"steps": [
+{
+"on": [
+"b"
+],
+"flow": [
+"a~b"
+],
+"tone": {
+"a": "good"
+}
+},
+{
+"on": [
+"d"
+],
+"flow": [
+"b~d"
+],
+"tone": {
+"b": "good"
+}
+},
+{
+"on": [
+"f"
+],
+"flow": [
+"d~f"
+],
+"tone": {
+"d": "good"
+}
+},
+{
+"on": [
+"e",
+"c"
+],
+"flow": [
+"e~f",
+"c~e"
+],
+"tone": {
+"f": "good"
+}
+},
+{
+"tone": {
+"e": "good",
+"c": "good"
+}
+}
+]
+},
+{
+"k": "graph",
+"h": "Hashing: calculate the place",
+"nodes": {
+"k": [
+"Ayesha",
+-3.9,
+0.7,
+"pale",
+2.2
+],
+"h": [
+"hash\nfunction",
+-0.5,
+0.7,
+"warm",
+2.2
+],
+"i": [
+"index 3",
+3,
+0.7,
+"good",
+2.2
+]
+},
+"edges": [
+"k>h",
+"h>i"
+],
+"nh": 1.3,
+"en": "Now hashing. You have one million names. Searching one by one is slow. So do not search. Calculate! | Give the name to a hash function. It does some maths on the letters, | and returns a number, the index of the box. Go straight there. On average this is O of one. It does not matter how many names there are.",
+"ur": "अब hashing। आपके पास one million नाम हैं। एक एक करके ढूँढना slow है। तो ढूँढो मत। हिसाब लगाओ! | नाम को hash function में दो। वह letters पर कुछ हिसाब करता है, | और एक number देता है, यानी डब्बे का index। सीधा वहीं जाओ। औसतन यह O of one है, चाहे नाम कितने ही हों।",
+"steps": [
+{
+"on": [
+"k"
+]
+},
+{
+"on": [
+"h"
+],
+"flow": [
+"k>h"
+]
+},
+{
+"on": [
+"i"
+],
+"flow": [
+"h>i"
+]
+}
+]
+},
+{
+"k": "graph",
+"h": "Collision: two names, one box",
+"nodes": {
+"0": [
+"0",
+-4.2,
+1.8,
+"dim",
+1
+],
+"1": [
+"1",
+-4.2,
+0.7,
+"dim",
+1
+],
+"2": [
+"2",
+-4.2,
+-0.4,
+"dim",
+1
+],
+"3": [
+"3",
+-4.2,
+-1.5,
+"warm",
+1
+],
+"a": [
+"Ayesha",
+-1.6,
+-1.5,
+"deep",
+2.1
+],
+"b": [
+"Bilal",
+1.7,
+-1.5,
+"bad",
+2.1
+]
+},
+"edges": [
+"3>a",
+"a>b"
+],
+"nh": 0.85,
+"en": "What if two names get the same index? Ayesha is already in box three, | and Bilal also gets three. This is a collision, and it is normal. | One answer is chaining. Each box holds a small linked list, and Bilal joins it. | Another answer is open addressing. Walk to the next empty box. Keep the table less than about seventy percent full, and it stays fast.",
+"ur": "अगर दो नामों को एक ही index मिल जाए? Ayesha पहले से box three में है, | और Bilal को भी three मिला। इसे collision कहते हैं, और यह आम बात है। | एक हल chaining है। हर डब्बे में एक छोटी सी linked list होती है, और Bilal उसमें जुड़ जाता है। | दूसरा हल open addressing है। अगले ख़ाली डब्बे तक चलो। Table को तक़रीबन seventy percent से कम भरा रखो, तो यह तेज़ रहता है।",
+"steps": [
+{
+"show": [
+"0",
+"1",
+"2",
+"3",
+"a"
+],
+"on": [
+"a"
+],
+"flow": [
+"3>a"
+]
+},
+{
+"on": [
+"3"
+]
+},
+{
+"show": [
+"b"
+],
+"on": [
+"b"
+],
+"flow": [
+"a>b"
+]
+},
+{
+"on": [
+"2"
+]
+}
+]
+},
+{
+"k": "cards",
+"h": "BFS or DFS?",
+"items": [
+"BFS + queue~Shortest path, nearest first",
+"DFS + stack~Cycles, mazes, order of tasks",
+"Both~O(V + E): each node and road once"
+],
+"en": "B F S with a queue, for the shortest path. | D F S with a stack, for cycles, mazes, and ordering. | Both visit every node and every road once, so both are O of V plus E. And always mark the visited nodes, or you will walk in circles forever.",
+"ur": "B F S queue के साथ, सबसे छोटे रास्ते के लिए। | D F S stack के साथ, cycle, भूलभुलैया और तरतीब के लिए। | दोनों हर node और हर सड़क को एक दफ़ा देखते हैं, तो दोनों O of V plus E हैं। और देखे हुए nodes पर हमेशा निशान लगाओ, वरना हमेशा घूमते रहोगे।"
+},
+{
+"k": "big",
+"h": "Remember",
+"big": "Do not search. Calculate.",
+"small": "that is hashing",
+"en": "For hashing, remember one sentence. Do not search, calculate. | For graphs, remember the stone in the water for B F S, and the maze for D F S. Now the quiz is easy for you.",
+"ur": "Hashing के लिए एक जुमला याद रखो। ढूँढो मत, हिसाब लगाओ। | Graph के लिए, B F S यानी पानी में पत्थर, और D F S यानी भूलभुलैया। अब quiz आपके लिए आसान है।",
+"steps": [
+{},
+{
+"big": "BFS spreads, DFS dives",
+"small": "queue and stack"
+}
+]
+}
+]
+}
+]

@@ -6,6 +6,10 @@ import { useEffect, useState } from "react";
 import { Bot, FileCheck, ListChecks, SquareTerminal } from "lucide-react";
 import { SubjectCard, subjectPicture } from "@/components/SubjectCard";
 import { ProgressBrief } from "./progress";
+import lessons from "@/data/lessons.json";
+import { LessonPlayer } from "@/components/lesson/LessonPlayer";
+
+const LESSONS = lessons as unknown as Record<string, [title: string, seconds: number]>, lessonTime = (id: string) => LESSONS[id]?.[1];
 import { api, plural, semesterName, useApi, useTitle, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import type { LabRow, Meeting, Post, Subject, Topic, TopicRow, User, Video } from "@/lib/types";
@@ -59,19 +63,20 @@ export function SubjectView({ id }: { id: string }) {
       {topics.length > 0 && !quiz && <div className="mt-5 flex flex-wrap gap-3"><button className="btn btn-warm" onClick={() => setQuiz(true)}>Quiz on the whole subject</button><Link className="btn btn-ghost" href={"/exam?subject=" + s._id}>Sit an exam</Link></div>}</div>
       <div className="shot max-sm:hidden"><Image src={subjectPicture(s._id)} alt="" width={720} height={405} sizes="20rem" className="absolute inset-0" /></div></header>
     {quiz && (user ? <div className="mb-10"><Quiz setup={{ subjectId: s._id, count: 15, timed: true }} exit={() => { setQuiz(false); void reload(); }} /></div> : <NeedLogin why="Log in to take a quiz." />)}
-    <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]"><section><h2 className="mb-3">Topics</h2>{topics.length ? <ol className="sheet">{topics.map((t, i) => <li key={t._id} className="border-b border-rule last:border-0"><Link href={"/topics/" + t._id} className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 hover:bg-[#f7f9fe]"><span className="text-soft">{i + 1}</span><span><span className="font-bold text-ink group-hover:underline">{t.title}</span><span className="block text-soft">Notes, {plural(t.questions, "important question")}{t.videos > 0 && `, ${plural(t.videos, "video")}`}</span></span>{t.done && <span className="font-bold text-good">Done</span>}</Link></li>)}</ol> : <Empty>No topics here yet. An admin can add them.</Empty>}</section>
+    <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]"><section><h2 className="mb-3">Topics</h2>{topics.length ? <ol className="sheet">{topics.map((t, i) => <li key={t._id} className="border-b border-rule last:border-0"><Link href={"/topics/" + t._id} className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 px-4 py-4 hover:bg-[#f7f9fe]"><span className="text-soft">{i + 1}</span><span><span className="font-bold text-ink group-hover:underline">{t.title}</span><span className="block text-soft">{lessonTime(t._id) && <strong className="text-ink">3D video lesson, </strong>}{lessonTime(t._id) ? "notes" : "Notes"}, {plural(t.questions, "important question")}{t.videos > 0 && `, ${plural(t.videos, "video")}`}</span></span>{t.done && <span className="font-bold text-good">Done</span>}</Link></li>)}</ol> : <Empty>No topics here yet. An admin can add them.</Empty>}</section>
       <section><h2 className="mb-3">Lab practice</h2>{labs.length ? <ul>{labs.map(l => <li key={l._id} className="flex justify-between gap-3 border-b border-rule py-2.5"><Link className="link" href={"/labs/" + l._id}>{l.title}</Link><span className="capitalize text-soft">{l.difficulty}</span></li>)}</ul> : <p className="text-soft">This subject has no coding labs. <Link className="link" href="/labs">See all labs</Link></p>}</section></div></>;
 }
 
 type TopicData = { topic: Topic; subject: Subject; videos: Video[]; mcqs: number; posts: Post[]; done: boolean; siblings: { _id: string; title: string; done: boolean }[] };
 export function TopicView({ id }: { id: string }) {
-  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id)), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "teachers" | "quiz" | "tutor">("notes"), [playing, setPlaying] = useState(0);
+  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id)), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "teachers" | "quiz" | "tutor">("notes"), lesson = lessonTime(id), [playing, setPlaying] = useState(0);
   useEffect(() => { setTab("notes"); setPlaying(0); }, [id]); useTitle(data?.topic.title);
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const { topic: t, subject: s, videos, mcqs, done, siblings, posts } = data, at = siblings.findIndex(x => x._id === t._id), next = siblings[at + 1], video = videos[playing];
   const mark = async (value: boolean) => { const r = await api<{ gain: number }>(`/topics/${t._id}/done`, { body: { done: value } }); await reload(); if (r.gain) toast(`Topic finished. +${r.gain} points`); void refresh(); };
   return <><p className="mb-2"><Link className="link" href={"/subjects/" + s._id}>{s.name}</Link></p><h1 className="mb-6">{t.title}</h1>
-    <div className="grid gap-9 xl:grid-cols-[1fr_15rem]"><div className="min-w-0">
+    {lesson && <div className="mb-8 max-w-4xl"><LessonPlayer key={t._id} id={t._id} title={t.title} poster={`/img/topics/${t._id}.webp`} onEnd={mcqs > 0 && <button className="btn btn-warm" onClick={() => { setTab("quiz"); document.getElementById("parts")?.scrollIntoView({ behavior: "smooth" }); }}>Take the quiz</button>} /></div>}
+    <div className="grid gap-9 xl:grid-cols-[1fr_15rem]"><div id="parts" className="min-w-0 scroll-mt-20">
       <Tabs label="Parts of this topic" value={tab} set={setTab} items={[["notes", "Notes"], ["questions", `Important questions (${t.questions.length})`], ["videos", `Videos (${videos.length})`], ...(posts.length ? [["teachers", `From teachers (${posts.length})`]] as ["teachers", string][] : []), ["quiz", `Quiz (${mcqs})`], ["tutor", "Ask the tutor"]]} />
       {tab === "notes" && <article className="sheet relative px-4 py-6 sm:py-8 sm:px-10"><Markdown>{t.notes}</Markdown></article>}
       {tab === "questions" && (t.questions.length ? <><p className="mb-4 text-soft">Try to answer first, then open it and compare.</p><div className="sheet">{t.questions.map((q, i) => <details key={i} className="group border-b border-rule px-4 py-4 last:border-0 sm:px-6"><summary className="max-w-[68ch] text-lg font-bold marker:text-margin"><span className="mark"><Inline text={q.q} /></span></summary><div className="mt-3 pl-1"><Markdown>{q.a}</Markdown></div></details>)}</div></> : <Empty>No important questions here yet.</Empty>)}
@@ -87,12 +92,14 @@ export function TopicView({ id }: { id: string }) {
 }
 
 export function VideosView() {
-  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos" + (subject ? "?subject=" + encodeURIComponent(subject) : "")), subjects = useApi<{ subjects: Subject[] }>("/subjects"), [topic, setTopic] = useState(""), [show, setShow] = useState(24);
+  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos" + (subject ? "?subject=" + encodeURIComponent(subject) : "")), subjects = useApi<{ subjects: Subject[] }>("/subjects"), [topic, setTopic] = useState(""), [show, setShow] = useState(24), [all, setAll] = useState(false), own = Object.entries(LESSONS).filter(([id]) => !subject || id.startsWith(subject + "."));
   useEffect(() => { setTopic(""); setShow(24); }, [subject]);
   const topics = subject ? [...new Map(data?.videos.map(v => [v.topicId, v.topicTitle])).entries()] : [], list = data?.videos.filter(v => !topic || v.topicId === topic) || [];
-  return <><PageHead title="Video lectures">Chosen lectures for each topic. They play here, without leaving the site.</PageHead>
+  return <><PageHead title="Videos">Our own 3D lessons in Urdu and English, and chosen lectures from YouTube.</PageHead>
     <div className="mb-7 flex flex-wrap gap-3"><select aria-label="Subject" className="input sm:!w-72" value={subject} onChange={e => router.replace("/videos" + (e.target.value ? "?subject=" + e.target.value : ""), { scroll: false })}><option value="">All subjects</option>{subjects.data?.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>
       {subject && <select aria-label="Topic" className="input sm:!w-72" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All topics</option>{topics.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</div>
+    {own.length > 0 && !topic && <section className="mb-12"><h2 className="mb-4">3D lessons</h2><ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{own.slice(0, all ? own.length : 6).map(([id, [title, sec]]) => <li key={id}><Link href={"/topics/" + id} className="group sheet flex h-full flex-col hover:shadow-[0_10px_30px_-12px_rgb(12_21_51/.35)]"><span className="shot block aspect-video"><Image src={`/img/topics/${id}.webp`} alt="" width={800} height={450} sizes="(min-width: 1024px) 300px, 92vw" /><span className="absolute bottom-2 right-2 rounded-md bg-ink-deep/90 px-2 py-0.5 text-sm font-bold tabular-nums text-white">{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}</span></span><span className="p-4 font-head text-lg font-bold leading-snug text-ink-deep group-hover:text-ink">{title}</span></Link></li>)}</ul>{own.length > 6 && !all && <button className="btn btn-line mt-6" onClick={() => setAll(true)}>Show all {own.length} lessons</button>}</section>}
+    {own.length > 0 && !topic && <h2 className="mb-4">Lectures from YouTube</h2>}
     {loading ? <Loading /> : !data ? error && <Problem error={error} retry={reload} /> : list.length ? <><VideoGrid videos={list.slice(0, show)} topic />{list.length > show && <button className="btn btn-line mt-8" onClick={() => setShow(show + 24)}>Show more videos</button>}</> : <Empty>No videos for this choice yet.</Empty>}</>;
 }
 
