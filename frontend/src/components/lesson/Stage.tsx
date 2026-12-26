@@ -48,8 +48,8 @@ function Block({ at, size = [1.2, 1.2, .5], text, sub, tone = "deep", lit, show 
 function Pipe({ a, b, on, flow, back, label, arrow = true, show = true, bend = 0 }: { a: P3; b: P3; on?: boolean; flow?: boolean; back?: boolean; label?: string; arrow?: boolean; show?: boolean; bend?: number }) {
   const { curve, tip, turn, mid, off } = useMemo(() => {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), dir = B.clone().sub(A), side = new THREE.Vector3(-dir.y, dir.x, 0).normalize().multiplyScalar(bend), m = A.clone().add(B).multiplyScalar(.5).add(side), curve = new THREE.QuadraticBezierCurve3(A, m, B), tan = curve.getTangent(1);
-    const n = new THREE.Vector3(-dir.y, dir.x, 0).normalize(); if (n.y < -.01 || (Math.abs(n.y) < .01 && n.x < 0)) n.negate(); const k = .24 + .3 * Math.abs(n.x); return { off: [n.x * k, n.y * k], curve, tip: B, turn: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan), mid: curve.getPoint(.5) };
-  }, [a, b, bend]);
+    const n = new THREE.Vector3(-dir.y, dir.x, 0).normalize(); if (!bend && (n.y < -.01 || (Math.abs(n.y) < .01 && n.x < 0))) n.negate(); /* on a bent pipe the label stays outside the bend */ const k = .24 + Math.max(.3, (label || "").length * .068) * Math.abs(n.x); return { off: [n.x * k, n.y * k], curve, tip: B, turn: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan), mid: curve.getPoint(.5) };
+  }, [a, b, bend, label]);
   const geo = useMemo(() => new THREE.TubeGeometry(curve, bend ? 20 : 2, .035, 6), [curve, bend]), balls = useRef<THREE.Group>(null), g = useRef<THREE.Group>(null), color = on || flow ? WARM : "#6f84cf"; useEffect(() => () => geo.dispose(), [geo]);
   useFrame(s => { if (g.current) g.current.visible = show; balls.current?.children.forEach((c, i) => { const p = (s.clock.elapsedTime * .55 + i / 3) % 1; curve.getPoint(back ? 1 - p : p, c.position); }); });
   return <group ref={g}><mesh geometry={geo}><meshStandardMaterial color={color} emissive={color} emissiveIntensity={on || flow ? .7 : .25} /></mesh>

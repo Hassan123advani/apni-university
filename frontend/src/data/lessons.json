@@ -37,7 +37,7 @@
 ],
 "calculus.functions-limits-and-continuity": [
 "Functions, limits and continuity",
-126
+125
 ],
 "calculus.derivatives-and-their-rules": [
 "Derivatives and their rules",
@@ -85,10 +85,42 @@
 ],
 "discrete.graphs-and-trees": [
 "Graphs and trees",
-136
+138
 ],
 "dld.logic-gates-and-boolean-algebra": [
 "Logic gates and Boolean algebra",
 116
+],
+"dld.karnaugh-maps": [
+"Karnaugh maps",
+123
+],
+"dld.combinational-circuits": [
+"Combinational circuits",
+116
+],
+"dld.flip-flops-counters-and-registers": [
+"Flip-flops, counters and registers",
+144
+],
+"dsa.complexity-and-big-o": [
+"Complexity and Big-O",
+151
+],
+"dsa.linked-lists": [
+"Linked lists",
+147
+],
+"dsa.stacks-and-queues": [
+"Stacks and queues",
+134
+],
+"dsa.trees-and-binary-search-trees": [
+"Trees and binary search trees",
+131
+],
+"dsa.sorting": [
+"Sorting",
+171
 ]
 }

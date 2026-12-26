@@ -1,8 +1,8 @@
 [
 {"id":"cloud.cloud-models-and-services","scenes":[
-{"k":"pic","h":"Cloud models and services","tags":["delivered: PaaS~-0.55~0.45","just eat: SaaS~0~-0.8","your own oven: IaaS~0.62~0.75"],
-"en":"How do you want your pizza? Order it, and it comes to your door in a box. | Sit in a restaurant, and just eat. | Or buy an oven, and bake it yourself. The cloud has the same three choices. The more you do yourself, the more freedom you have, and the more work.",
-"ur":"आपको pizza कैसे चाहिए? Order करो, और वह डब्बे में दरवाज़े पर आ जाए। | Restaurant में बैठो, और बस खाओ। | या oven ख़रीदो, और ख़ुद बनाओ। Cloud में भी यही तीन रास्ते हैं। जितना ज़्यादा ख़ुद करोगे, उतनी ज़्यादा आज़ादी, और उतना ही ज़्यादा काम।"},
+{"k":"pic","h":"Cloud models and services","tags":["delivered: PaaS~-0.55~0.45","just eat: SaaS~0~-0.8","rent an oven: IaaS~0.62~0.75"],
+"en":"How do you want your pizza? Order it, and it comes to your door in a box. | Sit in a restaurant, and just eat. | Or rent an oven, and bake it yourself. The cloud has the same three choices. The more you do yourself, the more freedom you have, and the more work.",
+"ur":"आपको pizza कैसे चाहिए? Order करो, और वह डब्बे में दरवाज़े पर आ जाए। | Restaurant में बैठो, और बस खाओ। | या oven किराए पर लो, और ख़ुद बनाओ। Cloud में भी यही तीन रास्ते हैं। जितना ज़्यादा ख़ुद करोगे, उतनी ज़्यादा आज़ादी, और उतना ही ज़्यादा काम।"},
 {"k":"grid","h":"Who takes care of what?","rows":[["Model","You manage","Example"],["IaaS","system, runtime, app","AWS EC2"],["PaaS","only your app","Render, Heroku"],["SaaS","nothing","Gmail"],["FaaS","one small function","AWS Lambda"]],"cw":3.6,
 "en":"I A A S. You rent an empty computer, and you install everything. | P A A S. You bring only your code, and the rest is ready. | S A A S. You only open it and use it, like Gmail. | And F A A S. You give just one function, and it wakes up only when somebody calls it. You pay for those milliseconds.",
 "ur":"I A A S। आप एक ख़ाली computer किराए पर लेते हो, और सब कुछ ख़ुद install करते हो। | P A A S। आप सिर्फ़ अपना code लाते हो, बाक़ी सब तैयार है। | S A A S। बस खोलो और use करो, जैसे Gmail। | और F A A S। आप सिर्फ़ एक function देते हो, और वह तभी जागता है जब कोई उसे बुलाए। पैसे बस उन्हीं milliseconds के।",

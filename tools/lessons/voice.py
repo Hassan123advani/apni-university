@@ -13,7 +13,24 @@ VOICE = {'en': ('af_heart', 1.0), 'ur': ('hf_alpha', 1.1)}
 WAY = {'en': [], 'ur': [2]}  # raise the number when the way of reading changes, and everything in that language is spoken again
 SAY = {'C++': 'C plus plus', '==': 'double equals', '!=': 'not equal', '<=': 'less than or equal', '>=': 'greater than or equal', '&&': 'and', '||': 'or', '%': ' percent', '=': ' equals ', '+': ' plus ', '*': ' times ', '<': ' less than ', '>': ' greater than '}
 
-LIKE = {'MAC': 'mack', 'CAP': 'cap', 'SYN': 'sin', 'enum': 'ee num', 'cin': 'see in', 'FIFO': 'fye foe', 'LIFO': 'lye foe', 'BIOS': 'bye oss', 'Kleene': 'klay nee', 'Ayesha': 'aisha'}  # words the voice reads wrongly, and how they sound
+LIKE = {'MAC': 'mack', 'CAP': 'cap', 'SYN': 'sin', 'enum': 'ee num', 'cin': 'see in', 'FIFO': 'fye foe', 'LIFO': 'lye foe', 'BIOS': 'bye oss', 'Kleene': 'klay nee', 'OSI': 'O S I'}  # words the voice reads wrongly, and how they sound
+SOUND = {  # and those that no spelling helps, in the alphabet of sounds: poisson, eigen-, distributed, passkey, demultiplexer, dequeue, memoization, modulo, conjugate, uses, preorder, cout, viva, Salam, Sara, Ayesha, Omar, Bilal, Asif
+    'pˈɔɪsən': 'pwɑːsˈoʊn', 'ˈaɪdʒənv': 'ˈaɪɡənv', 'dˈɪstɹɪbjˌuːɾᵻd': 'dɪstɹˈɪbjuːɾᵻd', 'pˈæski': 'pˈæskˌiː', 'dˈɛməltˌɪplɛksɚ': 'dˌiːmˈʌltɪplˌɛksɚ', 'dˈɛkjuː': 'dˌiːkjˈuː', 'mˌɛmɔɪzˈeɪʃən': 'mˌɛmoʊɪzˈeɪʃən',
+    'mədʒˈuːloʊ': 'mˈɑːdʒəlˌoʊ', 'kˈɑːndʒuːɡˌeɪt': 'kˈɑːndʒəɡət', 'jˈuːsᵻz': 'jˈuːzᵻz', 'pɹɪˈɔːɹdɚ': 'pɹˈiːˌɔːɹdɚ', 'kˈaʊt ': 'sˈiːˌaʊt ', 'vˈiːvə': 'vˈaɪvə', 'sˈælæm': 'səlˈɑːm', 'sˈɛɹə': 'sˈɑːɹə', 'aɪˈɛʃə': 'ˈɑːiːʃə', 'ˈoʊmɑːɹ': 'ˈʊmɚ', 'bˈɪləl': 'bɪlˈɑːl', 'ɐsˈɪf': 'ˈɑːsɪf'}
+def corrected(sounds):
+    for k, v in SOUND.items(): sounds = sounds.replace(k, v)
+    return sounds
+def letter_a(text, lang):
+    """The voice takes the letter A for the small word "a", so the letter is written the way it sounds. In Urdu it is always the letter."""
+    if lang == 'ur': return re.sub(r"(?<![A-Za-z'])(?<!\bis )(?<!\bAs )[aA](?![A-Za-z])", 'eigh', text)
+    text = re.sub(r"(?<![.?!] )(?<!^)\bA\b", 'eigh', text)
+    text = re.sub(r"\bA\b(?= (?:or|and|has|on the side|times|star|costs|does|changes|writes|unlocks|[A-Z])\b)(?! D (?:F|B M S)\b)", 'eigh', text)
+    return re.sub(r"\ba\b(?='s\b|\s*[,.;?!]|\s*$|\s+[a-z]\b|\s+(?:and|or)(?:\s+then)?\s+[a-z]\b|\s+plus\s+[a-z]\b|\s+comes\b|\s+points\b|\s+zero is\b|\s+is (?:how|two|blue))", 'eigh', text)
+def by_ear(text, lang):
+    """Words that are written the same and said in two ways: to use and the use, to live and a live show, to close and close by."""
+    if lang == 'ur': return re.sub(r'\bclose\b', 'cloze', re.sub(r'\b[Uu]se\b(?! case)', 'yooz', text))
+    text = re.sub(r'(?<!\bin )(?<!\bof )(?<!\ba )\b[Uu]se\b(?! case)', 'yooz', text); text = re.sub(r'\b[Cc]lose\b(?= the\b| your\b|[,.])', 'cloze', text)
+    return re.sub(r'(?<!our )(?<!their )\blives\b', 'livz', re.sub(r'\blive\b(?= (?:there|those|on|in|inside)\b)|(?<=page )live\b', 'liv', text))
 def keep_file(path, write):
     """Writes next to the file first, so that a power cut never leaves half a file."""
     write(path + '.part'); os.replace(path + '.part', path)
@@ -28,14 +45,14 @@ def sounds_of(k, text, lang):
     if lang not in READERS: READERS[lang] = EspeakBackend(lang, preserve_punctuation=True, with_stress=True)
     return ''.join(c for c in READERS[lang].phonemize([text.strip()])[0] if c in k.tokenizer.vocab).strip()
 def phonemes(k, text, lang):
-    text = clean(text)
-    if lang == 'en': return sounds_of(k, text, 'en-us')
+    text = by_ear(letter_a(clean(text), lang), lang)
+    if lang == 'en': return corrected(sounds_of(k, text, 'en-us'))
     out = []
     for part in re.findall(r"[A-Za-z][A-Za-z0-9 '\-]*|[^A-Za-z]+", text):
         if not re.search(r'\w', part): out.append(part.strip()); continue  # only a comma or a full stop
         latin = re.match('[A-Za-z]', part); p = sounds_of(k, part, 'en-us' if latin else 'hi')
         if p: out.append(p)
-    return re.sub(r'\s+([,.?!])', r'\1', ' '.join(out))
+    return corrected(re.sub(r'\s+([,.?!])', r'\1', ' '.join(out)))
 def trim(a):
     loud = np.where(np.abs(a) > 0.01)[0]
     return a if not len(loud) else a[max(0, loud[0] - 600):loud[-1] + 1800]

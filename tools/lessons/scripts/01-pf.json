@@ -578,8 +578,8 @@
 "6"
 ],
 "idx": false,
-"en": "Two words change the walk of a loop. Here the loop goes over the numbers one to six. | Continue skips one round. If i is three, continue, and three is left out, but the loop goes on to four. | Break stops everything. If i is five, break, and the loop ends right there. Five and six are never reached.",
-"ur": "दो words loop की चाल बदल देते हैं। यहाँ loop one से six तक चल रहा है। | Continue एक चक्कर छोड़ देता है। अगर i three है तो continue, और three छूट गया, मगर loop four पर चला गया। | Break सब कुछ रोक देता है। अगर i five है तो break, और loop वहीं ख़त्म। Five और six तक पहुँचा ही नहीं।",
+"en": "Two words change the walk of a loop. Here the loop goes over the numbers one to six. | Continue skips one round. If i is three, continue, and three is left out, but the loop goes on to four. | Break stops everything. If i is five, break, and the loop ends right there. Five and six are never printed.",
+"ur": "दो words loop की चाल बदल देते हैं। यहाँ loop one से six तक चल रहा है। | Continue एक चक्कर छोड़ देता है। अगर i three है तो continue, और three छूट गया, मगर loop four पर चला गया। | Break सब कुछ रोक देता है। अगर i five है तो break, और loop वहीं ख़त्म। Five और six print ही नहीं होते।",
 "steps": [
 {
 "hi": [

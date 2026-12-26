@@ -16,7 +16,7 @@
 "steps":[{"on":["a"],"flow":["n>a"]},{"on":["b"],"flow":["n>b"]},{"on":["c"],"flow":["n>c"]}]},
 {"k":"code","h":"Making a circuit smaller","code":"F = A.B + A.B'\n  = A (B + B')\n  = A . 1\n  = A",
 "en":"Boolean algebra makes circuits cheaper. Look at this one. It needs two and gates, one or, and one not. | Take A common. | B or not B is always one. | And A and one is simply A. Four gates became a single wire! Less money, less heat, and more speed.",
-"ur":"Boolean algebra circuits को सस्ता करती है। इसे देखो। इसमें दो and gates, एक or, और एक not चाहिए। | A common लो। | B या not B, हमेशा one होता है। | और A and one, बस A है। चार gates की जगह एक सादा तार! कम पैसे, कम गर्मी, और ज़्यादा रफ़्तार।",
+"ur":"Boolean algebra circuits को सस्ता करती है। इसे देखो। इसमें दो and gates, एक or, और एक not चाहिए। | A को common लो। | B या not B, हमेशा one होता है। | और A and one, बस A है। चार gates की जगह एक सादा तार! कम पैसे, कम गर्मी, और ज़्यादा रफ़्तार।",
 "steps":[{"line":[1]},{"line":[2]},{"line":[3]},{"line":[4]}]},
 {"k":"cards","h":"Laws to remember","items":["A + A' = 1~Something or its opposite: always true","A . A' = 0~Both at once: never","A + A.B = A~The small one is swallowed","(A.B)' = A' + B'~De Morgan: break the bar, change the sign"],
 "en":"Four laws do most of the work. A or not A is one. | A and not A is zero. | A or, A and B, is just A. This is absorption. | And De Morgan. Break the bar, and change the sign. With these four you can solve almost every question. Now the quiz.",
@@ -41,7 +41,7 @@
 "en":"Now a trick. These ones are far from each other. | But the edges touch, so the first and the last column are neighbours. | And here is an X, a don't care. This input never happens, so you may choose. If it makes your group larger, call it one. | Now we have a group of four, and the answer is simply not C.",
 "ur":"अब एक चाल। यह ones एक दूसरे से दूर लगते हैं। | मगर किनारे मिले हुए हैं, तो पहला और आख़िरी column पड़ोसी हैं। | और यहाँ एक X है, यानी don't care। यह input कभी आता ही नहीं, तो फ़ैसला आपका। अगर इससे group बड़ा होता है, तो इसे one मान लो। | अब चार का group बन गया, और जवाब बस not C है।",
 "steps":[{"hi":["1,1","2,1","1,4"]},{"hi":["*1","*4"]},{"hi":["2,4"]},{"hi":["1,1","2,1","1,4","2,4"]}]},
-{"k":"cards","h":"Five steps in the exam","items":["Fill the map~Order 00, 01, 11, 10","Circle the largest groups~Edges too","Keep what does not change~One term for each group"],
+{"k":"cards","h":"Three steps in the exam","items":["Fill the map~Order 00, 01, 11, 10","Circle the largest groups~Edges too","Keep what does not change~One term for each group"],
 "en":"In the exam, do this. Fill the map in the right order. | Circle the largest groups, and check the edges. | For each group, keep only the variables that do not change. Practise three maps, and you will do them faster than the examiner. Now the quiz.",
 "ur":"Exam में यह करो। Map को सही तरतीब से भरो। | सबसे बड़े groups पर दायरा लगाओ, और किनारे भी देखो। | हर group के लिए सिर्फ़ वह variables रखो जो नहीं बदलते। तीन maps की practice करो, फिर examiner से भी तेज़ करोगे। अब quiz।"}
 ]},
