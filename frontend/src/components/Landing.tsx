@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import catalog from "@/data/catalog.json";
-import lessons from "@/data/lessons.json";
 import { useSession } from "@/lib/session";
 import { SubjectCard } from "./SubjectCard";
+import { clock, LESSONS } from "@/lib/topics";
 import { LessonPlayer } from "./lesson/LessonPlayer";
 
 export function LandingActions({ small }: { small?: boolean }) {
@@ -27,14 +27,14 @@ export function SampleQuestion() {
     <div role="group" aria-labelledby="sample" className="mt-4 grid gap-2">{OPTIONS.map((o, i) => <button key={o} aria-pressed={pick === i} onClick={() => setPick(i)} className={`rounded-xl border-[1.5px] px-4 py-3 text-left font-bold ${pick === i ? i === ANSWER ? "border-good bg-[#e3f5ee]" : "border-margin bg-[#fdeaf0]" : "border-[#c3cbe0] hover:border-ink"}`}>{"ABCD"[i]}. {o}</button>)}</div>
     <p aria-live="polite" className="mt-4 min-h-[4.5rem]">{pick === null ? "Choose an answer." : pick === ANSWER ? <><strong className="text-good">Correct.</strong> Deadlock needs “no preemption”. If the system can take a resource back, the deadlock breaks.</> : <><strong className="text-margin">Not this one.</strong> {OPTIONS[pick]} is one of the four conditions that must all be true for a deadlock. <Link href="/topics/os.deadlocks" className="link">Read deadlocks</Link></>}</p></div>;
 }
-const LESSONS = lessons as unknown as Record<string, [title: string, seconds: number]>, TRY = ["dsa.stacks-and-queues", "pf.loops", "ml.learning-types-and-the-workflow", "os.deadlocks", "web.html-and-css", "calculus.derivatives-and-their-rules"].filter(id => LESSONS[id]).slice(0, 4);
+const TRY = ["dsa.stacks-and-queues", "pf.loops", "ml.learning-types-and-the-workflow", "os.deadlocks", "web.html-and-css", "calculus.derivatives-and-their-rules"].filter(id => LESSONS[id]).slice(0, 4);
 /** Visitors can watch a few lessons on the first page, without an account. */
 export function SampleLesson() {
   const [pick, setPick] = useState(TRY[0]), topics = catalog.reduce((a, s) => a + s.topics, 0), n = Object.keys(LESSONS).length;
   if (!pick) return null;
   return <section className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 pt-16 sm:px-8 lg:grid-cols-[4fr_7fr] lg:items-center"><div><h2 className="!text-3xl sm:!text-4xl">See it, hear it, understand it</h2>
     <p className="mt-3 max-w-[46ch] text-lg text-soft">{n >= topics ? `All ${n} topics have` : `${n} topics already have`} a short 3D lesson with a voice in Urdu and English. You can change the language at any moment.</p>
-    <div role="group" aria-label="Choose a lesson" className="mt-6 grid gap-2">{TRY.map(id => <button key={id} aria-pressed={pick === id} onClick={() => setPick(id)} className={`flex min-h-12 items-center justify-between gap-4 rounded-xl border-[1.5px] px-4 py-2.5 text-left font-bold ${pick === id ? "border-ink bg-[#eef2ff] text-ink" : "border-[#c3cbe0] hover:border-ink"}`}><span>{LESSONS[id][0]}</span><span className="tabular-nums text-soft">{Math.floor(LESSONS[id][1] / 60)}:{String(LESSONS[id][1] % 60).padStart(2, "0")}</span></button>)}</div>
+    <div role="group" aria-label="Choose a lesson" className="mt-6 grid gap-2">{TRY.map(id => <button key={id} aria-pressed={pick === id} onClick={() => setPick(id)} className={`flex min-h-12 items-center justify-between gap-4 rounded-xl border-[1.5px] px-4 py-2.5 text-left font-bold ${pick === id ? "border-ink bg-[#eef2ff] text-ink" : "border-[#c3cbe0] hover:border-ink"}`}><span>{LESSONS[id][0]}</span><span className="tabular-nums text-soft">{clock(LESSONS[id][1])}</span></button>)}</div>
     <p className="mt-5"><Link href="/videos" className="link font-bold">See all video lessons</Link></p></div>
     <LessonPlayer key={pick} id={pick} title={LESSONS[pick][0]} poster={`/img/topics/${pick}.webp`} onEnd={<Link className="btn btn-warm" href={"/topics/" + pick}>Notes and quiz of this topic</Link>} /></section>;
 }

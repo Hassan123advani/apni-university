@@ -46,5 +46,25 @@
 "calculus.applications-of-derivatives": [
 "Applications of derivatives",
 126
+],
+"calculus.integration": [
+"Integration",
+123
+],
+"oop.classes-objects-and-encapsulation": [
+"Classes, objects and encapsulation",
+151
+],
+"oop.constructors-and-destructors": [
+"Constructors and destructors",
+162
+],
+"oop.inheritance": [
+"Inheritance",
+147
+],
+"oop.polymorphism-and-virtual-functions": [
+"Polymorphism and virtual functions",
+158
 ]
 }

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Share2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { message, type ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -67,3 +68,8 @@ export function Tabs<T extends string>({ value, set, items, label }: { value: T;
   </div>;
 }
 export const roleName = (r: string) => r === "teacher" ? "Teacher" : r === "senior" ? "Senior" : r === "admin" ? "Admin" : "Learner";
+/** Sends the link of this page to a friend: the phone's own share sheet, or WhatsApp on a computer. */
+export function Share({ title }: { title: string }) {
+  const send = async () => { const url = location.origin + location.pathname; if (navigator.share) try { await navigator.share({ title, url }); return; } catch (e) { if ((e as Error).name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(`${title}\n${url}`), "_blank", "noopener"); };
+  return <button className="btn btn-line btn-small" onClick={send}><Share2 aria-hidden size={18} />Share</button>;
+}
