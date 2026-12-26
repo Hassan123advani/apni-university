@@ -13,12 +13,14 @@ VOICE = {'en': ('af_heart', 1.0), 'ur': ('hf_alpha', 1.1)}
 WAY = {'en': [], 'ur': [2]}  # raise the number when the way of reading changes, and everything in that language is spoken again
 SAY = {'C++': 'C plus plus', '==': 'double equals', '!=': 'not equal', '<=': 'less than or equal', '>=': 'greater than or equal', '&&': 'and', '||': 'or', '%': ' percent', '=': ' equals ', '+': ' plus ', '*': ' times ', '<': ' less than ', '>': ' greater than '}
 
+LIKE = {'MAC': 'mack', 'CAP': 'cap', 'SYN': 'sin', 'enum': 'ee num', 'cin': 'see in', 'FIFO': 'fye foe', 'LIFO': 'lye foe', 'BIOS': 'bye oss', 'Kleene': 'klay nee', 'Ayesha': 'aisha'}  # words the voice reads wrongly, and how they sound
 def keep_file(path, write):
     """Writes next to the file first, so that a power cut never leaves half a file."""
     write(path + '.part'); os.replace(path + '.part', path)
 
 def clean(text):
     for k, v in SAY.items(): text = text.replace(k, v)
+    text = re.sub(r'\b(' + '|'.join(LIKE) + r')\b', lambda m: LIKE[m.group()], text)
     return re.sub(r'\s+', ' ', text.replace('।', '.')).strip()  # the Hindi full stop would be read out by its name, "poorn viram"
 READERS = {}
 def sounds_of(k, text, lang):

@@ -25,7 +25,7 @@
 ],
 "ict.computer-organization-basics": [
 "Computer organization basics",
-174
+175
 ],
 "ict.number-systems-and-data-representation": [
 "Number systems and data representation",
@@ -66,5 +66,29 @@
 "oop.polymorphism-and-virtual-functions": [
 "Polymorphism and virtual functions",
 158
+],
+"oop.operator-overloading-templates-and-exceptions": [
+"Operator overloading, templates and exceptions",
+142
+],
+"discrete.propositional-logic": [
+"Propositional logic",
+127
+],
+"discrete.sets-relations-and-functions": [
+"Sets, relations and functions",
+130
+],
+"discrete.counting-permutations-and-induction": [
+"Counting, permutations and induction",
+135
+],
+"discrete.graphs-and-trees": [
+"Graphs and trees",
+136
+],
+"dld.logic-gates-and-boolean-algebra": [
+"Logic gates and Boolean algebra",
+116
 ]
 }

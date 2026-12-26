@@ -8,3 +8,5 @@
 3. `python build.py scripts <voices folder> ../../frontend` checks the scripts and writes `frontend/public/lessons` and `frontend/src/data/lessons.json`.
 
 The scenes are drawn by `frontend/src/components/lesson/Stage.tsx`, and `LessonPlayer.tsx` plays them. The recorded voice is the clock: every step of a scene starts exactly when its words start.
+
+`python cards.py ../../frontend` makes the pictures that WhatsApp shows for a shared topic or subject (`frontend/public/img/share`). Run it again when a title changes.
