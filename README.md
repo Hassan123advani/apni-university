@@ -11,6 +11,7 @@ Website: https://apni-university.vercel.app
 | Part | What it does |
 |---|---|
 | Subjects | 26 courses, 95 topics, each with notes, important questions with model answers, a quiz and (for 87 topics) video lectures |
+| 3D video lessons | One animated lesson for each of the 95 topics, with a recorded voice and captions in Urdu and English. They run inside the website ([how they are made](tools/lessons/README.md)) |
 | Quizzes | 475 MCQs with a reason for every answer, mixed on each try, timed, marked on the server |
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
 | Compiler | C, C++, Java, Python, JavaScript, SQL, C#, Go, PHP, Rust, and an HTML/CSS/JS page preview |
@@ -53,7 +54,7 @@ node scripts/check-content.mjs      # checks the content files
 2. **Backend on Render**: New > Blueprint > this repository. Fill in `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `FRONTEND_URL` (the Vercel address).
 3. **Frontend on Vercel**: import this repository, set the root directory to `frontend` and `NEXT_PUBLIC_API_URL` to the Render address.
 
-Free plans have limits: Render sleeps after 15 quiet minutes and takes up to a minute to wake, and Atlas holds 512 MB, so put long videos on YouTube as unlisted.
+Free plans have limits: Render sleeps after 15 quiet minutes and takes up to a minute to wake (reading and video lessons work meanwhile, accounts and quizzes wait for it), and Atlas holds 512 MB, so put long videos on YouTube as unlisted.
 
 ## Add or fix content
 
@@ -73,7 +74,7 @@ Notes in Markdown.
 !! Important question :: Model answer
 ```
 
-Run `node scripts/check-content.mjs`, then send a pull request. Videos are listed in `scripts/build_videos.py`, labs in `scripts/build_labs.py`. Topics that an admin edits on the site are never overwritten by these files.
+In `backend`, run `node scripts/check-content.mjs`, then `node scripts/export-catalog.mjs`. The second one puts a copy of the courses into the website, so that subjects, topics and videos open at once even while the backend sleeps (`npm test` fails when the copy is old). Then send a pull request. Videos are listed in `scripts/build_videos.py`, labs in `scripts/build_labs.py`. Topics that an admin edits on the site are never overwritten by these files.
 
 ## Good to know
 

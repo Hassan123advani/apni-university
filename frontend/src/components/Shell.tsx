@@ -74,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {menu && <div className="on-dark fixed inset-x-0 bottom-0 top-[3.8rem] z-30 overflow-y-auto bg-ink-deep p-5 pb-24 lg:hidden">{nav}{user && <button className="mt-6 px-3 py-2 font-bold text-white underline" onClick={async () => { await api("/logout", { body: {} }); setUser(null); router.push("/"); }}>Log out</button>}</div>}
-      {slow && <p role="status" className="bg-marker px-4 py-2 text-center font-bold text-ink-deep">The server is waking up. The first visit can take up to a minute.</p>}
+      {slow && <p role="status" className="bg-marker px-4 py-2 text-center font-bold text-ink-deep">The server is waking up. Read and watch now, your account opens in a minute.</p>}
       <main id="main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 sm:pt-9 lg:pb-20">{children}</main>
       <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">{TABS.map(([href, label, I]) => <Link key={href} href={href} aria-current={isOn(href) ? "page" : undefined} className={`grid justify-items-center gap-0.5 py-2 text-xs font-bold ${isOn(href) ? "text-ink" : "text-soft"}`}><I aria-hidden size={22} />{label}</Link>)}<button onClick={() => { setMenu(!menu); }} aria-expanded={menu} className={`grid justify-items-center gap-0.5 py-2 text-xs font-bold ${menu ? "text-ink" : "text-soft"}`}><Menu aria-hidden size={22} />All</button></nav>
     </div>

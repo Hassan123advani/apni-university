@@ -24,23 +24,28 @@ export const message = (e: unknown) => e instanceof Error ? e.message : "Somethi
 const cache = new Map<string, unknown>();
 export const clearCache = () => cache.clear();
 
-/** Loads a path. Shows what we already have at once, then refreshes it. Pass null to wait. */
-export function useApi<T>(path: string | null) {
+/**
+ * Loads a path. Shows what we already have at once, then refreshes it. Pass null to wait.
+ * `start` is the copy that came with the page: it stays on screen while the server is waking up, or when it cannot answer.
+ * A page that is gone (404), or closed during an exam (423), shows no old copy.
+ */
+const SHUT = [404, 423];
+export function useApi<T>(path: string | null, start?: T) {
   const [state, set] = useState<{ path: string | null; data?: T; error?: ApiError }>({ path: null });
   const live = useRef(path);
   useEffect(() => { live.current = path; }, [path]);
   const reload = useCallback(async () => {
     if (!path) return;
     try { const data = await api<T>(path); cache.set(path, data); if (live.current === path) set({ path, data }); }
-    catch (e) { if (live.current === path) set({ path, data: cache.get(path) as T | undefined, error: e as ApiError }); }
+    catch (e) { if (SHUT.includes((e as ApiError).status)) cache.delete(path); if (live.current === path) set({ path, data: cache.get(path) as T | undefined, error: e as ApiError }); }
   }, [path]);
   useEffect(() => {
     live.current = path;
     if (path && cache.has(path)) set({ path, data: cache.get(path) as T });
     void reload();
   }, [path, reload]);
-  const mine = state.path === path;
-  return { data: mine ? state.data : undefined, error: mine ? state.error : undefined, loading: !!path && !(mine && (state.data || state.error)), reload };
+  const { data, error } = state.path === path ? state : {} as Partial<typeof state>, shown = data ?? (error && SHUT.includes(error.status) ? undefined : start);
+  return { data: shown, error, loading: !!path && !shown && !error, reload };
 }
 
 export async function upload(file: Blob, kind: "image" | "voice" | "video", roomId?: string, progress?: (percent: number) => void) {

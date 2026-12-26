@@ -38,6 +38,13 @@ Koi bhi learner Profile mein "I want to mentor juniors" on karke senior ban sakt
 
 Sirf "active" followers gine jate hain, yaani jinhon ne koi topic, quiz ya lab kiya ho. Is se nakli accounts se kamai nahi ho sakti.
 
+## 3D video lessons
+
+- Har topic (kul 95) ka apna animated 3D lesson hai, Urdu aur English awaaz ke sath. **Videos** ke page par sab ek jagah hain.
+- Neeche likhi baat (captions) Roman Urdu mein aati hai. Zaban, raftaar aur captions video ke andar hi badle ja sakte hain.
+- Video khatam hone par login wale student ka topic khud "Done" ho jata hai aur 5 points milte hain.
+- **Share** button se kisi bhi topic ka link WhatsApp par bhejein, sath topic ki tasveer bhi jati hai.
+
 ## Admin ke kaam
 
 - **Topic badalna:** Admin > Subjects and content > subject aur topic chunein > likhein > Save topic.
@@ -61,7 +68,7 @@ Google ke baghair meeting Jitsi par hoti hai: host ko ek dafa Jitsi par login ka
 
 ## Muft plan ki hadein
 
-- Render 15 minute khali rehne par so jata hai. Agli visit par jaagne mein ek minute tak lag sakta hai.
+- Render 15 minute khali rehne par so jata hai. Agli visit par jaagne mein ek minute tak lag sakta hai. Us dauran bhi video lessons, notes aur search chalte hain; sirf login, quiz aur chat ko intezar karna parta hai.
 - Atlas database 512 MB ka hai.
 - Compiler muft public services par chalta hai. Ek waqt mein bohat log hon to thora intezar ho sakta hai.
 

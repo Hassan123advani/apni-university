@@ -12,8 +12,8 @@ import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 let playNext = ""; // the lesson that should start by itself, because the student chose "Next lesson"
 import { api, plural, semesterName, useApi, useTitle, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { clock, LESSONS, lessonTime, topicPicture } from "@/lib/topics";
-import type { LabRow, Meeting, Post, Subject, Topic, TopicRow, User, Video } from "@/lib/types";
+import { clock, LESSONS, lessonTime, subjectOf, topicPicture, TOPICS } from "@/lib/topics";
+import type { Meeting, Subject, SubjectData, TopicData, User, Video } from "@/lib/types";
 import { Inline, Markdown } from "@/components/Markdown";
 import { Quiz } from "@/components/Quiz";
 import { Tutor } from "@/components/Tutor";
@@ -45,8 +45,8 @@ function DashboardIn() {
       </div></div></>;
 }
 
-export function Subjects() {
-  const { user } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects"), [term, setTerm] = useState<number | null>(null);
+export function Subjects({ start }: { start?: { subjects: Subject[] } }) {
+  const { user } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects", start), [term, setTerm] = useState<number | null>(null);
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const terms = [...new Set(data.subjects.map(s => s.semester))].sort((a, b) => a - b), mine = user && terms.includes(user.semester) ? user.semester : 0, now = term ?? mine;
   return <><PageHead title="Subjects">Open a subject to see its topics, videos, quizzes and labs.</PageHead>
@@ -54,8 +54,8 @@ export function Subjects() {
     <div className="grid gap-10">{terms.filter(n => !now || n === now).map(n => <section key={n} aria-labelledby={"s" + n}><h2 id={"s" + n} className="mb-4">{semesterName(n)}</h2><ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{data.subjects.filter(s => s.semester === n).map(s => <li key={s._id}><SubjectCard id={s._id} name={s.name} note={s.description} topics={s.topics} done={s.done} /></li>)}</ul></section>)}</div></>;
 }
 
-export function SubjectView({ id }: { id: string }) {
-  const { data, error, loading, reload } = useApi<{ subject: Subject; topics: TopicRow[]; labs: LabRow[] }>("/subjects/" + encodeURIComponent(id)), { user } = useSession(), [quiz, setQuiz] = useState(false);
+export function SubjectView({ id, start }: { id: string; start?: SubjectData }) {
+  const { data, error, loading, reload } = useApi<SubjectData>("/subjects/" + encodeURIComponent(id), start), { user } = useSession(), [quiz, setQuiz] = useState(false);
   useTitle(data?.subject.name);
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const { subject: s, topics, labs } = data;
@@ -68,9 +68,8 @@ export function SubjectView({ id }: { id: string }) {
       <section><h2 className="mb-3">Lab practice</h2>{labs.length ? <ul>{labs.map(l => <li key={l._id} className="flex justify-between gap-3 border-b border-rule py-2.5"><Link className="link" href={"/labs/" + l._id}>{l.title}</Link><span className="capitalize text-soft">{l.difficulty}</span></li>)}</ul> : <p className="text-soft">This subject has no coding labs. <Link className="link" href="/labs">See all labs</Link></p>}</section></div></>;
 }
 
-type TopicData = { topic: Topic; subject: Subject; videos: Video[]; mcqs: number; posts: Post[]; done: boolean; siblings: { _id: string; title: string; done: boolean }[] };
-export function TopicView({ id }: { id: string }) {
-  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id)), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "teachers" | "quiz" | "tutor">("notes"), lesson = lessonTime(id), [playing, setPlaying] = useState(0);
+export function TopicView({ id, start }: { id: string; start?: TopicData }) {
+  const { data, error, loading, reload } = useApi<TopicData>("/topics/" + encodeURIComponent(id), start), { user, toast, refresh } = useSession(), [tab, setTab] = useState<"notes" | "questions" | "videos" | "teachers" | "quiz" | "tutor">("notes"), lesson = lessonTime(id), [playing, setPlaying] = useState(0);
   useEffect(() => { setTab("notes"); setPlaying(0); }, [id]); useTitle(data?.topic.title);
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const { topic: t, subject: s, videos, mcqs, done, siblings, posts } = data, at = siblings.findIndex(x => x._id === t._id), next = siblings[at + 1], video = videos[playing];
@@ -95,23 +94,28 @@ export function TopicView({ id }: { id: string }) {
 
 const LessonCard = ({ id }: { id: string }) => <Link href={"/topics/" + id} className="group sheet flex h-full flex-col hover:shadow-[0_10px_30px_-12px_rgb(12_21_51/.35)]"><span className="shot block aspect-video"><Image src={`/img/topics/${id}.webp`} alt="" width={800} height={450} sizes="(min-width: 1024px) 300px, 92vw" /><span className="absolute bottom-2 right-2 rounded-md bg-ink-deep/90 px-2 py-0.5 text-sm font-bold tabular-nums text-white">{clock(LESSONS[id][1])}</span></span><span className="p-4 font-head text-lg font-bold leading-snug text-ink-deep group-hover:text-ink">{LESSONS[id][0]}</span></Link>;
 
-export function VideosView() {
-  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos" + (subject ? "?subject=" + encodeURIComponent(subject) : "")), [topic, setTopic] = useState(""), [show, setShow] = useState(24), [part, setPart] = useState<"own" | "youtube">("own");
+export function VideosView({ start }: { start?: { videos: Video[] } }) {
+  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos", start), [topic, setTopic] = useState(""), [show, setShow] = useState(24), [part, setPart] = useState<"own" | "youtube">("own");
   useEffect(() => { setTopic(""); setShow(24); }, [subject]);
   const own = catalog.filter(s => !subject || s.id === subject).map(s => ({ ...s, lessons: Object.keys(LESSONS).filter(id => id.startsWith(s.id + ".")) })).filter(s => s.lessons.length), count = own.reduce((a, s) => a + s.lessons.length, 0);
-  const topics = subject ? [...new Map(data?.videos.map(v => [v.topicId, v.topicTitle])).entries()] : [], list = data?.videos.filter(v => !topic || v.topicId === topic) || [];
+  const tube = data?.videos.filter(v => !subject || v.subjectId === subject) || [], topics = subject ? [...new Map(tube.map(v => [v.topicId, v.topicTitle])).entries()] : [], list = tube.filter(v => !topic || v.topicId === topic);
   return <><PageHead title="Videos">Our own 3D lessons in Urdu and English, and chosen lectures from YouTube.</PageHead>
     <div className="mb-6 flex flex-wrap gap-3"><select aria-label="Subject" className="input sm:!w-72" value={subject} onChange={e => router.replace("/videos" + (e.target.value ? "?subject=" + e.target.value : ""), { scroll: false })}><option value="">All subjects</option>{catalog.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
       {part === "youtube" && subject && <select aria-label="Topic" className="input sm:!w-72" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All topics</option>{topics.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</div>
-    <Tabs label="Kind of video" value={part} set={setPart} items={[["own", `3D lessons (${count})`], ["youtube", `YouTube lectures${data ? ` (${data.videos.length})` : ""}`]]} />
+    <Tabs label="Kind of video" value={part} set={setPart} items={[["own", `3D lessons (${count})`], ["youtube", `YouTube lectures${data ? ` (${tube.length})` : ""}`]]} />
     {part === "own" ? own.length ? <div className="grid gap-12">{own.map(s => <section key={s.id}><div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4"><h2><Link className="hover:text-ink" href={"/subjects/" + s.id}>{s.name}</Link></h2><p className="text-soft">{semesterName(s.semester)}, {plural(s.lessons.length, "lesson")}, {Math.round(s.lessons.reduce((a, id) => a + LESSONS[id][1], 0) / 60)} minutes</p></div>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{s.lessons.map(id => <li key={id}><LessonCard id={id} /></li>)}</ul></section>)}</div> : <Empty>The 3D lessons of this subject are being made. Try the YouTube lectures.</Empty>
     : loading ? <Loading /> : !data ? error && <Problem error={error} retry={reload} /> : list.length ? <><VideoGrid videos={list.slice(0, show)} topic />{list.length > show && <button className="btn btn-line mt-8" onClick={() => setShow(show + 24)}>Show more videos</button>}</> : <Empty>No videos for this choice yet.</Empty>}</>;
 }
 
+/** Topics whose name has every word. It answers at once, and the server then also looks inside the notes. */
+function byName(q: string) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), results = Object.entries(TOPICS).map(([id, title]) => ({ id, title, subject: subjectOf(id)?.name || "", excerpt: "" })).filter(t => words.every(w => `${t.title} ${t.subject}`.toLowerCase().includes(w)));
+  return words.length && results.length ? { results: results.slice(0, 12) } : undefined;
+}
 export function SearchView() {
-  const q = useSearchParams().get("q") || "", { data, error, loading, reload } = useApi<{ results: { id: string; title: string; subject: string; excerpt: string }[] }>(q ? "/search?q=" + encodeURIComponent(q) : null);
-  return <><PageHead title={q ? `Results for “${q}”` : "Search"} />{!q ? <Empty>Type a topic name in the box above.</Empty> : loading ? <Loading what="Searching" /> : !data ? error && <Problem error={error} retry={reload} /> : data.results.length ? <ul className="sheet">{data.results.map(r => <li key={r.id} className="border-b border-rule last:border-0"><Link href={"/topics/" + r.id} className="group block px-5 py-4 hover:bg-[#f7f9fe]"><span className="text-lg font-bold text-ink group-hover:underline">{r.title}</span><span className="block text-soft">{r.subject}</span><span className="mt-1 block max-w-[75ch]">{r.excerpt}…</span></Link></li>)}</ul> : <Empty>Nothing matches. Try one word, like “paging” or “joins”, or <Link href="/tutor" className="link">ask the tutor</Link>.</Empty>}</>;
+  const q = useSearchParams().get("q") || "", { data, error, loading, reload } = useApi<{ results: { id: string; title: string; subject: string; excerpt: string }[] }>(q ? "/search?q=" + encodeURIComponent(q) : null, byName(q));
+  return <><PageHead title={q ? `Results for “${q}”` : "Search"} />{!q ? <Empty>Type a topic name in the box above.</Empty> : loading ? <Loading what="Searching" /> : !data ? error && <Problem error={error} retry={reload} /> : data.results.length ? <ul className="sheet">{data.results.map(r => <li key={r.id} className="border-b border-rule last:border-0"><Link href={"/topics/" + r.id} className="group block px-5 py-4 hover:bg-[#f7f9fe]"><span className="text-lg font-bold text-ink group-hover:underline">{r.title}</span><span className="block text-soft">{r.subject}</span>{r.excerpt && <span className="mt-1 block max-w-[75ch]">{r.excerpt}…</span>}</Link></li>)}</ul> : <Empty>Nothing matches. Try one word, like “paging” or “joins”, or <Link href="/tutor" className="link">ask the tutor</Link>.</Empty>}</>;
 }
 
 export function Leaderboard() {

@@ -80,8 +80,8 @@ export function Compiler() {
     <p className="mt-6 max-w-[75ch] text-[.9375rem] text-soft">Programs run in a sandbox of a free public compiler service (Compiler Explorer, with Wandbox as backup). Do not put passwords or private data in your code.</p></>;
 }
 
-export function Labs() {
-  const { data, error, loading, reload } = useApi<{ labs: LabRow[] }>("/labs"), subjects = useApi<{ subjects: Subject[] }>("/subjects"), [level, setLevel] = useState<"all" | "easy" | "medium" | "hard">("all");
+export function Labs({ start, names }: { start?: { labs: LabRow[] }; names?: { subjects: Subject[] } }) {
+  const { data, error, loading, reload } = useApi<{ labs: LabRow[] }>("/labs", start), subjects = useApi<{ subjects: Subject[] }>("/subjects", names), [level, setLevel] = useState<"all" | "easy" | "medium" | "hard">("all");
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const list = data.labs.filter(l => level === "all" || l.difficulty === level), groups = [...new Set(list.map(l => l.subjectId))], name = (id: string) => subjects.data?.subjects.find(s => s._id === id)?.name || "";
   return <><PageHead title="Coding labs">Each problem is checked with real test cases. You can solve them in any language you like. {data.labs.filter(l => l.solved).length} of {data.labs.length} solved.</PageHead>

@@ -1,5 +1,6 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { io } from 'socket.io-client';
 import { start } from './helper.js';
 
@@ -28,6 +29,15 @@ test('signed-out visitors and students are kept out', async () => {
   ok(await x.get('/dashboard'), 401); ok(await x.post('/quizzes', { subjectId: 'oop' }), 401); ok(await x.get('/admin/stats'), 401);
   ok(await ali.get('/admin/stats'), 403); ok(await ali.post('/meetings', {}), 403); ok(await ali.post('/hackathons', {}), 403);
   ok(await ali.post('/logout', {}, { origin: 'https://evil.example' }), 403);
+});
+test('the copy of the courses inside the website is the same as here', async () => {
+  const copy = JSON.parse(readFileSync(new URL('../../frontend/src/data/courses.json', import.meta.url), 'utf8')), x = app.client(), old = 'The copy is old. Run: node scripts/export-catalog.mjs', ids = a => a.map(v => v._id).sort();
+  assert.deepEqual(ok(await x.get('/subjects')).subjects.map(s => [s._id, s.name, s.topics]).sort(), copy.subjects.map(s => [s._id, s.name, s.topics.length]).sort(), old);
+  for (const { mcqs, ...topic } of copy.subjects.flatMap(s => s.topics)) {
+    const r = ok(await x.get('/topics/' + topic._id));
+    assert.deepEqual({ topic: r.topic, mcqs: r.mcqs, videos: ids(r.videos) }, { topic, mcqs, videos: ids(copy.videos.filter(v => v.topicId === topic._id)) }, old);
+  }
+  assert.deepEqual(ids(ok(await x.get('/labs')).labs), ids(copy.labs), old); assert.ok(copy.labs.every(l => !l.tests && !l.solution), 'the hidden tests stay on the server');
 });
 test('library, search and progress', async () => {
   const { subjects } = ok(await ali.get('/subjects')); assert.ok(subjects.length >= 26);
