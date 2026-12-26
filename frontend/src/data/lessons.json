@@ -198,5 +198,105 @@
 "probability.descriptive-statistics": [
 "Descriptive statistics",
 127
+],
+"probability.probability-and-bayes-theorem": [
+"Probability and Bayes' theorem",
+129
+],
+"probability.distributions-and-hypothesis-testing": [
+"Distributions and hypothesis testing",
+125
+],
+"se.process-models": [
+"Software process models",
+111
+],
+"se.requirements-engineering": [
+"Requirements engineering",
+129
+],
+"se.design-principles-and-uml": [
+"Design principles and UML",
+125
+],
+"se.software-testing": [
+"Software testing",
+119
+],
+"cn.osi-and-tcp-ip-models": [
+"OSI and TCP/IP models",
+123
+],
+"cn.ip-addressing-and-subnetting": [
+"IP addressing and subnetting",
+115
+],
+"cn.tcp-udp-and-congestion-control": [
+"TCP, UDP and congestion control",
+123
+],
+"cn.application-layer-and-routing": [
+"Application layer and routing",
+116
+],
+"toa.finite-automata": [
+"Finite automata",
+121
+],
+"toa.regular-expressions-and-the-pumping-lemma": [
+"Regular expressions and the pumping lemma",
+121
+],
+"toa.context-free-grammars-and-pda": [
+"Context-free grammars and PDA",
+121
+],
+"toa.turing-machines-and-decidability": [
+"Turing machines and decidability",
+130
+],
+"web.html-and-css": [
+"HTML and CSS",
+118
+],
+"web.javascript-and-the-dom": [
+"JavaScript and the DOM",
+109
+],
+"web.backend-rest-and-databases": [
+"Backend, REST and databases",
+113
+],
+"web.react-basics": [
+"React basics",
+117
+],
+"algo.recurrences-and-divide-and-conquer": [
+"Recurrences and divide and conquer",
+134
+],
+"algo.greedy-algorithms": [
+"Greedy algorithms",
+147
+],
+"algo.dynamic-programming": [
+"Dynamic programming",
+152
+],
+"algo.graph-algorithms-and-np-completeness": [
+"Graph algorithms and NP-completeness",
+150
+],
+"ai.intelligent-agents": [
+"Intelligent agents",
+145
+],
+"ai.search-algorithms": [
+"Search algorithms",
+175
+],
+"ai.game-playing-and-logic": [
+"Game playing and logic",
+172
 ]
 }
