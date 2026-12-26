@@ -17,7 +17,7 @@ const TERMS = [...new Set(catalog.map(s => s.semester))].sort((a, b) => a - b);
 export function SubjectShelf() {
   const { user } = useSession(), [term, setTerm] = useState(1);
   useEffect(() => { if (user && user.role !== "teacher" && TERMS.includes(user.semester)) setTerm(user.semester); }, [user]);
-  return <><div role="group" aria-label="Semester" className="mt-7 flex gap-2 overflow-x-auto pb-2">{TERMS.map(n => <button key={n} aria-pressed={term === n} onClick={() => setTerm(n)} className={`min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-bold ${term === n ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white text-text hover:border-ink"}`}>{n > 8 ? "Extra skills" : `Semester ${n}`}</button>)}</div>
+  return <><div role="group" aria-label="Semester" className="mt-7 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap pb-2">{TERMS.map(n => <button key={n} aria-pressed={term === n} onClick={() => setTerm(n)} className={`min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-bold ${term === n ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white text-text hover:border-ink"}`}>{n > 8 ? "Extra skills" : `Semester ${n}`}</button>)}</div>
     <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{catalog.filter(s => s.semester === term).map(s => <li key={s.id}><SubjectCard id={s.id} name={s.name} topics={s.topics} /></li>)}</ul></>;
 }
 const OPTIONS = ["Mutual exclusion", "Hold and wait", "Preemption", "Circular wait"], ANSWER = 2;
