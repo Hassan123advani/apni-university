@@ -298,5 +298,85 @@
 "ai.game-playing-and-logic": [
 "Game playing and logic",
 172
+],
+"compiler.phases-of-a-compiler-and-lexical-analysis": [
+"Phases of a compiler and lexical analysis",
+134
+],
+"compiler.parsing": [
+"Parsing",
+157
+],
+"compiler.intermediate-code-optimization-and-code-generation": [
+"Intermediate code, optimization and code generation",
+144
+],
+"infosec.security-goals-and-cryptography": [
+"Security goals and cryptography",
+166
+],
+"infosec.common-attacks-and-defences": [
+"Common attacks and defences",
+173
+],
+"infosec.network-security-and-access-control": [
+"Network security and access control",
+151
+],
+"pdc.parallel-computing-basics": [
+"Parallel computing basics",
+154
+],
+"pdc.distributed-systems": [
+"Distributed systems",
+165
+],
+"ml.learning-types-and-the-workflow": [
+"Learning types and the workflow",
+147
+],
+"ml.core-algorithms": [
+"Core algorithms",
+159
+],
+"ml.evaluation-and-neural-networks": [
+"Evaluation and neural networks",
+169
+],
+"cloud.cloud-models-and-services": [
+"Cloud models and services",
+133
+],
+"cloud.containers-and-ci-cd": [
+"Containers and CI/CD",
+150
+],
+"python.python-basics": [
+"Python basics",
+115
+],
+"python.lists-dictionaries-and-comprehensions": [
+"Lists, dictionaries and comprehensions",
+135
+],
+"python.files-errors-and-classes": [
+"Files, errors and classes",
+120
+],
+"java.java-basics-and-the-jvm": [
+"Java basics and the JVM",
+128
+],
+"java.interfaces-exceptions-and-collections": [
+"Interfaces, exceptions and collections",
+135
+],
+"git.git-and-github": [
+"Git and GitHub",
+148
+],
+"git.linux-command-line": [
+"The Linux command line",
+147
 ]
 }
