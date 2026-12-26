@@ -21,7 +21,7 @@
 ],
 "pf.pointers-and-dynamic-memory": [
 "Pointers and dynamic memory",
-174
+175
 ],
 "ict.computer-organization-basics": [
 "Computer organization basics",
@@ -73,7 +73,7 @@
 ],
 "discrete.propositional-logic": [
 "Propositional logic",
-127
+128
 ],
 "discrete.sets-relations-and-functions": [
 "Sets, relations and functions",
@@ -89,7 +89,7 @@
 ],
 "dld.logic-gates-and-boolean-algebra": [
 "Logic gates and Boolean algebra",
-116
+117
 ],
 "dld.karnaugh-maps": [
 "Karnaugh maps",
@@ -189,7 +189,7 @@
 ],
 "os.deadlocks": [
 "Deadlocks",
-149
+150
 ],
 "os.memory-management-and-virtual-memory": [
 "Memory management and virtual memory",
@@ -241,7 +241,7 @@
 ],
 "toa.finite-automata": [
 "Finite automata",
-121
+120
 ],
 "toa.regular-expressions-and-the-pumping-lemma": [
 "Regular expressions and the pumping lemma",
@@ -317,7 +317,7 @@
 ],
 "infosec.common-attacks-and-defences": [
 "Common attacks and defences",
-173
+172
 ],
 "infosec.network-security-and-access-control": [
 "Network security and access control",
@@ -341,7 +341,7 @@
 ],
 "ml.evaluation-and-neural-networks": [
 "Evaluation and neural networks",
-169
+168
 ],
 "cloud.cloud-models-and-services": [
 "Cloud models and services",
@@ -377,6 +377,6 @@
 ],
 "git.linux-command-line": [
 "The Linux command line",
-147
+148
 ]
 }

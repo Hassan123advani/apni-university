@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, FileCheck, ListChecks, SquareTerminal } from "lucide-react";
 import { SubjectCard, subjectPicture } from "@/components/SubjectCard";
 import { ProgressBrief } from "./progress";
@@ -46,9 +46,11 @@ function DashboardIn() {
 }
 
 export function Subjects({ start }: { start?: { subjects: Subject[] } }) {
-  const { user } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects", start), [term, setTerm] = useState<number | null>(null);
+  const { user, ready } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects", start), [term, setTerm] = useState(() => ready && user ? user.semester : -1), opened = useRef(0);
+  useEffect(() => { opened.current = Date.now(); }, []);
+  useEffect(() => { if (user && Date.now() - opened.current < 1500) setTerm(t => t < 0 ? user.semester : t); }, [user]); // later than that somebody is already reading, so the page must not jump
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
-  const terms = [...new Set(data.subjects.map(s => s.semester))].sort((a, b) => a - b), mine = user && terms.includes(user.semester) ? user.semester : 0, now = term ?? mine;
+  const terms = [...new Set(data.subjects.map(s => s.semester))].sort((a, b) => a - b), now = terms.includes(term) ? term : 0;
   return <><PageHead title="Subjects">Open a subject to see its topics, videos, quizzes and labs.</PageHead>
     <div role="group" aria-label="Semester" className="mb-7 flex gap-2 overflow-x-auto pb-2">{[0, ...terms].map(n => <button key={n} aria-pressed={now === n} onClick={() => setTerm(n)} className={`min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-bold ${now === n ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white text-text hover:border-ink"}`}>{n === 0 ? "All" : n > 8 ? "Extra skills" : `Semester ${n}`}</button>)}</div>
     <div className="grid gap-10">{terms.filter(n => !now || n === now).map(n => <section key={n} aria-labelledby={"s" + n}><h2 id={"s" + n} className="mb-4">{semesterName(n)}</h2><ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{data.subjects.filter(s => s.semester === n).map(s => <li key={s._id}><SubjectCard id={s._id} name={s.name} note={s.description} topics={s.topics} done={s.done} /></li>)}</ul></section>)}</div></>;

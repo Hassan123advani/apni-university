@@ -61,18 +61,26 @@ def cached(cache, text, lang): return f"{cache}/{hashlib.sha1(json.dumps([text, 
 def join(sounds): return np.concatenate([x for a in sounds for x in (trim(a), np.zeros(int(RATE * .22), np.float32))])
 def store(path, a):
     def write(part):
-        with open(part, 'wb') as f: np.save(f, (np.clip(a, -1, 1) * 32767).astype(np.int16))
+        with open(part, 'wb') as f: np.save(f, (a / max(1, np.abs(a).max()) * 32767).astype(np.int16))  # the Urdu voice is loud: make it smaller, never cut it
     keep_file(path, write)
 def speak(k, text, lang, cache):
     path = cached(cache, text, lang); voice, speed = VOICE[lang]
     if os.path.exists(path): return np.load(path).astype(np.float32) / 32767  # said before, so no need to say it again
     a = join([k.create(phonemes(k, s, lang), voice=voice, speed=speed, is_phonemes=True)[0] for s in sentences(text)]); store(path, a); return a
+def level(a, loud=.178):
+    """Every step is equally loud, in both languages (-15 dB while somebody speaks), which a small phone can still play clearly."""
+    w = RATE // 50; e = np.sqrt(np.mean(a[:len(a) // w * w].reshape(-1, w) ** 2, axis=1)); v = e[e > .1 * e.max()]; return a * (loud / np.sqrt(np.mean(v ** 2)))
+def soften(a, top=.89):
+    """Holds back the few peaks that are too high. The volume goes down and up within some milliseconds, so nothing is cut."""
+    w = 48; n = -(-len(a) // w); need = np.minimum(1, top / np.maximum(np.abs(np.pad(a, (0, n * w - len(a)))).reshape(n, w).max(axis=1), .01))
+    look = lambda x, r: np.lib.stride_tricks.sliding_window_view(np.pad(x, r, constant_values=1), 2 * r + 1); gain = look(look(need, 5).min(axis=1), 4).mean(axis=1)
+    return a * np.interp(np.arange(len(a)), np.arange(n) * w + w / 2, gain)
 def mp3(a):
     e = lameenc.Encoder(); e.set_bit_rate(32); e.set_in_sample_rate(RATE); e.set_channels(1); e.set_quality(2)
-    a = a / max(.01, np.abs(a).max()) * .92; return bytes(e.encode((a * 32767).astype(np.int16).tobytes()) + e.flush())
+    return bytes(e.encode((a * 32767).astype(np.int16).tobytes()) + e.flush())
 
 def steps_of(lesson, lang): return [[p.strip() for p in s[lang].split('|')] for s in lesson['scenes']]
-def mark_of(lesson, lang): return hashlib.sha1(json.dumps([steps_of(lesson, lang), VOICE[lang], 1, *WAY[lang]], ensure_ascii=False).encode()).hexdigest()[:10]
+def mark_of(lesson, lang): return hashlib.sha1(json.dumps([steps_of(lesson, lang), VOICE[lang], 3, *WAY[lang]], ensure_ascii=False).encode()).hexdigest()[:10]
 def recorded(lesson, lang, out):
     path = f"{out}/{lesson['id']}.{lang}.json"; return os.path.exists(path) and json.load(open(path, encoding='utf8')).get('mark') == mark_of(lesson, lang)
 def record(k, lesson, lang, out):
@@ -80,9 +88,9 @@ def record(k, lesson, lang, out):
     t, audio, scenes = 0.6, [np.zeros(int(RATE * .6), np.float32)], []; base = f"{out}/{lesson['id']}.{lang}"
     for steps in steps_of(lesson, lang):
         starts = []
-        for s in steps: starts.append(round(t, 2)); a = speak(k, s, lang, f'{out}/cache'); audio.append(a); t += len(a) / RATE
+        for s in steps: starts.append(round(t, 2)); a = level(speak(k, s, lang, f'{out}/cache')); audio.append(a); t += len(a) / RATE
         scenes.append(starts); audio.append(np.zeros(int(RATE * .55), np.float32)); t += .55
-    sound = mp3(np.concatenate(audio)); keep_file(base + '.mp3', lambda p: open(p, 'wb').write(sound))
+    sound = mp3(soften(np.concatenate(audio))); keep_file(base + '.mp3', lambda p: open(p, 'wb').write(sound))
     keep_file(base + '.json', lambda p: open(p, 'w').write(json.dumps({'mark': mark_of(lesson, lang), 'length': round(t, 2), 'scenes': scenes})))
     print(lesson['id'], lang, round(t), 's', flush=True)
 def lessons(src, back=False): return [l for path in sorted(glob.glob(f'{src}/*.json'), reverse=back) for l in json.load(open(path, encoding='utf8'))[::-1 if back else 1]]
