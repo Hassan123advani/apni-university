@@ -122,5 +122,81 @@
 "dsa.sorting": [
 "Sorting",
 171
+],
+"dsa.graph-traversal-and-hashing": [
+"Graph traversal and hashing",
+153
+],
+"coal.processor-registers-and-the-instruction-cycle": [
+"Processor, registers and the instruction cycle",
+125
+],
+"coal.assembly-instructions-and-addressing-modes": [
+"Assembly instructions and addressing modes",
+124
+],
+"coal.jumps-stack-and-procedures": [
+"Jumps, stack and procedures",
+122
+],
+"coal.pipelining-cache-and-performance": [
+"Pipelining, cache and performance",
+119
+],
+"linear.matrices-and-systems-of-equations": [
+"Matrices and systems of equations",
+125
+],
+"linear.determinants-and-inverse": [
+"Determinants and inverse",
+118
+],
+"linear.vector-spaces-basis-and-eigenvalues": [
+"Vector spaces, basis and eigenvalues",
+127
+],
+"db.database-concepts-and-er-model": [
+"Database concepts and ER model",
+142
+],
+"db.sql-queries-and-joins": [
+"SQL queries and joins",
+135
+],
+"db.normalization": [
+"Normalization",
+140
+],
+"db.transactions-and-concurrency": [
+"Transactions and concurrency",
+144
+],
+"db.indexing-and-query-performance": [
+"Indexing and query performance",
+138
+],
+"os.processes-and-threads": [
+"Processes and threads",
+159
+],
+"os.cpu-scheduling": [
+"CPU scheduling",
+162
+],
+"os.synchronization": [
+"Synchronization",
+150
+],
+"os.deadlocks": [
+"Deadlocks",
+149
+],
+"os.memory-management-and-virtual-memory": [
+"Memory management and virtual memory",
+158
+],
+"probability.descriptive-statistics": [
+"Descriptive statistics",
+127
 ]
 }
