@@ -13,7 +13,7 @@ VOICE = {'en': ('af_heart', 1.0), 'ur': ('hf_alpha', 1.1)}
 WAY = {'en': [], 'ur': [2]}  # raise the number when the way of reading changes, and everything in that language is spoken again
 SAY = {'C++': 'C plus plus', '==': 'double equals', '!=': 'not equal', '<=': 'less than or equal', '>=': 'greater than or equal', '&&': 'and', '||': 'or', '%': ' percent', '=': ' equals ', '+': ' plus ', '*': ' times ', '<': ' less than ', '>': ' greater than '}
 
-LIKE = {'MAC': 'mack', 'CAP': 'cap', 'SYN': 'sin', 'enum': 'ee num', 'cin': 'see in', 'FIFO': 'fye foe', 'LIFO': 'lye foe', 'BIOS': 'bye oss', 'Kleene': 'klay nee', 'OSI': 'O S I'}  # words the voice reads wrongly, and how they sound
+LIKE = {'MAC': 'mack', 'CAP': 'cap', 'SYN': 'sin', 'enum': 'ee num', 'cin': 'see in', 'FIFO': 'fye foe', 'LIFO': 'lye foe', 'BIOS': 'bye oss', 'Kleene': 'klay nee', 'OSI': 'O S I', **{w: w.lower() for w in 'RAM ROM LAN MAN WAN MIN MAX NAT PIN'.split()}}  # words the voice reads wrongly (inside a sentence it spells short words in capitals), and how they sound
 SOUND = {  # and those that no spelling helps, in the alphabet of sounds: poisson, eigen-, distributed, passkey, demultiplexer, dequeue, memoization, modulo, conjugate, uses, preorder, cout, viva, Salam, Sara, Ayesha, Omar, Bilal, Asif
     'pˈɔɪsən': 'pwɑːsˈoʊn', 'ˈaɪdʒənv': 'ˈaɪɡənv', 'dˈɪstɹɪbjˌuːɾᵻd': 'dɪstɹˈɪbjuːɾᵻd', 'pˈæski': 'pˈæskˌiː', 'dˈɛməltˌɪplɛksɚ': 'dˌiːmˈʌltɪplˌɛksɚ', 'dˈɛkjuː': 'dˌiːkjˈuː', 'mˌɛmɔɪzˈeɪʃən': 'mˌɛmoʊɪzˈeɪʃən',
     'mədʒˈuːloʊ': 'mˈɑːdʒəlˌoʊ', 'kˈɑːndʒuːɡˌeɪt': 'kˈɑːndʒəɡət', 'jˈuːsᵻz': 'jˈuːzᵻz', 'pɹɪˈɔːɹdɚ': 'pɹˈiːˌɔːɹdɚ', 'kˈaʊt ': 'sˈiːˌaʊt ', 'vˈiːvə': 'vˈaɪvə', 'sˈælæm': 'səlˈɑːm', 'sˈɛɹə': 'sˈɑːɹə', 'aɪˈɛʃə': 'ˈɑːiːʃə', 'ˈoʊmɑːɹ': 'ˈʊmɚ', 'bˈɪləl': 'bɪlˈɑːl', 'ɐsˈɪf': 'ˈɑːsɪf'}
