@@ -88,8 +88,9 @@ function Loop({ at, h, label, on, show }: { at: [string, number, number, ...unkn
 /** Slabs on top of each other: stacks, layers, memory. Steps: push, pop, hi, upto. */
 function Stack({ s, past, cur }: Props) {
   const items: string[][] = (s.layers as string[] || []).map(x => x.split("~")); for (const p of past) { for (let i = 0; i < Number(p.pop || 0); i++) items.pop(); for (const x of list(p.push)) items.push(x.split("~")); }
-  const total = Math.max(items.length, (s.room as number) || 0, 1), h = Math.min(.86, 4.7 / total), hi = list(cur.hi), upTo = latest(past, "upto", 99), w = (s.w as number) || 4.8;
-  return <group rotation={[.1, -.32, 0]}>{items.map(([t, sub], i) => <Block key={i + t} at={[0, -2.25 + h / 2 + i * (h + .07), 0]} size={[w, h, 1.7]} text={t} tone={["deep", "#24408f", "#2a4aa6"][i % 3]} lit={hi.includes(String(i)) || (hi.includes("top") && i === items.length - 1)} show={i < upTo} delay={i * .1} textSize={Math.min(.34, h * .5)} />)}
+  const total = Math.max(items.length, (s.room as number) || 0, 1), h = Math.min(.86, 4.4 / total - .07), hi = list(cur.hi), upTo = latest(past, "upto", 99), w = (s.w as number) || 4.8;
+  const notes = [...list(s.layers), ...(s.steps || []).flatMap(p => list(p.push))].map(x => (x.split("~")[1] || "").length), side = Math.min(3.6, Math.max(0, ...notes) * .15); // room for the notes beside the stack, so that both stay in the middle together
+  return <group rotation={[.1, -.32, 0]} position={[side ? -(side + .3) / 2 : 0, 0, 0]}>{items.map(([t, sub], i) => <Block key={i + t} at={[0, -2.25 + h / 2 + i * (h + .07), 0]} size={[w, h, 1.7]} text={t} tone={["deep", "#24408f", "#2a4aa6"][i % 3]} lit={hi.includes(String(i)) || (hi.includes("top") && i === items.length - 1)} show={i < upTo} delay={i * .1} textSize={Math.min(.34, h * .5)} />)}
     {items.map(([, sub], i) => sub && i < upTo && <Label key={i + sub} text={sub} at={[w / 2 + .3, -2.25 + h / 2 + i * (h + .07), .8]} size={.26} left width={3.6} color={hi.includes(String(i)) ? WARM : "#c9d4fb"} />)}</group>;
 }
 /** A code screen. Steps: line (numbers to light up), out (text printed), vars. */
@@ -132,7 +133,7 @@ function Plot({ s, past, cur }: Props) {
     {area && <Area f={fns[0]} a={area[0]} b={area[1]} X={X} Y={Y} base={ax} n={(cur.bars as number) || 0} />}
     {fns.slice(0, shown).map((f, i) => <Curve key={i} pts={Array.from({ length: 121 }, (_, j) => x0 + (x1 - x0) * j / 120).filter(x => inside(f(x))).map(x => [X(x), Y(f(x)), .08] as P3)} color={tones[i]} />)}
     {names?.slice(0, shown).map((n, i) => <Label key={n} text={n} at={[-3.3, 2.65 - i * .38, .3]} left size={.29} color={tones[i]} width={5} />)}
-    {pt !== undefined && <mesh position={[X(pt), Y(fns[0](pt)), .2]}><sphereGeometry args={[.17, 20, 14]} /><meshStandardMaterial color="#fff" emissive={WARM} emissiveIntensity={.8} /></mesh>}
+    {pt !== undefined && <mesh position={[X(pt), Y(fns[(cur.of as number) || 0](pt)), .2]}><sphereGeometry args={[.17, 20, 14]} /><meshStandardMaterial color="#fff" emissive={WARM} emissiveIntensity={.8} /></mesh>}
     {tan !== undefined && (() => { const m = slope(tan), k = (x1 - x0) * .2, f = fns[0](tan); return <Pipe a={[X(tan - k), Y(f - m * k), .15]} b={[X(tan + k), Y(f + m * k), .15]} on arrow={false} />; })()}</group>;
 }
 function Curve({ pts, color }: { pts: P3[]; color: string }) {
@@ -177,7 +178,7 @@ function Fit() { const { camera, size, invalidate } = useThree(); useEffect(() =
 /** Lowers the sharpness on slow phones until the movement is smooth again. */
 function Pace() {
   const setDpr = useThree(s => s.setDpr), get = useThree(s => s.get), n = useRef({ frames: 0, time: 0, level: 0 });
-  useEffect(() => { if (process.env.NODE_ENV !== "production") (window as any).lessonStage = get; }, [get]);
+  useEffect(() => { if ((window as any).qa) (window as any).lessonStage = get; /* only the local checking page sets this */ }, [get]);
   useFrame((_, d) => { if (d > .25) return; /* the tab was in the background */ const x = n.current; x.frames++; x.time += d; if (x.time < 2) return; const fps = x.frames / x.time; x.frames = 0; x.time = 0; if (fps < 26 && x.level < 3) { x.level++; setDpr([1, .75, .55][x.level - 1]); } });
   return null;
 }

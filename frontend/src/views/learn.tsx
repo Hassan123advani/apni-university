@@ -6,10 +6,12 @@ import { useEffect, useState } from "react";
 import { Bot, FileCheck, ListChecks, SquareTerminal } from "lucide-react";
 import { SubjectCard, subjectPicture } from "@/components/SubjectCard";
 import { ProgressBrief } from "./progress";
+import catalog from "@/data/catalog.json";
 import lessons from "@/data/lessons.json";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 
-const LESSONS = lessons as unknown as Record<string, [title: string, seconds: number]>, lessonTime = (id: string) => LESSONS[id]?.[1];
+const LESSONS = lessons as unknown as Record<string, [title: string, seconds: number]>, lessonTime = (id: string) => LESSONS[id]?.[1], clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+let playNext = ""; // the lesson that should start by itself, because the student chose "Next lesson"
 import { api, plural, semesterName, useApi, useTitle, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import type { LabRow, Meeting, Post, Subject, Topic, TopicRow, User, Video } from "@/lib/types";
@@ -75,7 +77,8 @@ export function TopicView({ id }: { id: string }) {
   const { topic: t, subject: s, videos, mcqs, done, siblings, posts } = data, at = siblings.findIndex(x => x._id === t._id), next = siblings[at + 1], video = videos[playing];
   const mark = async (value: boolean) => { const r = await api<{ gain: number }>(`/topics/${t._id}/done`, { body: { done: value } }); await reload(); if (r.gain) toast(`Topic finished. +${r.gain} points`); void refresh(); };
   return <><p className="mb-2"><Link className="link" href={"/subjects/" + s._id}>{s.name}</Link></p><h1 className="mb-6">{t.title}</h1>
-    {lesson && <div className="mb-8 max-w-4xl"><LessonPlayer key={t._id} id={t._id} title={t.title} poster={`/img/topics/${t._id}.webp`} onEnd={mcqs > 0 && <button className="btn btn-warm" onClick={() => { setTab("quiz"); document.getElementById("parts")?.scrollIntoView({ behavior: "smooth" }); }}>Take the quiz</button>} /></div>}
+    {lesson && <div className="mb-8 max-w-4xl"><LessonPlayer key={t._id} id={t._id} title={t.title} poster={`/img/topics/${t._id}.webp`} auto={playNext === t._id} onStart={() => { playNext = ""; }} onFinish={() => { if (user && !done) void mark(true); }}
+      onEnd={<>{mcqs > 0 && <button className="btn btn-warm" onClick={() => { setTab("quiz"); document.getElementById("parts")?.scrollIntoView({ behavior: "smooth" }); }}>Take the quiz</button>}{next && lessonTime(next._id) && <Link className="btn btn-ghost" href={"/topics/" + next._id} onClick={() => { playNext = next._id; }}>Next lesson: {next.title}</Link>}</>} /></div>}
     <div className="grid gap-9 xl:grid-cols-[1fr_15rem]"><div id="parts" className="min-w-0 scroll-mt-20">
       <Tabs label="Parts of this topic" value={tab} set={setTab} items={[["notes", "Notes"], ["questions", `Important questions (${t.questions.length})`], ["videos", `Videos (${videos.length})`], ...(posts.length ? [["teachers", `From teachers (${posts.length})`]] as ["teachers", string][] : []), ["quiz", `Quiz (${mcqs})`], ["tutor", "Ask the tutor"]]} />
       {tab === "notes" && <article className="sheet relative px-4 py-6 sm:py-8 sm:px-10"><Markdown>{t.notes}</Markdown></article>}
@@ -91,16 +94,20 @@ export function TopicView({ id }: { id: string }) {
       <nav aria-label="Topics in this subject" className="xl:sticky xl:top-24 xl:self-start"><h2 className="mb-2 !text-base">In this subject</h2><ol>{siblings.map(x => <li key={x._id}><Link aria-current={x._id === t._id ? "page" : undefined} href={"/topics/" + x._id} className={`block border-l-[3px] py-1.5 pl-3 ${x._id === t._id ? "border-ink font-bold text-ink" : "border-rule hover:text-ink hover:underline"}`}>{x.title}{x.done && <span className="font-bold text-good"> (done)</span>}</Link></li>)}</ol></nav></div></>;
 }
 
+const LessonCard = ({ id }: { id: string }) => <Link href={"/topics/" + id} className="group sheet flex h-full flex-col hover:shadow-[0_10px_30px_-12px_rgb(12_21_51/.35)]"><span className="shot block aspect-video"><Image src={`/img/topics/${id}.webp`} alt="" width={800} height={450} sizes="(min-width: 1024px) 300px, 92vw" /><span className="absolute bottom-2 right-2 rounded-md bg-ink-deep/90 px-2 py-0.5 text-sm font-bold tabular-nums text-white">{clock(LESSONS[id][1])}</span></span><span className="p-4 font-head text-lg font-bold leading-snug text-ink-deep group-hover:text-ink">{LESSONS[id][0]}</span></Link>;
+
 export function VideosView() {
-  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos" + (subject ? "?subject=" + encodeURIComponent(subject) : "")), subjects = useApi<{ subjects: Subject[] }>("/subjects"), [topic, setTopic] = useState(""), [show, setShow] = useState(24), [all, setAll] = useState(false), own = Object.entries(LESSONS).filter(([id]) => !subject || id.startsWith(subject + "."));
+  const params = useSearchParams(), router = useRouter(), subject = params.get("subject") || "", { data, error, loading, reload } = useApi<{ videos: Video[] }>("/videos" + (subject ? "?subject=" + encodeURIComponent(subject) : "")), [topic, setTopic] = useState(""), [show, setShow] = useState(24), [part, setPart] = useState<"own" | "youtube">("own");
   useEffect(() => { setTopic(""); setShow(24); }, [subject]);
+  const own = catalog.filter(s => !subject || s.id === subject).map(s => ({ ...s, lessons: Object.keys(LESSONS).filter(id => id.startsWith(s.id + ".")) })).filter(s => s.lessons.length), count = own.reduce((a, s) => a + s.lessons.length, 0);
   const topics = subject ? [...new Map(data?.videos.map(v => [v.topicId, v.topicTitle])).entries()] : [], list = data?.videos.filter(v => !topic || v.topicId === topic) || [];
   return <><PageHead title="Videos">Our own 3D lessons in Urdu and English, and chosen lectures from YouTube.</PageHead>
-    <div className="mb-7 flex flex-wrap gap-3"><select aria-label="Subject" className="input sm:!w-72" value={subject} onChange={e => router.replace("/videos" + (e.target.value ? "?subject=" + e.target.value : ""), { scroll: false })}><option value="">All subjects</option>{subjects.data?.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>
-      {subject && <select aria-label="Topic" className="input sm:!w-72" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All topics</option>{topics.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</div>
-    {own.length > 0 && !topic && <section className="mb-12"><h2 className="mb-4">3D lessons</h2><ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{own.slice(0, all ? own.length : 6).map(([id, [title, sec]]) => <li key={id}><Link href={"/topics/" + id} className="group sheet flex h-full flex-col hover:shadow-[0_10px_30px_-12px_rgb(12_21_51/.35)]"><span className="shot block aspect-video"><Image src={`/img/topics/${id}.webp`} alt="" width={800} height={450} sizes="(min-width: 1024px) 300px, 92vw" /><span className="absolute bottom-2 right-2 rounded-md bg-ink-deep/90 px-2 py-0.5 text-sm font-bold tabular-nums text-white">{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}</span></span><span className="p-4 font-head text-lg font-bold leading-snug text-ink-deep group-hover:text-ink">{title}</span></Link></li>)}</ul>{own.length > 6 && !all && <button className="btn btn-line mt-6" onClick={() => setAll(true)}>Show all {own.length} lessons</button>}</section>}
-    {own.length > 0 && !topic && <h2 className="mb-4">Lectures from YouTube</h2>}
-    {loading ? <Loading /> : !data ? error && <Problem error={error} retry={reload} /> : list.length ? <><VideoGrid videos={list.slice(0, show)} topic />{list.length > show && <button className="btn btn-line mt-8" onClick={() => setShow(show + 24)}>Show more videos</button>}</> : <Empty>No videos for this choice yet.</Empty>}</>;
+    <div className="mb-6 flex flex-wrap gap-3"><select aria-label="Subject" className="input sm:!w-72" value={subject} onChange={e => router.replace("/videos" + (e.target.value ? "?subject=" + e.target.value : ""), { scroll: false })}><option value="">All subjects</option>{catalog.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+      {part === "youtube" && subject && <select aria-label="Topic" className="input sm:!w-72" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All topics</option>{topics.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}</div>
+    <Tabs label="Kind of video" value={part} set={setPart} items={[["own", `3D lessons (${count})`], ["youtube", `YouTube lectures${data ? ` (${data.videos.length})` : ""}`]]} />
+    {part === "own" ? own.length ? <div className="grid gap-12">{own.map(s => <section key={s.id}><div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4"><h2><Link className="hover:text-ink" href={"/subjects/" + s.id}>{s.name}</Link></h2><p className="text-soft">{semesterName(s.semester)}, {plural(s.lessons.length, "lesson")}, {Math.round(s.lessons.reduce((a, id) => a + LESSONS[id][1], 0) / 60)} minutes</p></div>
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{s.lessons.map(id => <li key={id}><LessonCard id={id} /></li>)}</ul></section>)}</div> : <Empty>The 3D lessons of this subject are being made. Try the YouTube lectures.</Empty>
+    : loading ? <Loading /> : !data ? error && <Problem error={error} retry={reload} /> : list.length ? <><VideoGrid videos={list.slice(0, show)} topic />{list.length > show && <button className="btn btn-line mt-8" onClick={() => setShow(show + 24)}>Show more videos</button>}</> : <Empty>No videos for this choice yet.</Empty>}</>;
 }
 
 export function SearchView() {

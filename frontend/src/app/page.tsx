@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bot, ChartNoAxesColumn, Code, FileCheck, GraduationCap, MessagesSquare, Trophy, Video } from "lucide-react";
 import catalog from "@/data/catalog.json";
-import { LandingActions, SampleQuestion, SubjectShelf } from "@/components/Landing";
+import { LandingActions, SampleLesson, SampleQuestion, SubjectShelf } from "@/components/Landing";
 
 const topics = catalog.reduce((a, s) => a + s.topics, 0);
 const TOOLS = [
@@ -21,10 +21,11 @@ export default function Home() {
       <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-8">
         <Link href="/" className="flex items-center gap-3"><span className="whitespace-nowrap font-head text-xl font-extrabold tracking-tight sm:text-2xl">Apni University</span><span lang="ur" dir="rtl" className="hidden font-urdu text-xl leading-[2.2] sm:inline">اپنی یونیورسٹی</span></Link><LandingActions small /></header>
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-8 lg:pb-40 lg:pt-24"><div className="max-w-xl"><h1 className="!text-[clamp(2.5rem,1.6rem+3.4vw,4.25rem)] !leading-[1.02] !text-white">Computer science, one topic at a time</h1>
-        <p className="mt-6 max-w-[46ch] text-lg text-[#d5ddf5]">Notes, video lectures, AI quizzes, exams and coding labs for every subject of the BSCS degree. Free, in English and Roman Urdu.</p><div className="mt-8"><LandingActions /></div></div></div>
+        <p className="mt-6 max-w-[46ch] text-lg text-[#d5ddf5]">3D video lessons, notes, AI quizzes, exams and coding labs for every subject of the BSCS degree. Free, in Urdu and English.</p><div className="mt-8"><LandingActions /></div></div></div>
       <Image src="/img/hero-small.webp" alt="Four students building a small robot in a computer lab" width={900} height={646} priority sizes="100vw" className="w-full lg:hidden" />
     </section>
     <main>
+      <SampleLesson />
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8"><h2 className="!text-3xl sm:!text-4xl">Choose your semester</h2><p className="mt-3 max-w-[60ch] text-lg text-soft">{catalog.length} subjects and {topics} topics, in the usual order of a BSCS degree in Pakistan.</p><SubjectShelf /></section>
 
       <section className="bg-desk"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-8"><h2 className="max-w-[20ch] !text-3xl sm:!text-4xl">Practise until the exam feels easy</h2>

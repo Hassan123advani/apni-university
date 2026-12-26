@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Captions, CaptionsOff, Maximize, Pause, Play, RotateCcw } from "lucide-react";
-import { roman, type Lesson, type Now, type Timing } from "./types";
+import { caption, type Lesson, type Now, type Timing } from "./types";
 
 const Stage = dynamic(() => import("./Stage"), { ssr: false });
 type Lang = "en" | "ur"; type File = Lesson & { timing: Record<Lang, Timing> };
@@ -11,15 +11,16 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 const keep = (k: string, v?: string) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
 
 /** An animated 3D lesson that runs in the browser and follows the recorded voice, in Urdu or English. */
-export function LessonPlayer({ id, title, poster, onEnd }: { id: string; title: string; poster: string; onEnd?: React.ReactNode }) {
+export function LessonPlayer({ id, title, poster, onEnd, auto, onStart, onFinish }: { id: string; title: string; poster: string; onEnd?: React.ReactNode; auto?: boolean; onStart?: () => void; onFinish?: () => void }) {
   const [file, setFile] = useState<File | null>(null), [error, setError] = useState(""), [lang, setLang] = useState<Lang>("ur"), [open, setOpen] = useState(false), [playing, setPlaying] = useState(false), [time, setTime] = useState(0), [pos, setPos] = useState({ scene: 0, step: 0 }), [cc, setCc] = useState(true), [speed, setSpeed] = useState(1), [ended, setEnded] = useState(false), [calm, setCalm] = useState(false);
   const audio = useRef<HTMLAudioElement>(null), box = useRef<HTMLDivElement>(null), now = useRef<Now>({ scene: 0, step: 0, since: 0 }), jump = useRef<number | null>(null);
   useEffect(() => { if (keep("lesson-lang") === "en") setLang("en"); if (keep("lesson-cc") === "off") setCc(false); setCalm(matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const timing = file?.timing[lang], flat = useMemo(() => timing?.scenes.flatMap((s, i) => s.map((t, j) => ({ t, scene: i, step: j }))) || [], [timing]);
   const start = async () => {
-    setOpen(true); setError("");
+    setOpen(true); setError(""); onStart?.();
     if (!file) try { const r = await fetch(`/lessons/${id}.json`); if (!r.ok) throw 0; setFile(await r.json()); } catch { setError("The video could not be loaded. Check your internet and try again."); setOpen(false); }
   };
+  useEffect(() => { if (auto) void start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // the voice is the clock: everything on screen follows it
     if (!open || !file) return; let raf = 0, last = -1;
     const tick = () => { const a = audio.current; if (a) { const t = a.currentTime; if (Math.abs(t - last) > .2) { last = t; setTime(t); } let at = flat[0]; for (const f of flat) if (f.t <= t + .05) at = f; if (at && (at.scene !== now.current.scene || at.step !== now.current.step)) { now.current = { scene: at.scene, step: at.step, since: at.t }; setPos({ scene: at.scene, step: at.step }); } } raf = requestAnimationFrame(tick); };
@@ -39,11 +40,11 @@ export function LessonPlayer({ id, title, poster, onEnd }: { id: string; title: 
     <div className="relative aspect-[4/3] w-full grow sm:aspect-video" onClick={toggle}>
       {file && scene ? <Stage scene={scene} index={pos.scene} step={pos.step} now={now} pic={file.pic} calm={calm} /> : <p role="status" className="grid h-full place-items-center">Loading the lesson…</p>}
       {scene && <p className="pointer-events-none absolute left-0 top-0 max-w-[85%] p-3 font-head text-lg font-bold leading-tight sm:p-5 sm:text-2xl">{scene.h}</p>}
-      {cc && words && !ended && <p className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto hidden w-fit max-w-[88%] rounded-lg bg-[#050a1ee0] px-4 py-2 text-center text-lg leading-snug sm:mb-3 sm:block">{lang === "ur" ? roman(words) : words}</p>}
+      {cc && words && !ended && <p className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto hidden w-fit max-w-[88%] rounded-lg bg-[#050a1ee0] px-4 py-2 text-center text-lg leading-snug sm:mb-3 sm:block">{caption(words, lang)}</p>}
       {!playing && !ended && file && <span className="pointer-events-none absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-marker text-ink-deep"><Play aria-hidden size={30} fill="currentColor" /></span></span>}
-      {ended && <div className="absolute inset-0 grid place-items-center bg-[#0a1230e6] p-5 text-center" onClick={e => e.stopPropagation()}><div><p className="font-head text-2xl font-bold sm:text-3xl">You finished this lesson</p><div className="mt-5 flex flex-wrap justify-center gap-3"><button className="btn btn-ghost" onClick={() => { seek(0); void audio.current?.play(); }}><RotateCcw aria-hidden size={18} />Watch again</button>{onEnd}</div></div></div>}
+      {ended && <div className="absolute inset-0 grid place-items-center bg-[#0a1230f7] p-5 text-center" onClick={e => e.stopPropagation()}><div><p className="font-head text-2xl font-bold sm:text-3xl">You finished this lesson</p><div className="mt-5 flex flex-wrap justify-center gap-3"><button className="btn btn-ghost" onClick={() => { seek(0); void audio.current?.play(); }}><RotateCcw aria-hidden size={18} />Watch again</button>{onEnd}</div></div></div>}
     </div>
-    {cc && words && !ended && <p className="min-h-[5.5rem] bg-[#050a1e] px-4 py-2.5 text-center leading-snug sm:hidden">{lang === "ur" ? roman(words) : words}</p>}
+    {cc && words && !ended && <p className="min-h-[5.5rem] bg-[#050a1e] px-4 py-2.5 text-center leading-snug sm:hidden">{caption(words, lang)}</p>}
     <div className="bg-[#070d24] px-2 pb-2 sm:px-4">
       <div className="relative flex h-6 items-center"><input type="range" aria-label="Position in the video" aria-valuetext={`${clock(time)} of ${clock(len)}`} min={0} max={len} step={.1} value={Math.min(time, len)} onChange={e => seek(Number(e.target.value))} className="peer absolute inset-0 z-10 w-full cursor-pointer opacity-0" />
         <span className="pointer-events-none flex h-1.5 w-full gap-[3px] rounded peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-marker">{timing?.scenes.map((s, i) => { const a = i ? s[0] : 0, b = timing.scenes[i + 1]?.[0] ?? len; return <span key={i} className="relative h-full overflow-hidden rounded-sm bg-white/25" style={{ flex: b - a }}><span className="absolute inset-y-0 left-0 bg-marker" style={{ width: `${Math.max(0, Math.min(1, (time - a) / (b - a))) * 100}%` }} /></span>; })}</span></div>
@@ -52,6 +53,6 @@ export function LessonPlayer({ id, title, poster, onEnd }: { id: string; title: 
           <button className="min-h-11 rounded-lg px-2 font-bold hover:bg-white/15" aria-label={`Speed ${speed} times`} onClick={() => { const s = speed === 1 ? 1.25 : speed === 1.25 ? 1.5 : speed === 1.5 ? .8 : 1; setSpeed(s); if (audio.current) audio.current.playbackRate = s; }}>{speed}x</button>
           <button className={tool} aria-pressed={cc} aria-label="Captions" onClick={() => { setCc(!cc); keep("lesson-cc", cc ? "off" : "on"); }}>{cc ? <Captions aria-hidden size={22} /> : <CaptionsOff aria-hidden size={22} />}</button>
           <button className={tool + " max-sm:hidden"} aria-label="Full screen" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.requestFullscreen?.(); }}><Maximize aria-hidden size={20} /></button></div></div></div>
-    <audio ref={audio} src={src} preload="auto" onPlay={() => { setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); }} onLoadedMetadata={() => { const a = audio.current!; a.playbackRate = speed; if (jump.current !== null) { a.currentTime = jump.current; jump.current = null; } }} onError={() => { if (src) setError("The sound could not be loaded."); }} />
+    <audio ref={audio} src={src} preload="auto" onPlay={() => { setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); onFinish?.(); }} onLoadedMetadata={() => { const a = audio.current!; a.playbackRate = speed; if (jump.current !== null) { a.currentTime = jump.current; jump.current = null; } }} onError={() => { if (src) setError("The sound could not be loaded."); }} />
   </div>;
 }

@@ -1,14 +1,50 @@
 {
+"pf.variables-data-types-and-input-output": [
+"Variables, data types and input/output",
+230
+],
 "pf.decisions-if-else-and-switch": [
 "Decisions: if, else and switch",
-180
+181
 ],
 "pf.loops": [
 "Loops",
-197
+195
 ],
-"pf.variables-data-types-and-input-output": [
-"Variables, data types and input/output",
-245
+"pf.functions-and-recursion": [
+"Functions and recursion",
+188
+],
+"pf.arrays-and-strings": [
+"Arrays and strings",
+169
+],
+"pf.pointers-and-dynamic-memory": [
+"Pointers and dynamic memory",
+174
+],
+"ict.computer-organization-basics": [
+"Computer organization basics",
+174
+],
+"ict.number-systems-and-data-representation": [
+"Number systems and data representation",
+173
+],
+"ict.software-operating-systems-and-networks": [
+"Software, operating systems and networks",
+159
+],
+"calculus.functions-limits-and-continuity": [
+"Functions, limits and continuity",
+126
+],
+"calculus.derivatives-and-their-rules": [
+"Derivatives and their rules",
+128
+],
+"calculus.applications-of-derivatives": [
+"Applications of derivatives",
+126
 ]
 }

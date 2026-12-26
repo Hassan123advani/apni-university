@@ -1,56 +1,77 @@
 """Turns lesson scripts into speech with the open Kokoro voice model (Apache 2.0), on this computer and for free.
 Urdu narration is written in Devanagari, because that spelling has the vowels; English terms inside it stay in English letters.
 Every step of a scene is spoken on its own, so the animation knows exactly when each step starts.
-Usage: python voice.py <folder of the model> <lessons folder> <output folder> [topic ...]"""
+Usage: python voice.py <folder of the model> <lessons folder> <output folder> [topic ...]
+Settings: THREADS=5, BACKWARDS=1 (start from the last lesson, for a second worker). On an Intel laptop use fast.py, it is about three times faster."""
 import sys, re, json, os, hashlib, glob
 import numpy as np, lameenc, onnxruntime
 from kokoro_onnx import Kokoro
+from phonemizer.backend import EspeakBackend
 
 RATE = 24000
 VOICE = {'en': ('af_heart', 1.0), 'ur': ('hf_alpha', 1.1)}
+WAY = {'en': [], 'ur': [2]}  # raise the number when the way of reading changes, and everything in that language is spoken again
 SAY = {'C++': 'C plus plus', '==': 'double equals', '!=': 'not equal', '<=': 'less than or equal', '>=': 'greater than or equal', '&&': 'and', '||': 'or', '%': ' percent', '=': ' equals ', '+': ' plus ', '*': ' times ', '<': ' less than ', '>': ' greater than '}
+
+def keep_file(path, write):
+    """Writes next to the file first, so that a power cut never leaves half a file."""
+    write(path + '.part'); os.replace(path + '.part', path)
 
 def clean(text):
     for k, v in SAY.items(): text = text.replace(k, v)
-    return re.sub(r'\s+', ' ', text).strip()
+    return re.sub(r'\s+', ' ', text.replace('।', '.')).strip()  # the Hindi full stop would be read out by its name, "poorn viram"
+READERS = {}
+def sounds_of(k, text, lang):
+    """Letters to sounds. One reader for each language is kept, because phonemizer leaves a copy of its library in the temp folder for every new one."""
+    if lang not in READERS: READERS[lang] = EspeakBackend(lang, preserve_punctuation=True, with_stress=True)
+    return ''.join(c for c in READERS[lang].phonemize([text.strip()])[0] if c in k.tokenizer.vocab).strip()
 def phonemes(k, text, lang):
     text = clean(text)
-    if lang == 'en': return k.tokenizer.phonemize(text, 'en-us')
+    if lang == 'en': return sounds_of(k, text, 'en-us')
     out = []
     for part in re.findall(r"[A-Za-z][A-Za-z0-9 '\-]*|[^A-Za-z]+", text):
-        latin = re.match('[A-Za-z]', part); p = k.tokenizer.phonemize(part, 'en-us' if latin else 'hi').strip()
+        if not re.search(r'\w', part): out.append(part.strip()); continue  # only a comma or a full stop
+        latin = re.match('[A-Za-z]', part); p = sounds_of(k, part, 'en-us' if latin else 'hi')
         if p: out.append(p)
-    return re.sub(r'\s+([,.?!।])', r'\1', ' '.join(out)).replace('।', '.')
+    return re.sub(r'\s+([,.?!])', r'\1', ' '.join(out))
 def trim(a):
     loud = np.where(np.abs(a) > 0.01)[0]
     return a if not len(loud) else a[max(0, loud[0] - 600):loud[-1] + 1800]
-def speak(k, text, lang, cache=None):
-    voice, speed = VOICE[lang]; parts = []; keep = cache and f"{cache}/{hashlib.sha1(json.dumps([text, voice, speed]).encode()).hexdigest()[:16]}.npy"
-    if keep and os.path.exists(keep): return np.load(keep).astype(np.float32) / 32767  # said before, so no need to say it again
-    for s in re.findall(r'[^.?!।]+[.?!।]*', text):  # one sentence at a time keeps the voice steady
-        if s.strip(): a, _ = k.create(phonemes(k, s, lang), voice=voice, speed=speed, is_phonemes=True); parts += [trim(a), np.zeros(int(RATE * .22), np.float32)]
-    a = np.concatenate(parts)
-    if keep: np.save(keep, (np.clip(a, -1, 1) * 32767).astype(np.int16))
-    return a
+def sentences(text): return [s for s in re.findall(r'[^.?!।]+[.?!।]*', text) if s.strip()]  # one sentence at a time keeps the voice steady
+def cached(cache, text, lang): return f"{cache}/{hashlib.sha1(json.dumps([text, *VOICE[lang], *WAY[lang]]).encode()).hexdigest()[:16]}.npy"
+def join(sounds): return np.concatenate([x for a in sounds for x in (trim(a), np.zeros(int(RATE * .22), np.float32))])
+def store(path, a):
+    def write(part):
+        with open(part, 'wb') as f: np.save(f, (np.clip(a, -1, 1) * 32767).astype(np.int16))
+    keep_file(path, write)
+def speak(k, text, lang, cache):
+    path = cached(cache, text, lang); voice, speed = VOICE[lang]
+    if os.path.exists(path): return np.load(path).astype(np.float32) / 32767  # said before, so no need to say it again
+    a = join([k.create(phonemes(k, s, lang), voice=voice, speed=speed, is_phonemes=True)[0] for s in sentences(text)]); store(path, a); return a
 def mp3(a):
     e = lameenc.Encoder(); e.set_bit_rate(32); e.set_in_sample_rate(RATE); e.set_channels(1); e.set_quality(2)
     a = a / max(.01, np.abs(a).max()) * .92; return bytes(e.encode((a * 32767).astype(np.int16).tobytes()) + e.flush())
 
+def steps_of(lesson, lang): return [[p.strip() for p in s[lang].split('|')] for s in lesson['scenes']]
+def mark_of(lesson, lang): return hashlib.sha1(json.dumps([steps_of(lesson, lang), VOICE[lang], 1, *WAY[lang]], ensure_ascii=False).encode()).hexdigest()[:10]
+def recorded(lesson, lang, out):
+    path = f"{out}/{lesson['id']}.{lang}.json"; return os.path.exists(path) and json.load(open(path, encoding='utf8')).get('mark') == mark_of(lesson, lang)
+def record(k, lesson, lang, out):
+    """Puts one lesson together and remembers when each step starts."""
+    t, audio, scenes = 0.6, [np.zeros(int(RATE * .6), np.float32)], []; base = f"{out}/{lesson['id']}.{lang}"
+    for steps in steps_of(lesson, lang):
+        starts = []
+        for s in steps: starts.append(round(t, 2)); a = speak(k, s, lang, f'{out}/cache'); audio.append(a); t += len(a) / RATE
+        scenes.append(starts); audio.append(np.zeros(int(RATE * .55), np.float32)); t += .55
+    sound = mp3(np.concatenate(audio)); keep_file(base + '.mp3', lambda p: open(p, 'wb').write(sound))
+    keep_file(base + '.json', lambda p: open(p, 'w').write(json.dumps({'mark': mark_of(lesson, lang), 'length': round(t, 2), 'scenes': scenes})))
+    print(lesson['id'], lang, round(t), 's', flush=True)
+def lessons(src, back=False): return [l for path in sorted(glob.glob(f'{src}/*.json'), reverse=back) for l in json.load(open(path, encoding='utf8'))[::-1 if back else 1]]
+
 def main():
-    model, src, out, only = sys.argv[1], sys.argv[2], sys.argv[3], set(sys.argv[4:]); o = onnxruntime.SessionOptions(); o.intra_op_num_threads = int(os.environ.get('THREADS', '0')); back = os.environ.get('BACKWARDS')
+    model, src, out, only = sys.argv[1], sys.argv[2], sys.argv[3], set(sys.argv[4:]); o = onnxruntime.SessionOptions(); o.intra_op_num_threads = int(os.environ.get('THREADS', '0')); o.enable_cpu_mem_arena = False
     k = Kokoro.from_session(onnxruntime.InferenceSession(f'{model}/kokoro.onnx', o, providers=['CPUExecutionProvider']), f'{model}/voices.bin'); os.makedirs(f'{out}/cache', exist_ok=True)
-    for path in sorted(glob.glob(f'{src}/*.json'), reverse=bool(back)):
-        for lesson in json.load(open(path, encoding='utf8'))[::-1 if back else 1]:
-            if only and lesson['id'] not in only: continue
-            for lang in ('en', 'ur'):
-                texts = [[p.strip() for p in s[lang].split('|')] for s in lesson['scenes']]
-                mark = hashlib.sha1(json.dumps([texts, VOICE[lang], 1], ensure_ascii=False).encode()).hexdigest()[:10]; base = f"{out}/{lesson['id']}.{lang}"
-                if os.path.exists(base + '.json') and json.load(open(base + '.json', encoding='utf8')).get('mark') == mark: continue
-                t, audio, scenes = 0.6, [np.zeros(int(RATE * .6), np.float32)], []
-                for steps in texts:
-                    starts = []
-                    for s in steps: starts.append(round(t, 2)); a = speak(k, s, lang, f'{out}/cache'); audio.append(a); t += len(a) / RATE
-                    scenes.append(starts); audio.append(np.zeros(int(RATE * .55), np.float32)); t += .55
-                open(base + '.mp3', 'wb').write(mp3(np.concatenate(audio))); json.dump({'mark': mark, 'length': round(t, 2), 'scenes': scenes}, open(base + '.json', 'w'))
-                print(lesson['id'], lang, round(t), 's', flush=True)
+    for lesson in lessons(src, bool(os.environ.get('BACKWARDS'))):
+        for lang in ('en', 'ur'):
+            if (not only or lesson['id'] in only) and not recorded(lesson, lang, out): record(k, lesson, lang, out)
 if __name__ == '__main__': main()
