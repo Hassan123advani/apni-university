@@ -2,27 +2,31 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Bot, Calculator, ChartNoAxesColumn, CirclePlay, Code, FileCheck, GraduationCap, LayoutDashboard, LifeBuoy, ListChecks, Medal, Menu, MessagesSquare, Radio, Settings, SquareTerminal, Tv, Trophy, X, type LucideIcon } from "lucide-react";
+import { Backpack, BookOpen, Bot, Calculator, ChartNoAxesColumn, CirclePlay, Code, FileCheck, GraduationCap, LayoutDashboard, Library, LifeBuoy, ListChecks, Medal, Menu, MessagesSquare, Radio, Settings, SquareTerminal, Tv, Trophy, X, type LucideIcon } from "lucide-react";
 import { api, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import type { Notice } from "@/lib/types";
+import { homeOf, isChild, isPupil, trackOfSubject } from "@/lib/study";
+import type { Me, Notice } from "@/lib/types";
 
 type Item = [string, string, LucideIcon];
-const NAV: [string, Item[]][] = [
-  ["Learn", [["/dashboard", "Dashboard", LayoutDashboard], ["/subjects", "Subjects", BookOpen], ["/videos", "Videos", CirclePlay], ["/tutor", "AI tutor", Bot], ["/channels", "Teachers", GraduationCap]]],
-  ["Practise", [["/quiz", "Quizzes", ListChecks], ["/exam", "Exams", FileCheck], ["/progress", "My progress", ChartNoAxesColumn], ["/labs", "Coding labs", Code], ["/compiler", "Compiler", SquareTerminal]]],
-  ["Together", [["/mentorship", "Ask a senior", LifeBuoy], ["/sessions", "Live sessions", Radio], ["/chat", "Chat", MessagesSquare], ["/hackathons", "Hackathons", Trophy], ["/leaderboard", "Leaderboard", Medal], ["/gpa", "GPA calculator", Calculator]]],
-];
-const TABS: Item[] = [["/dashboard", "Home", LayoutDashboard], ["/subjects", "Subjects", BookOpen], ["/quiz", "Quiz", ListChecks], ["/tutor", "AI tutor", Bot]];
+/** The menu of a person: a class 5 child, a student of Karachi Board and a BSCS student need different things. */
+function menu(user: Me | null, track: string, guest: boolean): [string, Item[]][] {
+  const school = track !== "uni", staff = user?.role === "teacher" || user?.role === "admin", codes = !school || ["computer", "ics"].includes(user?.group || ""), groups: [string, Item[]][] = [
+    ["Learn", [["/dashboard", "Dashboard", LayoutDashboard], school ? [homeOf(track), "My class", BookOpen] : ["/subjects", guest || staff ? "University" : "Subjects", BookOpen], ...(guest || staff ? [["/classes", "School and college", Backpack] as Item] : []), ...(school || guest || staff ? [["/books", "Textbooks", Library] as Item] : []), ["/videos", "Videos", CirclePlay], ["/tutor", "AI tutor", Bot], ["/channels", "Teachers", GraduationCap]]],
+    ["Practise", [["/quiz", "Quizzes", ListChecks], ["/exam", "Exams", FileCheck], ["/progress", "My progress", ChartNoAxesColumn], ...(codes ? [["/labs", "Coding labs", Code], ["/compiler", "Compiler", SquareTerminal]] as Item[] : [])]],
+    ["Together", [...(isChild(user) ? [] : [["/mentorship", isPupil(user) ? "Ask a teacher" : "Ask a senior", LifeBuoy], ["/sessions", "Live sessions", Radio], ["/chat", "Chat", MessagesSquare]] as Item[]), ...(isPupil(user) ? [] : [["/hackathons", "Hackathons", Trophy] as Item]), ["/leaderboard", "Leaderboard", Medal], ...(school ? [] : [["/gpa", "GPA calculator", Calculator] as Item])]]];
+  return user?.role === "teacher" ? [["Teach", [["/studio", "My channel", Tv]]], ...groups] : user?.role === "admin" ? [...groups, ["Manage", [["/admin", "Admin", Settings]]]] : groups;
+}
 
 export function Wordmark({ light }: { light?: boolean }) {
   return <Link href="/" className={`font-head text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>Apni University</Link>;
 }
 
 function Search() {
-  const router = useRouter();
-  return <form role="search" className="min-w-0 flex-1 sm:max-w-md" onSubmit={e => { e.preventDefault(); const q = String(new FormData(e.currentTarget).get("q")).trim(); if (q) router.push("/search?q=" + encodeURIComponent(q)); }}>
-    <input name="q" type="search" aria-label="Search all topics" placeholder="Search a topic, like deadlock" className="input" />
+  // On the pages of a class the search looks in that class.
+  const router = useRouter(), path = usePathname(), mine = useSession().track, here = /^\/(?:classes|topics|subjects)\/([^/.]+)/.exec(path)?.[1], track = !here ? mine : path.startsWith("/classes/") ? here : trackOfSubject(here);
+  return <form role="search" className="min-w-0 flex-1 sm:max-w-md" onSubmit={e => { e.preventDefault(); const q = String(new FormData(e.currentTarget).get("q")).trim(); if (q) router.push(`/search?q=${encodeURIComponent(q)}${track === mine ? "" : "&in=" + track}`); }}>
+    <input name="q" type="search" aria-label={track === "uni" ? "Search all topics" : "Search the chapters of your class"} placeholder={track === "uni" ? "Search a topic, like deadlock" : "Search a chapter, like motion"} className="input" />
   </form>;
 }
 
@@ -48,15 +52,16 @@ function Bell() {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { user, ready, slow, setUser } = useSession(), path = usePathname(), router = useRouter(), [menu, setMenu] = useState(false);
-  useEffect(() => setMenu(false), [path]);
+  const { user, ready, slow, track, guest, setUser } = useSession(), path = usePathname(), router = useRouter(), [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
   useEffect(() => {
-    if (!menu) return; document.body.style.overflow = "hidden";
-    const f = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); }; addEventListener("keydown", f);
+    if (!open) return; document.body.style.overflow = "hidden";
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", f);
     return () => { document.body.style.overflow = ""; removeEventListener("keydown", f); };
-  }, [menu]);
-  const groups = user?.role === "teacher" ? [["Teach", [["/studio", "My channel", Tv]]] as [string, Item[]], ...NAV] : user?.role === "admin" ? [...NAV, ["Manage", [["/admin", "Admin", Settings]]] as [string, Item[]]] : NAV;
-  const isOn = (href: string) => path === href || path.startsWith(href + "/");
+  }, [open]);
+  const groups = menu(user, track, guest), home = homeOf(track), tabs: Item[] = [["/dashboard", "Home", LayoutDashboard], [home, track === "uni" ? "Subjects" : "My class", BookOpen], ["/quiz", "Quiz", ListChecks], ["/tutor", "AI tutor", Bot]];
+  // A topic or subject page belongs to "My class", to "University" or to "School and college".
+  const subject = /^\/(?:topics|subjects)\/([^/.]+)/.exec(path)?.[1], place = subject && trackOfSubject(subject), owner = place && (place === track ? home : place === "uni" ? "/subjects" : "/classes"), isOn = (href: string) => owner ? href === owner : path === href || path.startsWith(href + "/");
   const nav = <nav aria-label="Main" className="grid gap-5">{groups.map(([name, items]) => <div key={name}><p className="mb-1 px-3 text-sm text-[#a9b5dc]">{name}</p>
     <ul>{items.map(([href, label, I]) => { const on = isOn(href); return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`tap flex items-center gap-3 rounded-lg px-3 py-1.5 font-bold ${on ? "bg-marker text-ink-deep" : "text-[#e6ebfb] hover:bg-white/10"}`}><I aria-hidden size={19} strokeWidth={2.1} />{label}</Link></li>; })}</ul></div>)}</nav>;
   return <div className="min-h-dvh lg:grid lg:grid-cols-[14.5rem_1fr]">
@@ -64,8 +69,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <aside className="on-dark sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink-deep px-3 py-5 [scrollbar-width:thin] lg:flex"><div className="mb-5 px-3"><Wordmark light /></div>{nav}</aside>
     <div className="min-w-0">
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-rule bg-white px-4 py-2 sm:gap-3 sm:px-8">
-        <button className="grid size-11 shrink-0 place-items-center rounded-md text-ink hover:bg-[#e2e8f6] lg:hidden" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu(!menu)}>
-          {menu ? <X aria-hidden size={24} /> : <Menu aria-hidden size={24} />}</button>
+        <button className="grid size-11 shrink-0 place-items-center rounded-md text-ink hover:bg-[#e2e8f6] lg:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
+          {open ? <X aria-hidden size={24} /> : <Menu aria-hidden size={24} />}</button>
         <Search />
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           {user ? <>{user.role !== "teacher" && <span className="hidden whitespace-nowrap font-bold text-ink md:block" title="You earn points for topics, quizzes, labs and helping others">{user.points} points</span>}<Bell />
@@ -73,10 +78,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             : ready && <><Link href="/login" className="btn btn-line btn-small">Log in</Link><Link href="/signup" className="btn btn-small hidden sm:inline-flex">Create account</Link></>}
         </div>
       </header>
-      {menu && <div className="on-dark fixed inset-x-0 bottom-0 top-[3.8rem] z-30 overflow-y-auto bg-ink-deep p-5 pb-24 lg:hidden">{nav}{user && <button className="mt-6 px-3 py-2 font-bold text-white underline" onClick={async () => { await api("/logout", { body: {} }); setUser(null); router.push("/"); }}>Log out</button>}</div>}
+      {open && <div className="on-dark fixed inset-x-0 bottom-0 top-[3.8rem] z-30 overflow-y-auto bg-ink-deep p-5 pb-24 lg:hidden">{nav}{user && <button className="mt-6 px-3 py-2 font-bold text-white underline" onClick={async () => { await api("/logout", { body: {} }); setUser(null); router.push("/"); }}>Log out</button>}</div>}
       {slow && <p role="status" className="bg-marker px-4 py-2 text-center font-bold text-ink-deep">The server is waking up. Read and watch now, your account opens in a minute.</p>}
       <main id="main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 sm:pt-9 lg:pb-20">{children}</main>
-      <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">{TABS.map(([href, label, I]) => <Link key={href} href={href} aria-current={isOn(href) ? "page" : undefined} className={`grid justify-items-center gap-0.5 py-2 text-xs font-bold ${isOn(href) ? "text-ink" : "text-soft"}`}><I aria-hidden size={22} />{label}</Link>)}<button onClick={() => { setMenu(!menu); }} aria-expanded={menu} className={`grid justify-items-center gap-0.5 py-2 text-xs font-bold ${menu ? "text-ink" : "text-soft"}`}><Menu aria-hidden size={22} />All</button></nav>
+      <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">{tabs.map(([href, label, I]) => <Link key={href} href={href} aria-current={isOn(href) ? "page" : undefined} className={`grid justify-items-center gap-0.5 py-2 text-xs font-bold ${isOn(href) ? "text-ink" : "text-soft"}`}><I aria-hidden size={22} />{label}</Link>)}<button onClick={() => setOpen(!open)} aria-expanded={open} className={`grid justify-items-center gap-0.5 py-2 text-xs font-bold ${open ? "text-ink" : "text-soft"}`}><Menu aria-hidden size={22} />All</button></nav>
     </div>
   </div>;
 }

@@ -8,6 +8,7 @@ import { connect, close, c } from './db.js';
 import { seed } from './seed.js';
 import { setIo, verify } from './lib.js';
 import { loadUser } from './auth.js';
+import { isPupil } from './safety.js';
 import { canOpen, r as chat } from './routes/chat.js';
 import { r as auth } from './routes/auth.js';
 import { r as learn } from './routes/learn.js';
@@ -50,7 +51,7 @@ setIo(io);
 io.use(async (s, next) => {
   const t = verify(s.handshake.auth?.token), u = t?.socket && await c('users').findOne({ _id: t.socket });
   if (!u || u.banned) return next(new Error('unauthorized'));
-  s.data.user = { _id: u._id, name: u.name }; next();
+  s.data.user = { _id: u._id, name: isPupil(u) ? u.name.trim().split(/\s+/)[0] : u.name, role: u.role, level: u.level, grade: u.grade }; next();
 });
 io.on('connection', s => {
   s.join('user:' + s.data.user._id);

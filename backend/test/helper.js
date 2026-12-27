@@ -25,7 +25,7 @@ export async function start(port, extraEnv = {}) {
   return {
     base, client, multi: client, log: () => log,
     async signup(name, role = 'student', extra = {}) {
-      const c = client(), r = await c.post('/signup', { name, email: `${name.toLowerCase()}@uni.edu.pk`, password: 'password-123', role, university: 'Test University', semester: 4, ...extra });
+      const c = client(), r = await c.post('/signup', { name, email: `${name.toLowerCase().replace(/\s+/g, ".")}@uni.edu.pk`, password: 'password-123', role, university: 'Test University', semester: 4, ...extra });
       if (r.status !== 200) throw new Error(JSON.stringify(r.data)); return Object.assign(c, { user: r.data.user });
     },
     async admin() { const c = client(), r = await c.post('/login', ADMIN); if (r.status !== 200) throw new Error(JSON.stringify(r.data)); return c; },

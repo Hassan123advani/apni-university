@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { api, message, plural, useApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import type { Subject, TopicRow } from "@/lib/types";
 import { AiKey, type Mine } from "@/components/AiKey";
+import { PickFields, usePick } from "@/components/Pick";
 import { AI_NOTE, Questions, type Paper, type Result } from "@/components/Quiz";
 import { Field, Loading, PageHead, Private, Problem } from "@/components/ui";
 
@@ -28,14 +28,13 @@ function ExamIn() {
 }
 
 function Setup({ start }: { start: (p: Exam) => void }) {
-  const { user, config } = useSession(), wanted = useSearchParams().get("subject") || "", { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects");
-  const [ai, setAi] = useState(true), [subject, setSubject] = useState(wanted), [topic, setTopic] = useState(""), [count, setCount] = useState(20), [minutes, setMinutes] = useState(30), [level, setLevel] = useState("hard"), [mine, setMine] = useState<Mine | null>(null), [busy, setBusy] = useState(false), [bad, setBad] = useState("");
-  const chosen = subject || data?.subjects.find(s => s.semester === user!.semester)?._id || data?.subjects[0]?._id || "", weak = chosen === "weak", detail = useApi<{ topics: TopicRow[] }>(chosen && !weak ? "/subjects/" + chosen : null);
+  const { config } = useSession(), pick = usePick({ subject: useSearchParams().get("subject") }), { data, error, loading, reload } = pick;
+  const [ai, setAi] = useState(true), [count, setCount] = useState(20), [minutes, setMinutes] = useState(30), [level, setLevel] = useState("hard"), [mine, setMine] = useState<Mine | null>(null), [busy, setBusy] = useState(false), [bad, setBad] = useState("");
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const ready = !ai || !!mine || !!config?.ai;
   const begin = async () => {
     setBusy(true); setBad(""); void full();
-    try { start(await api<Exam>(ai ? "/quizzes/ai" : "/quizzes", { body: { ...(weak ? { weak: true } : topic ? { topicId: topic } : { subjectId: chosen }), count, minutes, exam: true, ...(ai && { level }) } })); }
+    try { start(await api<Exam>(ai ? "/quizzes/ai" : "/quizzes", { body: { ...pick.body, count, minutes, exam: true, ...(ai && { level }) } })); }
     catch (e) { leaveFull(); setBad(message(e)); setBusy(false); }
   };
   return <><header className="on-dark sheet mb-7 grid !border-0 !bg-ink-deep text-white sm:grid-cols-[1fr_20rem]"><div className="p-6 sm:p-8"><h1 className="!text-white">Exams</h1><p className="mt-3 max-w-[52ch] text-lg text-[#d5ddf5]">Test yourself like in the exam hall: a clock, no notes and no help until you submit.</p></div><div className="shot max-sm:hidden"><Image src="/img/exam.webp" alt="" width={720} height={405} sizes="20rem" className="absolute inset-0" /></div></header>
@@ -43,9 +42,8 @@ function Setup({ start }: { start: (p: Exam) => void }) {
       {ai && <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen />}
       <form className="sheet grid gap-5 p-5 sm:grid-cols-2 sm:p-7" onSubmit={e => { e.preventDefault(); void begin(); }}>
         <Field label="Who writes the paper?">{id => <select id={id} className="input" value={ai ? "ai" : "bank"} onChange={e => setAi(e.target.value === "ai")}><option value="ai">AI, new questions every time</option><option value="bank">Our question bank</option></select>}</Field>
-        <Field label="Level">{id => <select id={id} className="input" disabled={!ai} value={level} onChange={e => setLevel(e.target.value)}><option value="hard">Hard, like a final exam</option><option value="medium">Medium, like a mid-term</option><option value="mixed">Mixed</option></select>}</Field>
-        <Field label="Subject">{id => <select id={id} className="input" value={chosen} onChange={e => { setSubject(e.target.value); setTopic(""); }}><option value="weak">My weak topics (chosen for you)</option>{data.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field>
-        <Field label="Topic">{id => <select id={id} className="input" disabled={weak} value={topic} onChange={e => setTopic(e.target.value)}><option value="">The whole subject</option>{detail.data?.topics.map(t => <option key={t._id} value={t._id}>{t.title}</option>)}</select>}</Field>
+        <Field label="Level">{id => <select id={id} className="input" disabled={!ai} value={level} onChange={e => setLevel(e.target.value)}><option value="hard">{pick.school ? "Hard, like the board exam" : "Hard, like a final exam"}</option><option value="medium">{pick.school ? "Medium, like a school test" : "Medium, like a mid-term"}</option><option value="mixed">Mixed</option></select>}</Field>
+        <PickFields pick={pick} weak />
         <Field label="Number of questions">{id => <select id={id} className="input" value={count} onChange={e => setCount(+e.target.value)}>{[10, 15, 20, 30].map(n => <option key={n} value={n}>Up to {n}</option>)}</select>}</Field>
         <Field label="Time">{id => <select id={id} className="input" value={minutes} onChange={e => setMinutes(+e.target.value)}>{[10, 15, 20, 30, 45, 60, 90].map(n => <option key={n} value={n}>{n} minutes</option>)}</select>}</Field>
         <div className="sm:col-span-2">{bad && <p role="alert" className="mb-3 font-bold text-[#b3233f]">{bad}</p>}<button className="btn" disabled={busy || !ready}>{busy ? ai ? "The AI is writing your paper…" : "Preparing your paper…" : "Start the exam"}</button>{!ready && <p className="mt-2 text-soft">Connect your free AI key above, or choose our question bank.</p>}</div></form></div>

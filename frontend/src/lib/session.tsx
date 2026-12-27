@@ -2,10 +2,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { api, clearCache } from "./api";
+import { trackOf } from "./study";
 import type { Config, Me, Notice } from "./types";
 
 type Session = {
-  user: Me | null; ready: boolean; slow: boolean; config: Config | null; socket: Socket | null; unread: number;
+  user: Me | null; ready: boolean; slow: boolean;
+  /** "uni", or the class of the person, for example "sindh-9". Remembered in the browser, so the menu is right before the server answers. */
+  track: string;
+  /** Nobody is logged in here, as far as the browser remembers. */
+  guest: boolean; config: Config | null; socket: Socket | null; unread: number;
   setUser: (u: Me | null) => void; refresh: () => Promise<void>; setUnread: (n: number) => void; toast: (text: string, bad?: boolean) => void;
 };
 const Ctx = createContext<Session | null>(null);
@@ -13,7 +18,9 @@ export const useSession = () => { const s = useContext(Ctx); if (!s) throw new E
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, put] = useState<Me | null>(null), [ready, setReady] = useState(false), [slow, setSlow] = useState(false), [config, setConfig] = useState<Config | null>(null);
-  const [socket, setSocket] = useState<Socket | null>(null), [unread, setUnread] = useState(0), [toasts, setToasts] = useState<{ id: number; text: string; bad?: boolean }[]>([]);
+  const [socket, setSocket] = useState<Socket | null>(null), [unread, setUnread] = useState(0), [toasts, setToasts] = useState<{ id: number; text: string; bad?: boolean }[]>([]), [track, setTrack] = useState("uni"), [guest, setGuest] = useState(true);
+  useEffect(() => { try { const t = localStorage.getItem("track"); if (t) { setTrack(t); setGuest(false); } } catch {} }, []);
+  useEffect(() => { if (!ready) return; const t = trackOf(user); setTrack(t); setGuest(!user); try { if (user) localStorage.setItem("track", t); else localStorage.removeItem("track"); } catch {} }, [ready, user]);
   const toast = useCallback((text: string, bad?: boolean) => {
     const id = Math.random(); setToasts(t => [...t.slice(-2), { id, text, bad }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), bad ? 7000 : 4500);
@@ -47,7 +54,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     return () => { s.close(); setSocket(null); };
   }, [id, toast]);
 
-  const value = useMemo(() => ({ user, ready, slow, config, socket, unread, setUser, refresh, setUnread, toast }), [user, ready, slow, config, socket, unread, setUser, refresh, toast]);
+  const value = useMemo(() => ({ user, ready, slow, track, guest, config, socket, unread, setUser, refresh, setUnread, toast }), [user, ready, slow, track, guest, config, socket, unread, setUser, refresh, toast]);
   return <Ctx.Provider value={value}>{children}
     <div aria-live="polite" className="fixed bottom-4 left-4 right-4 z-50 flex flex-col items-start gap-2 sm:right-auto sm:max-w-sm">
       {toasts.map(t => <p key={t.id} className={`rounded-md px-4 py-3 font-bold shadow-lg ${t.bad ? "bg-[#b3233f] text-white" : "bg-ink-deep text-white"}`}>{t.text}</p>)}

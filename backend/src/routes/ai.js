@@ -4,6 +4,7 @@ import { str, limit, fail, settings, encrypt, decrypt, oneOf } from '../lib.js';
 import { PROVIDERS, provider, baseOf, modelsFor } from '../providers.js';
 import { signedIn } from '../auth.js';
 import { searchTopics } from './learn.js';
+import { learner, trackOf } from '../school.js';
 
 export const r = Router();
 // A person's own AI key. It is stored encrypted, used only for that person's questions, and never sent back to the browser.
@@ -58,17 +59,18 @@ r.post('/ai/chat', signedIn, async (q, res) => {
     .map(m => ({ role: m?.role === 'assistant' ? 'assistant' : 'user', content: String(m?.content || '').slice(0, 6000) }));
   const ask = str(msgs.at(-1)?.content, 'Question', { max: 6000 });
   const topic = typeof q.body.topicId === 'string' ? await c('topics').findOne({ _id: q.body.topicId }) : null;
-  const hits = (await searchTopics(ask.slice(0, 500), 3)).filter(h => h._id !== topic?._id);
+  const course = topic && await c('subjects').findOne({ _id: topic.subjectId }), who = learner(course?.family ? course : topic ? null : q.user);
+  const hits = (await searchTopics(ask.slice(0, 500), 3, topic?.track || trackOf(q.user))).filter(h => h._id !== topic?._id);
   const context = [topic, ...hits].filter(Boolean).slice(0, 3), related = context.map(t => ({ id: t._id, title: t.title }));
   const head = mode => { res.setHeader('content-type', 'text/plain; charset=utf-8'); res.setHeader('cache-control', 'no-store, no-transform'); res.write(JSON.stringify({ mode, related }) + '\n'); };
 
   if (!ai) {
     const best = topic || (hits[0]?.score > 1.5 ? hits[0] : null);
     head('notes');
-    return res.end(best ? `**${best.title}**\n\n${best.notes}` : 'I could not find this in the notes. Try the exact topic name, for example "deadlock" or "normalization".');
+    return res.end(best?.notes ? `**${best.title}**\n\n${best.notes}` : 'I could not find this in the notes. Try the exact topic name, for example "deadlock" or "normalization".');
   }
   const lang = q.body.lang === 'ur' ? 'Reply in simple Roman Urdu (Urdu in English letters), keeping technical terms in English.' : 'Reply in simple English.';
-  const system = `You are the study tutor of Apni University, a learning site for BSCS students in Pakistan. Teach step by step with a small example, then end with one short question that checks understanding. For assignments and lab tasks, guide with hints before giving a full solution. If you are not sure, say so. ${lang}\n\nCourse notes that may help:\n${context.map(t => `## ${t.title}\n${t.notes.slice(0, 4000)}`).join('\n\n')}`;
+  const system = `You are the study tutor of Apni University, a learning site in Pakistan. You are teaching ${who}. Use words and depth that fit them. Teach step by step with a small example, then end with one short question that checks understanding. For assignments and lab tasks, guide with hints before giving a full solution. If you are not sure, say so. ${lang}\n\nCourse notes that may help:\n${context.map(t => `## ${t.title}\n${t.notes.slice(0, 4000)}`).join('\n\n')}`;
   const stop = new AbortController(); res.on('close', () => stop.abort());
   const up = await callAI(ai, [{ role: 'system', content: system }, ...msgs], { stream: true, signal: stop.signal }); if (!up) return;
   head('ai');

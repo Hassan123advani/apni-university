@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { io } from 'socket.io-client';
 import { start } from './helper.js';
+process.env.APP_SECRET ||= 'x'; const { BOARDS, buildSchool, readPieces, readSyllabus } = await import('../src/school.js');
 
 let app, ali, sara, omar, admin;
 const ok = (r, s = 200) => { assert.equal(r.status, s, JSON.stringify(r.data)); return r.data; };
@@ -38,6 +39,57 @@ test('the copy of the courses inside the website is the same as here', async () 
     assert.deepEqual({ topic: r.topic, mcqs: r.mcqs, videos: ids(r.videos) }, { topic, mcqs, videos: ids(copy.videos.filter(v => v.topicId === topic._id)) }, old);
   }
   assert.deepEqual(ids(ok(await x.get('/labs')).labs), ids(copy.labs), old); assert.ok(copy.labs.every(l => !l.tests && !l.solution), 'the hidden tests stay on the server');
+  const school = JSON.parse(readFileSync(new URL('../../frontend/src/data/school.json', import.meta.url), 'utf8')), now = buildSchool();
+  assert.deepEqual(school.subjects.map(s => s.topics.map(t => t._id)), now.subjects.map(s => now.topics.filter(t => t.subjectId === s._id).map(t => t._id))); assert.deepEqual(Object.fromEntries(Object.entries(school.pieces).map(([k, p]) => [k, p.notes])), Object.fromEntries(Object.entries(readPieces()).map(([k, p]) => [k, p.notes])));
+  for (const f of ['boards.json', 'books.json', 'papers.json']) assert.equal(readFileSync(new URL('../../frontend/src/data/' + f, import.meta.url), 'utf8'), readFileSync(new URL('../content/school/' + f, import.meta.url), 'utf8'), f + ' is old');
+});
+test('school and college: every chapter list is readable and every piece of notes has a home', () => {
+  const books = readSyllabus(), pieces = readPieces(), { subjects, topics } = buildSchool(books, pieces), used = new Set(topics.flatMap(t => t.parts));
+  assert.equal(new Set(subjects.map(s => s._id)).size, subjects.length); assert.equal(new Set(topics.map(t => t._id)).size, topics.length); assert.ok(topics.length > 1000);
+  for (const b of BOARDS) for (const g of b.classes) assert.ok(subjects.some(s => s.family === b.family && s.grade === g), `${b.id} class ${g} has no subjects`);
+  assert.deepEqual(Object.keys(pieces).filter(p => !used.has(p)), []);
+  for (const s of subjects) assert.ok(topics.filter(t => t.subjectId === s._id).length >= 5, s._id + ' has too few chapters');
+});
+test('accounts for school, college and university', async () => {
+  const bad = async (body, text) => { const c = app.client(), r = await c.post('/signup', { name: 'Zara', email: 'zara@home.pk', password: 'password-123', role: 'student', ...body }); assert.equal(r.status, 400); assert.match(r.data.error, text); };
+  await bad({ level: 'school', grade: 9, group: 'bio' }, /board/i); await bad({ level: 'school', grade: 9, board: 'biek', group: 'bio' }, /no exam for this class/); await bad({ level: 'school', grade: 9, board: 'bsek', group: 'medical' }, /Group/); await bad({ level: 'college', grade: 9, board: 'bsek', group: 'bio' }, /Class/); await bad({ level: 'moon' }, /School, college/); await bad({ level: 'university', semester: 2 }, /University is required/);
+  const nine = await app.signup('Nida', 'student', { level: 'school', grade: 9, board: 'bsek', group: 'bio', university: '' }), u = nine.user;
+  assert.deepEqual([u.level, u.grade, u.board, u.family, u.group, u.semester], ['school', 9, 'bsek', 'sindh', 'bio', 0]);
+  const mine = (await nine.get('/subjects')).data.subjects; assert.deepEqual(mine.map(s => s.key), ['physics', 'chemistry', 'biology', 'math', 'computer']); assert.ok(mine.every(s => s.track === 'sindh-9' && s.topics > 5));
+  const d = (await nine.get('/dashboard')).data; assert.equal(d.study, 'Class 9, Karachi Board (Matric)'); assert.deepEqual(d.subjects.filter(s => s.mine).map(s => s.name), ['Physics', 'Chemistry', 'Biology', 'Mathematics']); assert.equal(d.next.title, 'Physical Quantities and Measurement');
+  const found = (await nine.get('/search?q=kinematics')).data.results; assert.equal(found[0].id, 'sindh-9-physics.kinematics'); assert.equal(found[0].subject, 'Physics, Class 9, Sindh Board'); assert.ok(found.every(x => x.id.startsWith('sindh-9-')));
+  assert.equal((await nine.get('/subjects?track=uni')).data.subjects.length, 26); assert.ok((await app.client().get('/subjects')).data.subjects.every(s => s.level === 'university'));
+  assert.equal((await nine.post('/topics/sindh-9-physics.kinematics/done', {})).data.gain, 5); assert.equal((await nine.get('/dashboard')).data.topicsDone, 1); assert.equal((await nine.get('/progress')).data.subjects.length, 5);
+  const five = await app.signup('Fahad', 'student', { level: 'school', grade: 5, board: 'punjab', university: 'City School' }); assert.deepEqual([five.user.family, five.user.group, five.user.university], ['punjab', null, 'City School']); assert.equal((await five.get('/dashboard')).status, 200);
+  const moved = await nine.patch('/me', { name: 'Nida', level: 'college', grade: 11, board: 'akueb', group: 'engineering' }); assert.deepEqual([moved.data.user.level, moved.data.user.family], ['college', 'akueb']); assert.equal((await nine.get('/subjects')).data.subjects[0].track, 'akueb-11');
+  const uni = await nine.patch('/me', { name: 'Nida', level: 'university', university: 'NED', semester: 1 }); assert.deepEqual([uni.data.user.grade, uni.data.user.family, uni.data.user.semester], [null, null, 1]);
+});
+test('school students are protected from strangers', async () => {
+  const pupil = (n, grade) => app.signup(n, 'student', { level: 'school', grade, board: grade < 9 ? 'sindh' : 'bsek', group: grade < 9 ? undefined : 'bio', university: 'Secret School' });
+  const kid = await pupil('Kiran Shah', 5), nida = await pupil('Rabia Khan', 9), hina = await pupil('Hina Ali', 10), zain = await app.signup('Zain', 'student', { level: 'college', grade: 12, board: 'biek', group: 'medical', university: '' }), sir = await app.signup('Sir Bilal', 'teacher');
+  // Class 1 to 8: nothing where people meet people.
+  for (const [m, u, b] of [['get', '/rooms'], ['get', '/users'], ['get', '/requests'], ['post', '/requests', { topic: 'Help', description: 'please help me now' }], ['post', '/rooms/dm', { userId: ali.user.id }]]) ok(await kid[m](u, b), 403);
+  ok(await kid.get('/subjects?track=sindh-9')); ok(await kid.get('/leaderboard'));
+  // Nobody can write to a pupil, and a pupil can write to nobody, except trusted adults.
+  for (const [a, b] of [[ali, nida], [nida, ali], [nida, hina], [zain, nida], [sir, nida], [nida, sir], [ali, kid]]) ok(await a.post('/rooms/dm', { userId: b.user.id }), 403);
+  ok(await ali.post('/rooms/dm', { userId: zain.user.id })); ok(await admin.post('/rooms/dm', { userId: nida.user.id }));
+  // Pupils are in no list with their full name or school.
+  assert.ok(!ok(await ali.get('/users?q=Rabia')).users.length); assert.ok(!ok(await sir.get('/users?q=Rabia')).users.length); assert.ok(ok(await nida.get('/users')).users.every(u => u.role === 'admin'));
+  ok(await nida.post('/topics/sindh-9-physics.kinematics/done', {})); const row = ok(await ali.get('/leaderboard')).users.find(u => u.id === nida.user.id); assert.deepEqual([row.name, row.university, row.board, row.grade], ['Rabia', '', null, 9]);
+  // Groups: each level has its own, and the group of the pupils is text only.
+  const rooms = async c => ok(await c.get('/rooms')).rooms.filter(r => r.type === 'group').map(r => r.id.slice(6)).sort(), matric = '/rooms/group:matric/messages';
+  assert.deepEqual(await rooms(nida), ['matric']); assert.deepEqual(await rooms(zain), ['hackathons', 'help', 'inter']); assert.deepEqual(await rooms(ali), ['general', 'hackathons', 'help', 'jobs', 'projects']); assert.deepEqual(await rooms(sir), ['general', 'hackathons', 'help', 'jobs', 'projects']);
+  ok(await ali.get(matric), 403); ok(await nida.get('/rooms/group:general/messages'), 403); ok(await kid.get(matric), 403);
+  assert.equal(ok(await nida.post(matric, { type: 'text', text: 'Salam' })).message.name, 'Rabia'); ok(await nida.post(matric, { type: 'image', fileId: 'x' }), 400);
+  // A pupil's request for help is seen by trusted adults only. A teacher becomes one when an admin verifies the channel.
+  const { request } = ok(await nida.post('/requests', { topic: 'Kinematics', description: 'I do not understand the graphs' })), open = async c => ok(await c.get('/requests')).open.some(x => x._id === request._id);
+  assert.equal(await open(sara), false); assert.equal(await open(sir), false); ok(await sara.post(`/requests/${request._id}/accept`, { startsAt: soon(30) }), 409); assert.equal(await open(admin), true);
+  const { id } = ok(await sir.post('/studio', { name: 'Physics with Bilal', about: 'Physics for class nine and ten', subjects: ['sindh-9-physics'] })); ok(await admin.patch('/admin/channels/' + id, { verified: true }));
+  assert.equal(await open(sir), true); ok(await nida.post('/rooms/dm', { userId: sir.user.id })); assert.ok(ok(await nida.get('/users')).users.some(u => u.id === sir.user.id)); assert.ok((await rooms(sir)).includes('matric'));
+  assert.equal(ok(await sir.get('/users?q=Rabia')).users[0].name, 'Rabia'); ok(await sir.post(`/requests/${request._id}/accept`, { startsAt: soon(30), minutes: 30 }));
+  // Live sessions of unknown people are not shown to pupils.
+  const m = ok(await sara.post('/meetings', { title: 'Open talk', description: 'About life', startsAt: soon(60), minutes: 30, capacity: 9 })).meeting; assert.ok(!ok(await nida.get('/meetings')).meetings.some(x => x._id === m._id)); ok(await nida.post(`/meetings/${m._id}/register`, {}), 409); ok(await kid.post(`/meetings/${m._id}/register`, {}), 403); ok(await sara.patch('/meetings/' + m._id, { cancel: true }));
+  assert.equal(ok(await ali.get('/channels?track=sindh-9')).channels.length, 1); assert.equal(ok(await ali.get('/channels?track=punjab-9')).channels.length, 0);
 });
 test('library, search and progress', async () => {
   const { subjects } = ok(await ali.get('/subjects')); assert.ok(subjects.length >= 26);

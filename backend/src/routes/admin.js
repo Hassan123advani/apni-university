@@ -38,14 +38,14 @@ r.post('/admin/users/:id/password', async (q, res) => {
 });
 
 r.post('/admin/subjects', async (q, res) => {
-  const b = q.body, s = { _id: slug(str(b.name, 'Name', { max: 80 })), name: b.name.trim(), code: str(b.code, 'Code', { max: 20, optional: true }), semester: int(b.semester, 'Semester', 1, 9), credits: str(b.credits, 'Credits', { max: 10, optional: true }), description: str(b.description, 'Description', { max: 500 }), order: Date.now() };
+  const b = q.body, s = { _id: slug(str(b.name, 'Name', { max: 80 })), name: b.name.trim(), code: str(b.code, 'Code', { max: 20, optional: true }), semester: int(b.semester, 'Semester', 1, 9), credits: str(b.credits, 'Credits', { max: 10, optional: true }), description: str(b.description, 'Description', { max: 500 }), order: Date.now(), level: 'university', track: 'uni' };
   try { await c('subjects').insertOne(s); } catch (e) { if (e.code === 11000) fail(409, 'A subject with this name exists'); throw e; } res.json({ id: s._id });
 });
 const questions = v => { if (!Array.isArray(v)) return []; return v.slice(0, 50).map(x => ({ q: str(x?.q, 'Question', { max: 500 }), a: str(x?.a, 'Answer', { max: 3000 }) })); };
 r.post('/admin/topics', async (q, res) => {
   const b = q.body, s = await c('subjects').findOne({ _id: str(b.subjectId, 'Subject') }) || fail(404, 'Subject not found');
   const last = await c('topics').find({ subjectId: s._id }).sort({ order: -1 }).limit(1).next(), title = str(b.title, 'Title', { max: 120 });
-  const t = { _id: `${s._id}.${slug(title)}`, subjectId: s._id, title, notes: str(b.notes, 'Notes', { max: 60000 }), questions: questions(b.questions), order: (last?.order ?? 0) + 1, edited: true };
+  const t = { _id: `${s._id}.${slug(title)}`, subjectId: s._id, track: s.track || 'uni', title, notes: str(b.notes, 'Notes', { max: 60000 }), questions: questions(b.questions), order: (last?.order ?? 0) + 1, edited: true };
   try { await c('topics').insertOne(t); } catch (e) { if (e.code === 11000) fail(409, 'This topic already exists'); throw e; } res.json({ id: t._id });
 });
 r.put('/admin/topics/:id', async (q, res) => {

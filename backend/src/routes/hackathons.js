@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { c } from '../db.js';
 import { str, int, date, url, fail, id, notify, award } from '../lib.js';
 import { signedIn, admin } from '../auth.js';
+import { isPupil } from '../safety.js';
 
 export const r = Router();
 const phase = h => h.published ? 'results' : Date.now() < h.startsAt ? 'upcoming' : Date.now() < h.endsAt ? 'live' : 'judging';
@@ -26,11 +27,13 @@ r.get('/hackathons/:id', async (q, res) => {
 const open = h => Date.now() < h.endsAt && !h.published || fail(400, 'Registration has closed');
 const once = async f => { try { return await f(); } catch (e) { if (e.code === 11000) fail(409, 'You are already in a team for this hackathon'); throw e; } };
 r.post('/hackathons/:id/teams', signedIn, async (q, res) => {
+  if (isPupil(q.user)) fail(403, 'Hackathons open from class 11');
   const h = await find(q); open(h);
   const t = { _id: id(), hackathonId: h._id, name: str(q.body.name, 'Team name', { min: 2, max: 50 }), code: crypto.randomBytes(4).toString('hex').toUpperCase(), members: [{ id: q.user._id, name: q.user.name }], createdAt: new Date() };
   await once(() => c('teams').insertOne(t)); res.json({ code: t.code });
 });
 r.post('/hackathons/:id/join', signedIn, async (q, res) => {
+  if (isPupil(q.user)) fail(403, 'Hackathons open from class 11');
   const h = await find(q); open(h);
   if (await c('teams').findOne({ hackathonId: h._id, 'members.id': q.user._id })) fail(409, 'You are already in a team for this hackathon');
   const t = await once(() => c('teams').findOneAndUpdate({ hackathonId: h._id, code: str(q.body.code, 'Team code', { max: 20 }).toUpperCase(), [`members.${h.maxTeam - 1}`]: { $exists: false } }, { $push: { members: { id: q.user._id, name: q.user.name } } })) || fail(400, 'That code is wrong or the team is full');

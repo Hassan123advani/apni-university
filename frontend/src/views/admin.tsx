@@ -6,6 +6,7 @@ import { api, day, plural, semesterName, upload, useApi, when } from "@/lib/api"
 import { useSession } from "@/lib/session";
 import type { Me, Subject, Topic, TopicRow, Video } from "@/lib/types";
 import { Markdown } from "@/components/Markdown";
+import { TrackSelect } from "@/components/Study";
 import { Teachers } from "./channels";
 import { Dialog, Do, Empty, Field, Form, Loading, PageHead, Private, Problem, Tabs, Text } from "@/components/ui";
 
@@ -26,9 +27,8 @@ function Overview() {
 }
 
 function Content() {
-  const subjects = useApi<{ subjects: Subject[] }>("/subjects"), [sub, setSub] = useState(""), detail = useApi<{ topics: TopicRow[] }>(sub ? "/subjects/" + sub : null), [topic, setTopic] = useState(""), [dialog, setDialog] = useState<"subject" | "topic" | null>(null), { toast } = useSession();
-  if (subjects.loading) return <Loading />;
-  return <><div className="grid gap-4 sm:grid-cols-2"><div><Field label="Subject">{id => <select id={id} className="input" value={sub} onChange={e => { setSub(e.target.value); setTopic(""); }}><option value="">Choose a subject</option>{subjects.data?.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field><button className="link mt-2" onClick={() => setDialog("subject")}>Add a subject</button></div>
+  const [cls, setCls] = useState("uni"), subjects = useApi<{ subjects: Subject[] }>("/subjects?track=" + cls), [sub, setSub] = useState(""), detail = useApi<{ topics: TopicRow[] }>(sub ? "/subjects/" + sub : null), [topic, setTopic] = useState(""), [dialog, setDialog] = useState<"subject" | "topic" | null>(null), { toast } = useSession();
+  return <><div className="mb-4 sm:w-1/2 sm:pr-2"><Field label="Class">{id => <TrackSelect id={id} value={cls} set={t => { setCls(t); setSub(""); setTopic(""); }} />}</Field></div><div className="grid gap-4 sm:grid-cols-2"><div><Field label="Subject">{id => <select id={id} className="input" value={sub} onChange={e => { setSub(e.target.value); setTopic(""); }}><option value="">Choose a subject</option>{subjects.data?.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field>{cls === "uni" && <button className="link mt-2" onClick={() => setDialog("subject")}>Add a subject</button>}</div>
     {sub && <div><Field label="Topic">{id => <select id={id} className="input" value={topic} onChange={e => setTopic(e.target.value)}><option value="">Choose a topic</option>{detail.data?.topics.map(t => <option key={t._id} value={t._id}>{t.title}</option>)}</select>}</Field><button className="link mt-2" onClick={() => setDialog("topic")}>Add a topic</button></div>}</div>
     {topic ? <TopicEditor key={topic} id={topic} /> : <p className="mt-8 text-soft">Choose a topic to edit its notes, important questions, quiz and videos.</p>}
     <Dialog open={dialog === "subject"} close={() => setDialog(null)} title="Add a subject"><Form button="Add subject" run={async v => { const r = await api<{ id: string }>("/admin/subjects", { body: { ...v, semester: Number(v.semester) } }); await subjects.reload(); setSub(r.id); setTopic(""); setDialog(null); toast("Subject added. Now add its first topic."); }}><Text label="Name" name="name" required maxLength={80} /><Text label="One line about it" name="description" required maxLength={500} /><Field label="Semester">{id => <select id={id} name="semester" className="input">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => <option key={n} value={n}>{semesterName(n)}</option>)}</select>}</Field><div className="grid gap-4 sm:grid-cols-2"><Text label="Course code" name="code" maxLength={20} /><Text label="Credit hours" name="credits" maxLength={10} placeholder="3+1" /></div></Form></Dialog>

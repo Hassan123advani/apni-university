@@ -64,6 +64,7 @@
   .prose-notes { max-width: 68ch; font-size: 1.0625rem; line-height: 1.7; }
   .prose-notes > * + * { margin-top: 1em; }
   .prose-notes :is(h1, h2, h3, h4) { font-size: 1.1875rem; font-weight: 700; margin-top: 1.6em; }
+  .prose-notes h2 { font-size: 1.5rem; margin-top: 2em; } .prose-notes h2 + h3 { margin-top: 1em; } .prose-notes > :first-child { margin-top: 0; }
   .prose-notes ul { list-style: disc; padding-left: 1.4em; } .prose-notes ol { list-style: decimal; padding-left: 1.5em; } .prose-notes li + li { margin-top: .35em; }
   .prose-notes strong { color: var(--color-ink-deep); }
   .prose-notes a { color: var(--color-ink); text-decoration: underline; font-weight: 700; }

@@ -27,7 +27,7 @@ async function pay() { const s = await settings(); return { rate: Number(s.payRa
 const amount = (n, h, p) => p.rate && h.verified && !h.closed && !h.hidden && n >= p.min ? Math.floor(n * p.rate / 1000) : 0;
 
 r.get('/channels', async (q, res) => {
-  const s = str(q.query.q, 'Search', { max: 60, optional: true }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), x = { $regex: s, $options: 'i' }, f = { ...OPEN, ...(s && { $or: [{ name: x }, { teacher: x }] }), ...(typeof q.query.subject === 'string' && q.query.subject && { subjects: q.query.subject }) };
+  const s = str(q.query.q, 'Search', { max: 60, optional: true }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), x = { $regex: s, $options: 'i' }, f = { ...OPEN, ...(s && { $or: [{ name: x }, { teacher: x }] }), ...(typeof q.query.subject === 'string' && q.query.subject ? { subjects: q.query.subject } : /^[a-z]+-\d{1,2}$/.test(String(q.query.track || '')) ? { subjects: { $regex: `^${q.query.track}-` } } : {}) };
   const list = await c('channels').find(f).sort({ verified: -1, followers: -1 }).limit(60).toArray(), mine = new Set(q.user ? (await c('follows').find({ userId: q.user._id }).toArray()).map(y => y.channelId) : []);
   const feed = mine.size ? await withChannel(await c('posts').find({ channelId: { $in: [...mine] } }, { projection: card }).sort({ createdAt: -1 }).limit(9).toArray()) : [];
   res.json({ channels: list.map(h => view(h, mine.has(h._id))), feed });

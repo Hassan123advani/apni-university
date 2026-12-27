@@ -18,7 +18,7 @@ export async function connect() {
     const dbPath = process.env.LOCAL_DB_PATH || path.join(os.homedir(), '.campussaathi', 'db');
     mkdirSync(dbPath, { recursive: true });
     console.log('Local MongoDB start ho raha hai (pehli dafa download hoga)...');
-    local = await MongoMemoryServer.create({ binary: { version: '7.0.24' }, instance: { dbPath, storageEngine: 'wiredTiger' } });
+    local = await MongoMemoryServer.create({ binary: { version: '7.0.24' }, instance: { dbPath, storageEngine: 'wiredTiger', launchTimeout: 90000 } });
     uri = local.getUri();
   }
   client = new MongoClient(uri, { maxPoolSize: 20 });
@@ -35,7 +35,7 @@ async function indexes() {
     ix('logins', { expiresAt: 1 }, { expireAfterSeconds: 0 }), ix('logins', { userId: 1 }),
     ix('limits', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
     ix('codes', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
-    ix('topics', { subjectId: 1, order: 1 }), ix('topics', { title: 'text', notes: 'text' }, { weights: { title: 8 } }),
+    ix('topics', { subjectId: 1, order: 1 }), ix('topics', { track: 1 }), ix('subjects', { track: 1 }), ix('topics', { title: 'text', notes: 'text' }, { weights: { title: 8 } }),
     ix('videos', { topicId: 1 }), ix('videos', { subjectId: 1 }),
     ix('mcqs', { topicId: 1 }), ix('mcqs', { subjectId: 1 }),
     ix('quizzes', { userId: 1, finishedAt: -1 }), ix('progress', { userId: 1 }),

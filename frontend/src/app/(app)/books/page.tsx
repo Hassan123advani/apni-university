@@ -1,0 +1,12 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHead } from "@/components/ui";
+import { BOOKS, tracks } from "@/lib/courses";
+import { className, FAMILIES, FAMILY_IDS, readTrack } from "@/lib/study";
+export const metadata: Metadata = { title: "Textbooks", description: "Official textbooks of the Sindh, Punjab and Balochistan textbook boards for class 1 to 12, in English, Urdu and Sindhi. Free to read.", alternates: { canonical: "/books" } };
+export default function Page() {
+  return <><PageHead title="Textbooks">{BOOKS.length} official books for class 1 to 12, in English, Urdu and Sindhi. Choose your class.</PageHead>
+    <div className="grid gap-5">{FAMILY_IDS.map(f => { const n = BOOKS.filter(b => b.family === f).length, grades = tracks.map(readTrack).filter(t => t?.family === f && BOOKS.some(b => b.family === f && b.grades.includes(t.grade))).map(t => t!.grade).sort((a, b) => a - b);
+      return <section key={f} className="sheet p-5 sm:p-6"><h2>{FAMILIES[f].books === "PECTAA" ? "Punjab (PECTAA)" : FAMILIES[f].books}</h2>{n ? <><p className="mt-1 text-soft">{n} books</p><ul className="mt-4 flex flex-wrap gap-2">{grades.map(g => <li key={g}><Link href={`/classes/${f}-${g}#books`} className="flex min-h-11 items-center rounded-full border-[1.5px] border-[#8590ae] px-4 font-bold hover:border-ink hover:text-ink">{className(f, g)}</Link></li>)}</ul></>
+        : <p className="mt-1 max-w-[70ch] text-soft">{f === "akueb" ? "This board gives a syllabus and not one textbook. You find it inside each subject." : f === "cambridge" ? "These books are sold by publishers. Our chapters follow the official syllabus." : "No free official copies that we can open here."} <a className="link" href={FAMILIES[f].site} target="_blank" rel="noopener noreferrer">Official site</a></p>}</section>; })}</div></>;
+}

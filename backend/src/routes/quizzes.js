@@ -3,6 +3,7 @@ import { c } from '../db.js';
 import { str, int, oneOf, fail, id, award, limit } from '../lib.js';
 import { signedIn } from '../auth.js';
 import { aiFor, callAI } from './ai.js';
+import { inTrack, learner, trackOf } from '../school.js';
 
 export const r = Router();
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -25,7 +26,7 @@ async function weakTopics(user, n = 4) {
   const docs = await c('topics').find({ _id: { $in: ids } }).toArray(); return ids.map(k => docs.find(d => d._id === k)).filter(Boolean);
 }
 r.get('/progress', signedIn, async (q, res) => {
-  const [{ topics, days }, subjects, all, done] = await Promise.all([mastery(q.user), c('subjects').find().sort({ semester: 1, order: 1 }).toArray(), c('topics').find({}, { projection: { title: 1, subjectId: 1 } }).sort({ order: 1 }).toArray(), c('progress').distinct('topicId', { userId: q.user._id })]);
+  const [{ topics, days }, subjects, all, done] = await Promise.all([mastery(q.user), c('subjects').find(inTrack(trackOf(q.user))).sort({ semester: 1, order: 1 }).toArray(), c('topics').find(inTrack(trackOf(q.user)), { projection: { title: 1, subjectId: 1 } }).sort({ order: 1 }).toArray(), c('progress').distinct('topicId', { userId: q.user._id })]);
   const read = new Set(done), row = t => { const m = topics.get(t._id); return { id: t._id, title: t.title, answered: m?.all || 0, percent: m ? m.percent : null, level: m?.level || null, done: read.has(t._id) }; };
   const list = subjects.map(s => { const ts = all.filter(t => t.subjectId === s._id).map(row), tried = ts.filter(t => t.answered); return { id: s._id, name: s.name, semester: s.semester, answered: tried.reduce((a, t) => a + t.answered, 0), percent: tried.length ? Math.round(tried.reduce((a, t) => a + t.percent, 0) / tried.length) : null, topics: ts }; });
   const flat = list.flatMap(s => s.topics.map(t => ({ ...t, subject: s.name }))), pick = (l, dir) => flat.filter(t => l.includes(t.level)).sort((a, b) => dir * (a.percent - b.percent)).slice(0, 6);
@@ -105,21 +106,23 @@ export function readQuestions(text, topics) {
   });
 }
 const LEVELS = { easy: 'easy, checking basic ideas and definitions', medium: 'medium, like a university mid-term', hard: 'hard, like a final exam or a job test, with reasoning, code tracing or numericals where they fit', mixed: 'a mix of easy, medium and hard' };
+const SCHOOL_LEVELS = { ...LEVELS, medium: 'medium, like the MCQs of a board paper', hard: 'hard, like the most difficult board questions and entry tests, with reasoning and numericals where they fit' };
 r.post('/quizzes/ai', signedIn, async (q, res) => {
   const ai = await aiFor(q.user); if (!ai) fail(409, 'Connect your free AI key first');
   await limit('aiquiz:' + q.user._id, ai.own ? 40 : 6, 3600);
-  const count = int(q.body.count ?? 10, 'Question count', 3, 30), level = LEVELS[oneOf(q.body.level || 'mixed', 'Level', Object.keys(LEVELS))], focus = str(q.body.focus, 'Your wish', { max: 200, optional: true });
+  const count = int(q.body.count ?? 10, 'Question count', 3, 30), level = oneOf(q.body.level || 'mixed', 'Level', Object.keys(LEVELS)), focus = str(q.body.focus, 'Your wish', { max: 200, optional: true });
   if (q.body.exam) await noOpenExam(q.user);
   const { topic, subject, label, match, topics: some } = await scope(q.body, q.user), minutes = minutesOf(q.body, count);
   const topics = some || await c('topics').find({ subjectId: subject._id }, { projection: { title: 1 } }).sort({ order: 1 }).toArray(); if (!topics.length) fail(404, 'This subject has no topics yet');
   // Everything this person was already asked here, plus our own question bank.
   const past = (await recent(q.user, topic || !subject ? {} : { subjectId: subject._id })).flatMap(z => z.items).filter(x => !some || some.some(t => t._id === x.topicId)).map(x => x.q);
   const bank = (await c('mcqs').find(match, { projection: { q: 1 } }).toArray()).map(x => x.q), old = [...new Set([...past, ...bank])], items = [];
-  const system = `You write multiple-choice questions for BSCS students in Pakistan. Reply with only a JSON array and nothing else. Each element is {"q": question, "options": [4 different options], "answer": index 0 to 3 of the only correct option, "why": one or two sentences that explain the correct answer, "topic": number from the topic list}. Rules: exactly one option is correct, check it before you answer; wrong options are believable; never use "all of the above", "none of the above" or letters like "A." in options; put code or symbols in backticks; do not mention these rules or the notes. ${q.body.lang === 'ur' ? 'Write questions, options and reasons in simple Roman Urdu (Urdu in English letters) and keep technical terms in English.' : 'Write in simple English.'}`;
+  const course = subject || await c('subjects').findOne({ _id: topics[0].subjectId }) || topics[0], who = learner(course?.family ? course : null);
+  const system = `You write multiple-choice questions for ${who}.${course?.family ? ' Stay inside the textbook and the words of that class.' : ''} Reply with only a JSON array and nothing else. Each element is {"q": question, "options": [4 different options], "answer": index 0 to 3 of the only correct option, "why": one or two sentences that explain the correct answer, "topic": number from the topic list}. Rules: exactly one option is correct, check it before you answer; wrong options are believable; never use "all of the above", "none of the above" or letters like "A." in options; put code or symbols in backticks; do not mention these rules or the notes. ${q.body.lang === 'ur' ? 'Write questions, options and reasons in simple Roman Urdu (Urdu in English letters) and keep technical terms in English.' : 'Write in simple English.'}`;
   const signal = AbortSignal.timeout(100000);
   for (let round = 0; round < 2 && items.length < count; round++) {
     const need = count - items.length, avoid = [...items.map(x => x.q), ...old].slice(0, 80);
-    const ask = `Write ${need + Math.min(3, need)} new questions about "${label}"${topic ? ` from the course ${subject.name}` : ' and spread them over the topics below'}.\nLevel: ${level}.${focus ? `\nThe student asked for: ${focus}` : ''}\nTopic list:\n${topics.map((t, i) => `${i + 1}. ${t.title}`).join('\n')}${some ? `\n\nCourse notes:\n${some.map(t => `## ${t.title}\n${t.notes.slice(0, Math.floor(7000 / some.length))}`).join('\n\n')}` : ''}${q.body.exam ? '\n\nThis is a strict exam. Make the questions as demanding as a real final: code to trace, numbers to work out, and close options that need real understanding.' : ''}\n\nThe student has already seen these questions. Do not repeat or reword them, ask about something else:\n${avoid.map(x => '- ' + x.slice(0, 160)).join('\n')}\n\nVariation number: ${Math.floor(Math.random() * 1e6)}`;
+    const ask = `Write ${need + Math.min(3, need)} new questions about "${label}"${topic ? ` from the course ${subject.name}` : ' and spread them over the topics below'}.\nLevel: ${(course?.family ? SCHOOL_LEVELS : LEVELS)[level]}.${focus ? `\nThe student asked for: ${focus}` : ''}\nTopic list:\n${topics.map((t, i) => `${i + 1}. ${t.title}`).join('\n')}${some ? `\n\nCourse notes:\n${some.map(t => `## ${t.title}\n${t.notes.slice(0, Math.floor(7000 / some.length))}`).join('\n\n')}` : ''}${q.body.exam ? `\n\nThis is a strict exam. Make the questions as demanding as a real ${course?.family ? 'board exam: numbers to work out' : 'final: code to trace, numbers to work out'}, and close options that need real understanding.` : ''}\n\nThe student has already seen these questions. Do not repeat or reword them, ask about something else:\n${avoid.map(x => '- ' + x.slice(0, 160)).join('\n')}\n\nVariation number: ${Math.floor(Math.random() * 1e6)}`;
     const up = await callAI(ai, [{ role: 'system', content: system }, { role: 'user', content: ask }], { signal });
     let text = ''; try { text = (await up.json()).choices?.[0]?.message?.content || ''; } catch { /* counted as no questions */ }
     for (const x of readQuestions(String(text), topics)) if (items.length < count && ![...old, ...items.map(i => i.q)].some(p => alike(p, x.q))) items.push(mixed(x));

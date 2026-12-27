@@ -5,7 +5,7 @@ import { str, oneOf, int, fail, id, limit, settings, sign, verify, kick } from '
 import { login, selfUser } from '../auth.js';
 import { PROD, FRONTEND_URLS } from '../config.js';
 import { googleToken } from '../meet.js';
-import { allowedEmail } from './auth.js';
+import { allowedEmail, placeOf } from './auth.js';
 
 // "Continue with Google". Google confirms the email, so no password or code is needed.
 export const r = Router();
@@ -47,7 +47,7 @@ r.post('/auth/google/finish', async (q, res) => {
   const n = verify(q.cookies.hj_new), b = q.body; if (!n?.gnew) fail(400, 'This took too long. Continue with Google again.');
   await limit('signup:' + q.ip, 300, 3600); allowedEmail(n.gnew, await settings());
   const role = oneOf(b.role, 'Account', ['student', 'teacher']);
-  const user = { _id: id(), name: str(b.name, 'Name', { min: 2, max: 60 }), email: n.gnew, role, mentor: role === 'teacher', university: str(b.university, 'University', { max: 120 }), semester: role === 'teacher' ? 8 : int(b.semester, 'Semester', 1, 8), bio: '', skills: '', points: 0, streak: 0, verified: true, createdAt: new Date() };
+  const user = { _id: id(), name: str(b.name, 'Name', { min: 2, max: 60 }), email: n.gnew, role, mentor: role === 'teacher', ...placeOf(b, role), bio: '', skills: '', points: 0, streak: 0, verified: true, createdAt: new Date() };
   try { await c('users').insertOne(user); } catch (e) { if (e.code === 11000) fail(409, 'This email already has an account. Log in instead.'); throw e; }
   res.clearCookie('hj_new', cookie); await login(res, user._id); res.json({ user: selfUser(user) });
 });

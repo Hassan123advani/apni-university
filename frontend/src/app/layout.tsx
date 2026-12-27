@@ -8,9 +8,9 @@ const heading = Red_Hat_Display({ variable: "--font-heading", subsets: ["latin"]
 const urdu = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["700"], preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "Apni University: the whole BSCS degree in one place", template: "%s | Apni University" },
-  description: "Free notes, videos, important questions, quizzes, coding labs, an AI tutor and seniors who help, for every BSCS subject.",
-  metadataBase: new URL("https://apni-university.vercel.app"), openGraph: { title: "Apni University", description: "The whole BSCS degree in one place: notes, videos, AI quizzes, exams and coding labs.", images: ["/img/share.jpg"] },
+  title: { default: "Apni University: school, college and BSCS in one place", template: "%s | Apni University" },
+  description: "Free notes, official textbooks, important questions, AI quizzes, exams and an AI tutor for every board of Pakistan, class 1 to 12, O and A Level, and the whole BSCS degree.",
+  metadataBase: new URL("https://apni-university.vercel.app"), openGraph: { title: "Apni University", description: "School, college and BSCS in one place: notes, textbooks, AI quizzes, exams and an AI tutor for every board of Pakistan.", images: ["/img/share.jpg"] },
   applicationName: "Apni University", appleWebApp: { capable: true, title: "Apni University" },
 };
 export const viewport: Viewport = { themeColor: "#0c1533", width: "device-width", initialScale: 1 };

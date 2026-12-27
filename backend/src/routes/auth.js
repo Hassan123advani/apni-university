@@ -4,10 +4,15 @@ import { c } from '../db.js';
 import { str, oneOf, int, fail, id, sha, limit, hashPassword, checkPassword, settings, sendEmail, sign, kick } from '../lib.js';
 import { removeUser } from './channels.js';
 import { login, logout, signedIn, selfUser, publicUser } from '../auth.js';
+import { studies } from '../school.js';
+import { card, isPupil, social, trusted, trustedIds } from '../safety.js';
 
 export const r = Router();
 const mail = v => { const e = str(v, 'Email', { max: 200 }).toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : fail(400, 'Enter a valid email address'); };
 const pass = v => typeof v === 'string' && v.length >= 8 && v.length <= 200 ? v : fail(400, 'Password must be at least 8 characters');
+
+/** Where the person teaches or studies. A teacher writes one line, a learner chooses school, college or university. */
+export const placeOf = (b, role) => role === 'teacher' ? { level: 'university', university: str(b.university, 'Where you teach', { max: 120 }), semester: 8, grade: null, board: null, family: null, group: null } : studies(b, { str, int, oneOf });
 
 export function allowedEmail(email, s) {
   const domains = s.emailDomains.split(',').map(x => x.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
@@ -40,8 +45,7 @@ r.post('/signup', async (q, res) => {
   const b = q.body, email = mail(b.email), password = pass(b.password), s = await settings();
   allowedEmail(email, s);
   const role = oneOf(b.role, 'Role', ['student', 'senior', 'teacher']);
-  const user = { _id: id(), name: str(b.name, 'Name', { max: 60, min: 2 }), email, role, mentor: role !== 'student', university: str(b.university, 'University', { max: 120 }),
-    semester: role === 'teacher' ? 8 : int(b.semester, 'Semester', 1, 8), bio: '', skills: '', points: 0, streak: 0, createdAt: new Date() };
+  const user = { _id: id(), name: str(b.name, 'Name', { max: 60, min: 2 }), email, role, mentor: role !== 'student', ...placeOf(b, role), bio: '', skills: '', points: 0, streak: 0, createdAt: new Date() };
   if (s.brevoKey && s.emailFrom) { await useCode(email, 'signup', b.code); user.verified = true; }
   user.pass = await hashPassword(password);
   try { await c('users').insertOne(user); } catch (e) { if (e.code === 11000) fail(409, 'An account with this email already exists. Log in instead.'); throw e; }
@@ -76,7 +80,7 @@ r.post('/reset', async (q, res) => {
 r.get('/me', (q, res) => res.json({ user: q.user ? selfUser(q.user) : null }));
 r.get('/socket-token', signedIn, (q, res) => res.json({ token: sign({ socket: q.user._id }, 60000) }));
 r.patch('/me', signedIn, async (q, res) => {
-  const b = q.body, set = { name: str(b.name, 'Name', { min: 2, max: 60 }), university: str(b.university, 'University', { max: 120 }), semester: int(b.semester, 'Semester', 1, 8),
+  const b = q.body, set = { name: str(b.name, 'Name', { min: 2, max: 60 }), ...placeOf(b, q.user.role),
     bio: str(b.bio, 'About you', { max: 500, optional: true }), skills: str(b.skills, 'Skills', { max: 200, optional: true }), mentor: b.mentor === true };
   if (!['admin', 'teacher'].includes(q.user.role)) set.role = set.mentor ? 'senior' : 'student';
   res.json({ user: selfUser(await c('users').findOneAndUpdate({ _id: q.user._id }, { $set: set }, { returnDocument: 'after' })) });
@@ -95,8 +99,10 @@ r.post('/me/delete', signedIn, async (q, res) => {
   if (q.user.role === 'admin' && await c('users').countDocuments({ role: 'admin' }) < 2) fail(400, 'You are the only admin. Make someone else an admin first.');
   await removeUser(q.user); kick(q.user._id); await logout(q, res); res.json({ ok: true });
 });
-r.get('/users', signedIn, async (q, res) => {
+r.get('/users', social, async (q, res) => {
   const s = str(q.query.q, 'Search', { max: 60, optional: true }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const f = { _id: { $ne: q.user._id }, banned: { $ne: true }, ...(s && { name: { $regex: s, $options: 'i' } }), ...(q.query.mentors && { mentor: true }) };
-  res.json({ users: (await c('users').find(f).sort({ points: -1 }).limit(30).toArray()).map(publicUser) });
+  // A pupil finds only trusted adults. Children are never in a list, and pupils only in the list of a trusted adult.
+  if (isPupil(q.user)) f._id = { $in: (await trustedIds()).filter(x => x !== q.user._id) }; else f.$or = [{ grade: { $gte: await trusted(q.user) ? 9 : 11 } }, { grade: null }];
+  res.json({ users: (await c('users').find(f).sort({ points: -1 }).limit(30).toArray()).map(card) });
 });

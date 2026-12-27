@@ -1,6 +1,6 @@
 # Apni University (اپنی یونیورسٹی)
 
-The whole BSCS degree in one place: notes, video lectures, important questions, quizzes, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
+School, college and the whole BSCS degree in one place: notes, official textbooks, video lectures, important questions, quizzes, exams, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
 
 Website: https://apni-university.vercel.app
 
@@ -10,7 +10,9 @@ Website: https://apni-university.vercel.app
 
 | Part | What it does |
 |---|---|
-| Subjects | 26 courses, 95 topics, each with notes, important questions with model answers, a quiz and (for 87 topics) video lectures |
+| School and college | Class 9 to 12 for every board of Pakistan (Sindh, Punjab, Federal, KP, Balochistan, Aga Khan) and Cambridge O and A Level: 126 books, 1,420 chapters in the order of each board, with notes, important questions and quizzes. Each student sees the class, board and group chosen at sign-up |
+| Textbooks | 588 official books of the Sindh, Punjab and Balochistan boards for class 1 to 12, and 395 official syllabi and model papers. The site keeps only the links of the boards, never a copy |
+| University | 26 BSCS courses, 95 topics, each with notes, important questions with model answers, a quiz and (for 87 topics) video lectures |
 | 3D video lessons | One animated lesson for each of the 95 topics, with a recorded voice and captions in Urdu and English. They run inside the website ([how they are made](tools/lessons/README.md)) |
 | Quizzes | 475 MCQs with a reason for every answer, mixed on each try, timed, marked on the server |
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
@@ -22,6 +24,7 @@ Website: https://apni-university.vercel.app
 | Live sessions | Open workshops with limited seats |
 | Hackathons | Solo or team, team code, submission, judging, ranking |
 | Chat | Groups and private chat with text, photos and voice notes, reporting and moderation |
+| Child safety | Class 1 to 8 have no chat, mentors or live sessions. Class 9 and 10 can talk in private only with teachers that an admin has verified. Others never see their full name or school (`backend/src/safety.js`) |
 | Admin | Content editor, videos, quiz questions, people, reports and keys |
 
 ## Run it on your computer
@@ -38,6 +41,7 @@ Then open http://localhost:3000. The admin email and password are in `backend/.e
 
 - `backend/`: Express 5, Socket.io and MongoDB. Routes are in `src/routes`, tests in `test`.
 - `backend/content/`: all notes, questions, labs and videos as plain files. They load into the database when they change.
+- `backend/content/school/`: chapters of every board (`syllabus.txt`), notes in small pieces that the chapters share (`notes/`), boards, and links to books and papers. `scripts/build_books.py` and `scripts/build_papers.py` collect the links again each year.
 - `frontend/`: Next.js 16 and Tailwind CSS 4. Pages are in `src/views`, shared parts in `src/components`.
 
 The browser calls `/api` on the website, which passes it to the backend, so the login cookie stays first-party. Live chat connects to the backend directly.

@@ -1,0 +1,486 @@
+{
+ "families": {
+  "sindh": {
+   "name": "Sindh Board",
+   "books": "Sindh Textbook Board",
+   "site": "https://ebooks.stbb.edu.pk/",
+   "note": "All boards of Sindh use the books of the Sindh Textbook Board."
+  },
+  "akueb": {
+   "name": "Aga Khan Board",
+   "books": "AKU-EB syllabus",
+   "site": "https://examinationboard.aku.edu/learning-materials",
+   "note": "The chapters and marks come from the syllabus of the Aga Khan University Examination Board for the exams of 2027."
+  },
+  "punjab": {
+   "name": "Punjab Board",
+   "books": "PECTAA",
+   "site": "https://pectaa.edu.pk/curriculum-compliance/",
+   "note": "All boards of Punjab use the books of PECTAA, the former Punjab Textbook Board."
+  },
+  "federal": {
+   "name": "Federal Board",
+   "books": "National Book Foundation",
+   "site": "https://www.nbf.org.pk/",
+   "note": "The Federal Board, Azad Kashmir and Gilgit-Baltistan follow the National Curriculum."
+  },
+  "kp": {
+   "name": "KP Board",
+   "books": "Khyber Pakhtunkhwa Textbook Board",
+   "site": "https://tbb.kp.gov.pk/",
+   "note": "These are the chapters of the present books. A new curriculum starts in 2027."
+  },
+  "balochistan": {
+   "name": "Balochistan Board",
+   "books": "Balochistan Textbook Board",
+   "site": "https://btbb.com.pk/books.php?type=ebook",
+   "note": "The books of the Balochistan Textbook Board, Quetta."
+  },
+  "cambridge": {
+   "name": "Cambridge",
+   "books": "Cambridge syllabus",
+   "site": "https://www.cambridgeinternational.org/programmes-and-qualifications/",
+   "note": "O Level, IGCSE and A Level, in the order of the Cambridge syllabus."
+  }
+ },
+ "groups": {
+  "bio": "Science with Biology",
+  "computer": "Science with Computer",
+  "arts": "General (Arts)",
+  "medical": "Pre-Medical",
+  "engineering": "Pre-Engineering",
+  "ics": "Computer Science (ICS)",
+  "commerce": "Commerce",
+  "humanities": "Humanities (Arts)"
+ },
+ "boards": [
+  {
+   "id": "bsek",
+   "name": "Board of Secondary Education, Karachi",
+   "short": "Karachi Board (Matric)",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    9,
+    10
+   ],
+   "site": "https://bsek.edu.pk/"
+  },
+  {
+   "id": "biek",
+   "name": "Board of Intermediate Education, Karachi",
+   "short": "Karachi Board (Inter)",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    11,
+    12
+   ],
+   "site": "https://biek.edu.pk/"
+  },
+  {
+   "id": "hyderabad",
+   "name": "BISE Hyderabad",
+   "short": "Hyderabad Board",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://biseh.edu.pk/"
+  },
+  {
+   "id": "sukkur",
+   "name": "BISE Sukkur",
+   "short": "Sukkur Board",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisesuksindh.edu.pk/"
+  },
+  {
+   "id": "larkana",
+   "name": "BISE Larkana",
+   "short": "Larkana Board",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://biselrk.com/"
+  },
+  {
+   "id": "mirpurkhas",
+   "name": "BISE Mirpurkhas",
+   "short": "Mirpurkhas Board",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisempk.edu.pk/"
+  },
+  {
+   "id": "sba",
+   "name": "BISE Shaheed Benazirabad",
+   "short": "Shaheed Benazirabad Board",
+   "area": "Sindh",
+   "family": "sindh",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisesba.edu.pk/"
+  },
+  {
+   "id": "akueb",
+   "name": "Aga Khan University Examination Board",
+   "short": "Aga Khan Board",
+   "area": "Private and international",
+   "family": "akueb",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://examinationboard.aku.edu/"
+  },
+  {
+   "id": "zueb",
+   "name": "Ziauddin University Examination Board",
+   "short": "Ziauddin Board",
+   "area": "Private and international",
+   "family": "sindh",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://zueb.edu.pk/"
+  },
+  {
+   "id": "cambridge",
+   "name": "Cambridge International (O Level, IGCSE, A Level)",
+   "short": "Cambridge",
+   "area": "Private and international",
+   "family": "cambridge",
+   "classes": [
+    10,
+    12
+   ],
+   "site": "https://www.cambridgeinternational.org/"
+  },
+  {
+   "id": "fbise",
+   "name": "Federal Board, Islamabad (FBISE)",
+   "short": "Federal Board",
+   "area": "Federal, Azad Kashmir and Gilgit-Baltistan",
+   "family": "federal",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://www.fbise.edu.pk/"
+  },
+  {
+   "id": "ajk",
+   "name": "AJK BISE Mirpur",
+   "short": "Azad Kashmir Board",
+   "area": "Federal, Azad Kashmir and Gilgit-Baltistan",
+   "family": "federal",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://ajkbise.net/"
+  },
+  {
+   "id": "kiu",
+   "name": "Karakoram International University Examination Board",
+   "short": "Gilgit-Baltistan Board",
+   "area": "Federal, Azad Kashmir and Gilgit-Baltistan",
+   "family": "federal",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://www.kiu.edu.pk/"
+  },
+  {
+   "id": "lahore",
+   "name": "BISE Lahore",
+   "short": "Lahore Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://www.biselahore.com/"
+  },
+  {
+   "id": "gujranwala",
+   "name": "BISE Gujranwala",
+   "short": "Gujranwala Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisegrw.edu.pk/"
+  },
+  {
+   "id": "faisalabad",
+   "name": "BISE Faisalabad",
+   "short": "Faisalabad Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisefsd.edu.pk/"
+  },
+  {
+   "id": "multan",
+   "name": "BISE Multan",
+   "short": "Multan Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://web.bisemultan.edu.pk/"
+  },
+  {
+   "id": "rawalpindi",
+   "name": "BISE Rawalpindi",
+   "short": "Rawalpindi Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://biserawalpindi.edu.pk/"
+  },
+  {
+   "id": "sargodha",
+   "name": "BISE Sargodha",
+   "short": "Sargodha Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisesargodha.edu.pk/"
+  },
+  {
+   "id": "sahiwal",
+   "name": "BISE Sahiwal",
+   "short": "Sahiwal Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisesahiwal.edu.pk/"
+  },
+  {
+   "id": "bahawalpur",
+   "name": "BISE Bahawalpur",
+   "short": "Bahawalpur Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisebwp.edu.pk/"
+  },
+  {
+   "id": "dgkhan",
+   "name": "BISE Dera Ghazi Khan",
+   "short": "Dera Ghazi Khan Board",
+   "area": "Punjab",
+   "family": "punjab",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisedgkhan.edu.pk/"
+  },
+  {
+   "id": "peshawar",
+   "name": "BISE Peshawar",
+   "short": "Peshawar Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisep.edu.pk/"
+  },
+  {
+   "id": "mardan",
+   "name": "BISE Mardan",
+   "short": "Mardan Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://web.bisemdn.edu.pk/"
+  },
+  {
+   "id": "abbottabad",
+   "name": "BISE Abbottabad",
+   "short": "Abbottabad Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://biseatd.edu.pk/"
+  },
+  {
+   "id": "swat",
+   "name": "BISE Swat",
+   "short": "Swat Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisess.edu.pk/"
+  },
+  {
+   "id": "kohat",
+   "name": "BISE Kohat",
+   "short": "Kohat Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisekt.edu.pk/"
+  },
+  {
+   "id": "bannu",
+   "name": "BISE Bannu",
+   "short": "Bannu Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://biseb.edu.pk/"
+  },
+  {
+   "id": "malakand",
+   "name": "BISE Malakand",
+   "short": "Malakand Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisemalakand.edu.pk/"
+  },
+  {
+   "id": "dikhan",
+   "name": "BISE Dera Ismail Khan",
+   "short": "Dera Ismail Khan Board",
+   "area": "Khyber Pakhtunkhwa",
+   "family": "kp",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bisedik.edu.pk/"
+  },
+  {
+   "id": "quetta",
+   "name": "Balochistan Board of Intermediate and Secondary Education, Quetta",
+   "short": "Balochistan Board",
+   "area": "Balochistan",
+   "family": "balochistan",
+   "classes": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "site": "https://bbiseqta.edu.pk/"
+  }
+ ]
+}
