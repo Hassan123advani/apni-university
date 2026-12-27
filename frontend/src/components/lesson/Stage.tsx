@@ -40,7 +40,7 @@ function Block({ at, size = [1.2, 1.2, .5], text, sub, tone = "deep", lit, show 
     m.current.color.lerp(color, k); m.current.emissive.lerp(color, k); m.current.emissiveIntensity += ((lit ? .55 : .12) - m.current.emissiveIntensity) * k;
   });
   const dark = !lit && ["warm", "pale", "good"].includes(tone);
-  return <group ref={g}><mesh geometry={box(...size)}><meshStandardMaterial ref={m} color={color} roughness={.34} metalness={.18} /></mesh>
+  return <group ref={g}><mesh geometry={box(...size)}><meshStandardMaterial ref={m} color={color} roughness={lit ? .62 : .34} metalness={.18} /></mesh>
     {text !== undefined && <Label key={"t" + text} text={text} at={[0, sub ? size[1] * .13 : 0, size[2] / 2 + .02]} size={textSize} width={size[0] * .88} fit={size[1] * (sub ? .5 : .82)} mono={mono} color={dark ? "#0c1533" : "#ffffff"} />}
     {sub && <Label text={sub} at={[0, -size[1] * .29, size[2] / 2 + .02]} size={textSize * .62} width={size[0] * .88} fit={size[1] * .36} color={dark ? "#26345f" : "#c9d4fb"} />}</group>;
 }
@@ -48,7 +48,7 @@ function Block({ at, size = [1.2, 1.2, .5], text, sub, tone = "deep", lit, show 
 function Pipe({ a, b, on, flow, back, label, arrow = true, show = true, bend = 0 }: { a: P3; b: P3; on?: boolean; flow?: boolean; back?: boolean; label?: string; arrow?: boolean; show?: boolean; bend?: number }) {
   const { curve, tip, turn, mid, off } = useMemo(() => {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), dir = B.clone().sub(A), side = new THREE.Vector3(-dir.y, dir.x, 0).normalize().multiplyScalar(bend), m = A.clone().add(B).multiplyScalar(.5).add(side), curve = new THREE.QuadraticBezierCurve3(A, m, B), tan = curve.getTangent(1);
-    const n = new THREE.Vector3(-dir.y, dir.x, 0).normalize(); if (!bend && (n.y < -.01 || (Math.abs(n.y) < .01 && n.x < 0))) n.negate(); /* on a bent pipe the label stays outside the bend */ const k = .24 + Math.max(.3, (label || "").length * .068) * Math.abs(n.x); return { off: [n.x * k, n.y * k], curve, tip: B, turn: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan), mid: curve.getPoint(.5) };
+    const n = new THREE.Vector3(-dir.y, dir.x, 0).normalize(); if (!bend && (n.y < -.01 || (Math.abs(n.y) < .01 && n.x < 0))) n.negate(); /* on a bent pipe the label stays outside the bend */ const k = .24 + Math.max(.3, (label || "").length * .068) * Math.abs(n.x); const low = bend || Math.abs(n.x) < .35 ? n.y * k : n.y * k * (1 - .55 * Math.min(1, (Math.abs(n.x) - .35) / .35)); return { off: [Math.abs(n.x) < .35 ? n.x * k : (k - n.y * low) / n.x, low], curve, tip: B, turn: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan), mid: curve.getPoint(.5) };
   }, [a, b, bend, label]);
   const geo = useMemo(() => new THREE.TubeGeometry(curve, bend ? 20 : 2, .035, 6), [curve, bend]), balls = useRef<THREE.Group>(null), g = useRef<THREE.Group>(null), color = on || flow ? WARM : "#6f84cf"; useEffect(() => () => geo.dispose(), [geo]);
   useFrame(s => { if (g.current) g.current.visible = show; balls.current?.children.forEach((c, i) => { const p = (s.clock.elapsedTime * .55 + i / 3) % 1; curve.getPoint(back ? 1 - p : p, c.position); }); });
@@ -90,8 +90,8 @@ function Stack({ s, past, cur }: Props) {
   const items: string[][] = (s.layers as string[] || []).map(x => x.split("~")); for (const p of past) { for (let i = 0; i < Number(p.pop || 0); i++) items.pop(); for (const x of list(p.push)) items.push(x.split("~")); }
   const total = Math.max(items.length, (s.room as number) || 0, 1), h = Math.min(.86, 4.4 / total - .07), hi = list(cur.hi), upTo = latest(past, "upto", 99), w = (s.w as number) || 4.8;
   const notes = [...list(s.layers), ...(s.steps || []).flatMap(p => list(p.push))].map(x => (x.split("~")[1] || "").length), side = Math.min(3.6, Math.max(0, ...notes) * .15); // room for the notes beside the stack, so that both stay in the middle together
-  return <group rotation={[.1, -.32, 0]} position={[side ? -(side + .3) / 2 : 0, 0, 0]}>{items.map(([t, sub], i) => <Block key={i + t} at={[0, -2.25 + h / 2 + i * (h + .07), 0]} size={[w, h, 1.7]} text={t} tone={["deep", "#24408f", "#2a4aa6"][i % 3]} lit={hi.includes(String(i)) || (hi.includes("top") && i === items.length - 1)} show={i < upTo} delay={i * .1} textSize={Math.min(.34, h * .5)} />)}
-    {items.map(([, sub], i) => sub && i < upTo && <Label key={i + sub} text={sub} at={[w / 2 + .3, -2.25 + h / 2 + i * (h + .07), .8]} size={.26} left width={3.6} color={hi.includes(String(i)) ? WARM : "#c9d4fb"} />)}</group>;
+  return <group rotation={[.1, -.32, 0]} position={[side ? -(side + .75) / 2 : 0, 0, 0]}>{!items.length && <><mesh geometry={box(w, .12, 1.7, .05)} position={[0, -2.25, 0]}><meshStandardMaterial color="#2a4aa6" roughness={.5} /></mesh><Label key="empty" text="empty" at={[0, -1.05, .8]} size={.42} color="#c9d4fb" /></>}{items.map(([t, sub], i) => <Block key={i + t} at={[0, -2.25 + h / 2 + i * (h + .07), 0]} size={[w, h, 1.7]} text={t} tone={["deep", "#24408f", "#2a4aa6"][i % 3]} lit={hi.includes(String(i)) || (hi.includes("top") && i === items.length - 1)} show={i < upTo} delay={i * .1} textSize={Math.min(.34, h * .5)} />)}
+    {items.map(([, sub], i) => sub && i < upTo && <Label key={i + sub} text={sub} at={[w / 2 + .75, -2.25 + h / 2 + i * (h + .07), .8]} size={.26} left width={3.6} color={hi.includes(String(i)) ? WARM : "#c9d4fb"} />)}</group>;
 }
 /** A code screen. Steps: line (numbers to light up), out (text printed), vars. */
 function Code({ s, past, cur }: Props) {
@@ -134,7 +134,7 @@ function Plot({ s, past, cur }: Props) {
     {fns.slice(0, shown).map((f, i) => <Curve key={i} pts={Array.from({ length: 121 }, (_, j) => x0 + (x1 - x0) * j / 120).filter(x => inside(f(x))).map(x => [X(x), Y(f(x)), .08] as P3)} color={tones[i]} />)}
     {names?.slice(0, shown).map((n, i) => <Label key={n} text={n} at={[-3.3, 2.65 - i * .38, .3]} left size={.29} color={tones[i]} width={5} />)}
     {pt !== undefined && <mesh position={[X(pt), Y(fns[(cur.of as number) || 0](pt)), .2]}><sphereGeometry args={[.17, 20, 14]} /><meshStandardMaterial color="#fff" emissive={WARM} emissiveIntensity={.8} /></mesh>}
-    {tan !== undefined && (() => { const m = slope(tan), k = (x1 - x0) * .2, f = fns[0](tan); return <Pipe a={[X(tan - k), Y(f - m * k), .15]} b={[X(tan + k), Y(f + m * k), .15]} on arrow={false} />; })()}</group>;
+    {tan !== undefined && (() => { const m = slope(tan), k = Math.min((x1 - x0) * .2, (y1 - y0) * .26 / Math.max(.001, Math.abs(m))), f = fns[0](tan); return <Pipe a={[X(tan - k), Y(f - m * k), .15]} b={[X(tan + k), Y(f + m * k), .15]} on arrow={false} />; })()}</group>;
 }
 function Curve({ pts, color }: { pts: P3[]; color: string }) {
   const key = JSON.stringify(pts), geo = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3((JSON.parse(key) as P3[]).map(p => new THREE.Vector3(...p))), 240, .055, 8), [key]), grown = useRef(0), total = geo.index!.count; useEffect(() => () => geo.dispose(), [geo]);
@@ -157,7 +157,7 @@ function Time({ s, past, cur }: Props) {
 /** One large thing to remember. big, small, and an optional tone. Steps can change them. */
 function Big({ s, past }: Props) {
   const big = latest(past, "big", s.big as string), small = latest(past, "small", (s.small as string) || ""), g = useRef<THREE.Group>(null); useFrame((st, d) => { if (g.current) { g.current.rotation.x += d * .25; g.current.rotation.y += d * .35; } });
-  return <><group ref={g} position={[0, .3, -3]}><mesh><torusKnotGeometry args={[2.6, .1, 160, 8, 2, 3]} /><meshStandardMaterial color={INK} emissive={INK} emissiveIntensity={.35} /></mesh></group><Label key={big} text={big} at={[0, .45, .6]} size={.95} width={10} fit={2.4} color="#fff" /><Label key={small} text={small} at={[0, -1.35, .6]} size={.42} width={9.4} fit={1.5} color={WARM} /></>;
+  return <><group ref={g} position={[0, .3, -3]}><mesh><torusKnotGeometry args={[2.6, .1, 160, 8, 2, 3]} /><meshStandardMaterial color="#1e3190" emissive="#1e3190" emissiveIntensity={.12} /></mesh></group><Label key={big} text={big} at={[0, .45, .6]} size={.95} width={10} fit={2.4} color="#fff" /><Label key={small} text={small} at={[0, -1.35, .6]} size={.42} width={9.4} fit={1.5} color={WARM} /></>;
 }
 /** A picture standing in the room, with name tags. tags: "text~x~y" from -1 to 1. Each step shows one more tag. */
 function Picture({ s, step, pic }: Props & { pic: string }) {

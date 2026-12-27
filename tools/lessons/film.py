@@ -83,15 +83,7 @@ def papers(job, out, voices):
     keep_file(base + '.txt', lambda f: open(f, 'w', encoding='utf8').write(text))
     if not os.path.exists(base + '.jpg') or os.path.getmtime(base + '.jpg') < os.path.getmtime(job['path']): subprocess.run([FFMPEG, '-hide_banner', '-loglevel', 'error', '-y', '-i', job['path'], '-frames:v', '1', '-vf', 'scale=1280:720:flags=lanczos', '-q:v', '3', base + '.jpg'], check=True)
 
-CLEARER = {  # small things that a large picture shows: the knot behind a formula is darker, and a steep tangent stays below the heading
-    '<meshStandardMaterial color={INK} emissive={INK} emissiveIntensity={.35} /></mesh></group><Label key={big}': '<meshStandardMaterial color="#1e3190" emissive="#1e3190" emissiveIntensity={.12} /></mesh></group><Label key={big}',
-    'k = (x1 - x0) * .2, f = fns[0](tan)': 'k = Math.min((x1 - x0) * .2, (y1 - y0) * .26 / Math.max(.001, Math.abs(m))), f = fns[0](tan)',
-    # the notes beside a stack begin after its side wall, and a stack that lost its last block is a bare plate, not an empty room
-    'position={[side ? -(side + .3) / 2 : 0, 0, 0]}>{items.map(': 'position={[side ? -(side + .75) / 2 : 0, 0, 0]}>{!items.length && <><mesh geometry={box(w, .12, 1.7, .05)} position={[0, -2.25, 0]}><meshStandardMaterial color="#2a4aa6" roughness={.5} /></mesh><Label key="empty" text="empty" at={[0, -1.05, .8]} size={.42} color="#c9d4fb" /></>}{items.map(',
-    'text={sub} at={[w / 2 + .3, -2.25': 'text={sub} at={[w / 2 + .75, -2.25',
-    # the label of a slanting arrow stays away from the block above it, and the lamp is not mirrored behind the letters of a lit block
-    'return { off: [n.x * k, n.y * k], curve': 'const low = bend || Math.abs(n.x) < .35 ? n.y * k : n.y * k * (1 - .55 * Math.min(1, (Math.abs(n.x) - .35) / .35)); return { off: [Math.abs(n.x) < .35 ? n.x * k : (k - n.y * low) / n.x, low], curve',
-    'ref={m} color={color} roughness={.34}': 'ref={m} color={color} roughness={lit ? .62 : .34}'}
+CLEARER = {}  # corrections that only the films need. The first six stand in Stage.tsx of the website since 27 Dec 2026.
 def page_in(web):
     """Puts the film page into the website of this computer. The folder qa is never published."""
     here = os.path.dirname(os.path.abspath(__file__)); to = f'{web}/src/app/qa/film'; os.makedirs(to, exist_ok=True); shutil.copyfile(f'{here}/film/page.tsx', f'{to}/page.tsx')
