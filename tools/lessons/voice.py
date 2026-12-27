@@ -83,16 +83,19 @@ def steps_of(lesson, lang): return [[p.strip() for p in s[lang].split('|')] for 
 def mark_of(lesson, lang): return hashlib.sha1(json.dumps([steps_of(lesson, lang), VOICE[lang], 3, *WAY[lang]], ensure_ascii=False).encode()).hexdigest()[:10]
 def recorded(lesson, lang, out):
     path = f"{out}/{lesson['id']}.{lang}.json"; return os.path.exists(path) and json.load(open(path, encoding='utf8')).get('mark') == mark_of(lesson, lang)
-def record(k, lesson, lang, out):
+def together(k, lesson, lang, cache):
     """Puts one lesson together and remembers when each step starts."""
-    t, audio, scenes = 0.6, [np.zeros(int(RATE * .6), np.float32)], []; base = f"{out}/{lesson['id']}.{lang}"
+    t, audio, scenes = 0.6, [np.zeros(int(RATE * .6), np.float32)], []
     for steps in steps_of(lesson, lang):
         starts = []
-        for s in steps: starts.append(round(t, 2)); a = level(speak(k, s, lang, f'{out}/cache')); audio.append(a); t += len(a) / RATE
+        for s in steps: starts.append(round(t, 2)); a = level(speak(k, s, lang, cache)); audio.append(a); t += len(a) / RATE
         scenes.append(starts); audio.append(np.zeros(int(RATE * .55), np.float32)); t += .55
-    sound = mp3(soften(np.concatenate(audio))); keep_file(base + '.mp3', lambda p: open(p, 'wb').write(sound))
-    keep_file(base + '.json', lambda p: open(p, 'w').write(json.dumps({'mark': mark_of(lesson, lang), 'length': round(t, 2), 'scenes': scenes})))
-    print(lesson['id'], lang, round(t), 's', flush=True)
+    return soften(np.concatenate(audio)), scenes, round(t, 2)
+def record(k, lesson, lang, out):
+    base = f"{out}/{lesson['id']}.{lang}"; a, scenes, length = together(k, lesson, lang, f'{out}/cache'); sound = mp3(a)
+    keep_file(base + '.mp3', lambda p: open(p, 'wb').write(sound))
+    keep_file(base + '.json', lambda p: open(p, 'w').write(json.dumps({'mark': mark_of(lesson, lang), 'length': length, 'scenes': scenes})))
+    print(lesson['id'], lang, round(length), 's', flush=True)
 def lessons(src, back=False): return [l for path in sorted(glob.glob(f'{src}/*.json'), reverse=back) for l in json.load(open(path, encoding='utf8'))[::-1 if back else 1]]
 
 def main():
