@@ -59,7 +59,7 @@ def make(browser, site, door, job, cache):
         page.goto(f'{site}/qa/film'); page.wait_for_function('() => window.film', timeout=60000)
         info = page.evaluate('job => window.film(job)', {**{k: job[k] for k in ('id', 'lang', 'title', 'subject', 'place')}, 'to': f'{door}/{key}', 'before': BEFORE, 'after': AFTER, 'said': said}); p.stdin.close()
         if p.wait(): raise RuntimeError('ffmpeg: ' + open(part + '.log', encoding='utf8', errors='replace').read()[-600:])
-        frames, seconds = look(part + '.mp4'); want = round((BEFORE + length + AFTER) * FPS)
+        frames, seconds = look(part + '.mp4'); want = int((BEFORE + length + AFTER) * FPS + .5)  # as the page counts them: round() takes 5458.5 down
         if frames != want or abs(seconds - want / FPS) > .2 or info['late']: raise RuntimeError(f'{frames} pictures instead of {want}, {seconds} seconds, {info["late"]} times late')
         os.replace(part + '.mp4', job['path']); say(f"{key}: {seconds:.0f} s of film in {time.time() - begin:.0f} s, {os.path.getsize(job['path']) / 1e6:.1f} MB")
     finally:
@@ -85,12 +85,20 @@ def papers(job, out, voices):
 
 CLEARER = {  # small things that a large picture shows: the knot behind a formula is darker, and a steep tangent stays below the heading
     '<meshStandardMaterial color={INK} emissive={INK} emissiveIntensity={.35} /></mesh></group><Label key={big}': '<meshStandardMaterial color="#1e3190" emissive="#1e3190" emissiveIntensity={.12} /></mesh></group><Label key={big}',
-    'k = (x1 - x0) * .2, f = fns[0](tan)': 'k = Math.min((x1 - x0) * .2, (y1 - y0) * .26 / Math.max(.001, Math.abs(m))), f = fns[0](tan)'}
+    'k = (x1 - x0) * .2, f = fns[0](tan)': 'k = Math.min((x1 - x0) * .2, (y1 - y0) * .26 / Math.max(.001, Math.abs(m))), f = fns[0](tan)',
+    # the notes beside a stack begin after its side wall, and a stack that lost its last block is a bare plate, not an empty room
+    'position={[side ? -(side + .3) / 2 : 0, 0, 0]}>{items.map(': 'position={[side ? -(side + .75) / 2 : 0, 0, 0]}>{!items.length && <><mesh geometry={box(w, .12, 1.7, .05)} position={[0, -2.25, 0]}><meshStandardMaterial color="#2a4aa6" roughness={.5} /></mesh><Label key="empty" text="empty" at={[0, -1.05, .8]} size={.42} color="#c9d4fb" /></>}{items.map(',
+    'text={sub} at={[w / 2 + .3, -2.25': 'text={sub} at={[w / 2 + .75, -2.25',
+    # the label of a slanting arrow stays away from the block above it, and the lamp is not mirrored behind the letters of a lit block
+    'return { off: [n.x * k, n.y * k], curve': 'const low = bend || Math.abs(n.x) < .35 ? n.y * k : n.y * k * (1 - .55 * Math.min(1, (Math.abs(n.x) - .35) / .35)); return { off: [Math.abs(n.x) < .35 ? n.x * k : (k - n.y * low) / n.x, low], curve',
+    'ref={m} color={color} roughness={.34}': 'ref={m} color={color} roughness={lit ? .62 : .34}'}
 def page_in(web):
     """Puts the film page into the website of this computer. The folder qa is never published."""
     here = os.path.dirname(os.path.abspath(__file__)); to = f'{web}/src/app/qa/film'; os.makedirs(to, exist_ok=True); shutil.copyfile(f'{here}/film/page.tsx', f'{to}/page.tsx')
     stage = open(f'{web}/src/components/lesson/Stage.tsx', encoding='utf8').read().replace('from "./types"', 'from "@/components/lesson/types"')
-    for a, b in CLEARER.items(): stage = stage.replace(a, b)
+    for a, b in CLEARER.items():
+        if a not in stage: say('this correction does not fit any more:', a)
+        stage = stage.replace(a, b)
     open(f'{to}/Stage.tsx', 'w', encoding='utf8', newline='\n').write(stage + '\nexport { Clock, Fit, KINDS, Room };\n')
 def website(web, port=3200):
     page_in(web); say('building the website'); subprocess.run('npx next build', cwd=web, shell=True, check=True, stdout=subprocess.DEVNULL)

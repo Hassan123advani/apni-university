@@ -18,4 +18,5 @@ The scenes are drawn by `frontend/src/components/lesson/Stage.tsx`, and `LessonP
 - A hidden Chrome draws the lesson picture by picture (`film/page.tsx`, with the same `Stage.tsx` as the website), so the film is smooth on any computer. An Intel laptop makes 1.5 minutes of film in a minute, all 190 films take about five hours and 3.5 GB.
 - Only new or changed lessons are made again. Create `<voices folder>/stop-films` to stop after the film that is being made. For one film add its name: `pf.loops`, `pf.loops.en` or `pf.loops.ur`.
 - The program puts the page `src/app/qa/film` into the frontend folder and builds it. Use a copy of the frontend folder if somebody works on the website at the same time, and `SITE=http://localhost:3200` if that copy is already running.
+- `CLEARER` in `film.py` changes a few small things of `Stage.tsx` for the films only, because a large picture shows them. The program says so when one of them does not fit any more.
 - `YouTube ke liye` in the output folder has a thumbnail and a text (title, description, chapters) for every film.
