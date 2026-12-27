@@ -8,7 +8,7 @@ import { useSession } from "@/lib/session";
 import type { LabRow, RunResult, Subject } from "@/lib/types";
 import { Markdown } from "@/components/Markdown";
 import { AiKey, type Mine } from "@/components/AiKey";
-import { AI_NOTE, Questions, Quiz, type Result } from "@/components/Quiz";
+import { AI_NOTE, Later, Questions, Quiz, type Result } from "@/components/Quiz";
 import { PickFields, usePick } from "@/components/Pick";
 import { Tutor } from "@/components/Tutor";
 import { Empty, Field, Loading, NeedLogin, PageHead, Private, Problem, Tabs } from "@/components/ui";
@@ -20,7 +20,7 @@ type QuizKind = "bank" | "ai" | "mistakes";
 function Review({ id }: { id: string }) {
   const { data, error, loading, reload } = useApi<Result & { ai: boolean }>("/quizzes/" + encodeURIComponent(id));
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
-  return <><p className="mb-2"><Link className="link" href="/quiz">All quizzes</Link></p><PageHead title={data.label}>You had {data.score} of {data.total} right, {data.percent}%.</PageHead>{data.ai && <p className="rounded-xl bg-[#fff1d9] px-4 py-2.5">{AI_NOTE}</p>}<Questions list={data.review} answers={[]} review={data.review} /></>;
+  return <><p className="mb-2"><Link className="link" href="/quiz">All quizzes</Link></p><PageHead title={data.label}>You had {data.score} of {data.total} right, {data.percent}%.</PageHead>{data.ai && <p className="rounded-xl bg-[#fff1d9] px-4 py-2.5">{AI_NOTE}</p>}{data.showAt ? <Later at={data.showAt} /> : <Questions list={data.review} answers={[]} review={data.review} />}</>;
 }
 function QuizIn() {
   const params = useSearchParams(), old = params.get("result"); return old ? <Review id={old} /> : <QuizSetup key={params.toString()} subject={params.has("weak") ? "weak" : params.get("subject")} topic={params.get("topic")} ai={params.has("ai")} />;

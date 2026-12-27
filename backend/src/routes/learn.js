@@ -4,6 +4,7 @@ import { str, fail, award } from '../lib.js';
 import { signedIn } from '../auth.js';
 import { card } from '../safety.js';
 import { topicPosts } from './channels.js';
+import { homework, toMark } from './classroom.js';
 import { className, FAMILIES, inGroup, inTrack, studyName, trackOf, wanted } from '../school.js';
 
 export const r = Router();
@@ -61,12 +62,12 @@ r.get('/leaderboard', async (q, res) => {
 });
 r.get('/dashboard', signedIn, async (q, res) => {
   const u = q.user, now = new Date();
-  const [subjects, topics, progress, quizzes, solved, meetings, teams] = await Promise.all([
+  const [subjects, topics, progress, quizzes, solved, meetings, teams, todo, marking] = await Promise.all([
     c('subjects').find(inTrack(trackOf(u))).sort({ semester: 1, order: 1 }).toArray(), c('topics').find(inTrack(trackOf(u)), { projection: { subjectId: 1, title: 1, order: 1 } }).sort({ order: 1 }).toArray(),
     c('progress').find({ userId: u._id }).sort({ at: -1 }).toArray(),
     c('quizzes').find({ userId: u._id, finishedAt: { $ne: null } }, { projection: { items: 0, answers: 0 } }).sort({ finishedAt: -1 }).limit(200).toArray(),
     c('submissions').distinct('labId', { userId: u._id, ok: true }),
-    c('meetings').find({ $or: [{ hostId: u._id }, { attendees: u._id }] }).sort({ startsAt: -1 }).limit(50).toArray(), c('teams').find({ 'members.id': u._id }).toArray()]);
+    c('meetings').find({ $or: [{ hostId: u._id }, { attendees: u._id }] }).sort({ startsAt: -1 }).limit(50).toArray(), c('teams').find({ 'members.id': u._id }).toArray(), homework(u), toMark(u)]);
   const done = new Set(progress.map(p => p.topicId));
   const rows = subjects.map(s => { const t = topics.filter(x => x.subjectId === s._id), qs = quizzes.filter(x => x.subjectId === s._id);
     return { id: s._id, name: s.name, semester: s.semester, mine: s.family ? inGroup(s.key, u.group) : s.semester === u.semester, total: t.length, done: t.filter(x => done.has(x._id)).length, quizzes: qs.length, average: qs.length ? Math.round(qs.reduce((a, x) => a + x.percent, 0) / qs.length) : null }; });
@@ -74,7 +75,7 @@ r.get('/dashboard', signedIn, async (q, res) => {
   const next = open(last?.subjectId) || open(first) || topics.find(t => !done.has(t._id));
   const hacks = await c('hackathons').find({ _id: { $in: teams.map(t => t.hackathonId) } }).toArray();
   const live = m => +m.startsAt + m.minutes * 60e3 > +now && m.status !== 'cancelled';
-  res.json({ next: next && { id: next._id, title: next.title, subject: subjects.find(s => s._id === next.subjectId)?.name }, subjects: rows, quizzes: quizzes.slice(0, 8), solved: solved.length, topicsDone: topics.filter(t => done.has(t._id)).length, topicsTotal: topics.length, study: studyName(u),
+  res.json({ next: next && { id: next._id, title: next.title, subject: subjects.find(s => s._id === next.subjectId)?.name }, subjects: rows, quizzes: quizzes.slice(0, 8), solved: solved.length, topicsDone: topics.filter(t => done.has(t._id)).length, topicsTotal: topics.length, study: studyName(u), homework: todo, marking,
     upcoming: meetings.filter(live).reverse(), attended: meetings.filter(m => !live(m) && (m.joined || []).includes(u._id)),
     hackathons: teams.map(t => ({ id: t.hackathonId, title: hacks.find(h => h._id === t.hackathonId)?.title, team: t.name, submitted: !!t.submission })) });
 });

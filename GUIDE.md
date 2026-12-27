@@ -13,7 +13,7 @@
 
 | Kaun | Kya kar sakta hai |
 |---|---|
-| Teacher | Apna channel, videos aur notes dalna, followers se chat, live sessions, monthly income dekhna |
+| Teacher | Classroom (homework, quiz, number), apna channel, videos aur notes dalna, followers se chat, live sessions, monthly income dekhna |
 | Learner | Notes, videos, quiz, labs, AI tutor, chat, senior se madad, sessions aur hackathons |
 | Senior | Learner wala sab kuch, aur juniors ki requests accept karna aur live sessions rakhna |
 | Admin | Sab kuch, aur content, log, reports, hackathons aur settings |
@@ -27,6 +27,22 @@ Koi bhi learner Profile mein "I want to mentor juniors" on karke senior ban sakt
 3. Jo senior pehle accept kare aur waqt de, request us ki ho jati hai.
 4. Dono ko meeting link mil jata hai aur private chat khul jati hai.
 5. Session ke baad junior rating deta hai aur senior ko 15 points milte hain.
+
+## Classroom (Google Classroom jaisa)
+
+**Teacher:**
+1. **Classroom** > **New class**. Class ka code mil jata hai, usay WhatsApp par bhej dein.
+2. **Give work** se teen cheezein de sakte hain: homework, quiz (khud number lagata hai) ya note. Kisi chapter ke sawal ek click se homework mein aa jate hain. Ek hi homework kai classes ko sath diya ja sakta hai.
+3. Homework kholein to har student ka naam aur haal dikhta hai. Naam dabayein, notebook ki photos dekhein, number aur comment likhein, **Save marks**. Agla student khud khul jata hai.
+4. **Let AI suggest marks** se AI kaam parh kar number aur comment batata hai. Faisla teacher ka hota hai.
+5. Paper wale test ke number **Type marks in a list** se ek sath likh dein.
+6. **Marks** mein poori class ke number hain, Excel ke liye download bhi hote hain.
+
+**Student:** Classroom mein code likh kar class join karta hai, notebook ki photo, file ya text jama karta hai, aur apne number aur comment dekhta hai. Doosre students ka kaam ya number kisi student ko nazar nahi aata.
+
+**Class 1 se 10 ke bachay** sirf us teacher ki class mein aa sakte hain jisay admin ne check kiya ho. Teacher **Ask to be checked** dabata hai, phir admin ko Admin > Overview mein naam nazar aata hai. Haan sirf tab karein jab aap ko yaqeen ho ke yeh sach mein teacher hai.
+
+Check kiye hue kaam ki photos aur files zyada se zyada 60 din rehti hain, phir khud mit jati hain taake database na bhare. Jagah kam ho to sab se purani pehle mit-ti hain. Number aur comments hamesha rehte hain.
 
 ## Teacher channel aur income
 

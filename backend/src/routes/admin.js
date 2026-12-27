@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { c } from '../db.js';
-import { str, int, oneOf, fail, id, hashPassword, settings, saveSettings, isSecret, SETTING_KEYS, sign, verify, kick, url } from '../lib.js';
+import { str, int, oneOf, fail, id, hashPassword, notify, settings, saveSettings, isSecret, SETTING_KEYS, sign, verify, kick, url } from '../lib.js';
 import { admin } from '../auth.js';
 import { removeFile } from './files.js';
 import { checkDriveKey } from './books.js';
@@ -14,9 +14,11 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 
 r.get('/admin/stats', async (_q, res) => {
   const n = (x, f = {}) => c(x).countDocuments(f);
-  const [users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, channels, reports] = await Promise.all([n('users'), n('users', { mentor: true }), n('topics'), n('videos'), n('mcqs'), n('labs'), n('quizzes', { finishedAt: { $ne: null } }), n('submissions', { ok: true }), n('requests', { status: 'pending' }), n('channels'), c('reports').find().sort({ createdAt: -1 }).limit(50).toArray()]);
-  res.json({ counts: { users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, channels }, reports });
+  const [users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, channels, reports] = await Promise.all([n('users'), n('users', { mentor: true }), n('topics'), n('videos'), n('mcqs'), n('labs'), n('quizzes', { finishedAt: { $ne: null } }), n('submissions', { ok: true }), n('requests', { status: 'pending' }), n('channels'), c('reports').find().sort({ createdAt: -1 }).limit(50).toArray()]), asking = await c('users').find({ role: 'teacher', askedCheck: { $exists: true }, checked: { $ne: true }, banned: { $ne: true } }, { projection: { name: 1, email: 1, university: 1, askedCheck: 1 } }).sort({ askedCheck: -1 }).limit(50).toArray();
+  res.json({ counts: { users, seniors, topics, videos, mcqs, labs, quizzes, solved, pending, channels, classes: await n('classes') }, reports, asking });
 });
+/** Shuts a class that breaks the rules. Its work stays, so an admin can open it again. */
+r.patch('/admin/classes/:id', async (q, res) => { if (!(await c('classes').updateOne({ _id: q.params.id }, { $set: { closed: q.body.closed === true } })).matchedCount) fail(404, 'Class not found'); if (q.body.closed === true) await c('reports').deleteMany({ classId: q.params.id }); res.json({ ok: true }); });
 r.delete('/admin/reports/:id', async (q, res) => { await c('reports').deleteOne({ _id: q.params.id }); res.json({ ok: true }); });
 
 r.get('/admin/users', async (q, res) => {
@@ -25,9 +27,10 @@ r.get('/admin/users', async (q, res) => {
 });
 r.patch('/admin/users/:id', async (q, res) => {
   if (q.params.id === q.user._id) fail(400, 'You cannot change your own account here');
-  const set = {}; if ('role' in q.body) { set.role = oneOf(q.body.role, 'Role', ['student', 'senior', 'teacher', 'admin']); set.mentor = ['senior', 'teacher'].includes(set.role); } if ('banned' in q.body) set.banned = q.body.banned === true;
+  const set = {}; if ('role' in q.body) { set.role = oneOf(q.body.role, 'Role', ['student', 'senior', 'teacher', 'admin']); set.mentor = ['senior', 'teacher'].includes(set.role); } if ('banned' in q.body) set.banned = q.body.banned === true; if ('checked' in q.body) set.checked = q.body.checked === true;
   if (!Object.keys(set).length) fail(400, 'Nothing to change');
-  if (!(await c('users').updateOne({ _id: q.params.id }, { $set: set })).matchedCount) fail(404, 'User not found');
+  if (!(await c('users').updateOne({ _id: q.params.id }, { $set: set, ...('checked' in set && { $unset: { askedCheck: 1 } }) })).matchedCount) fail(404, 'User not found');
+  if (set.checked) await notify(q.params.id, 'You are now a checked teacher. Students of class 1 to 10 can join your classes.', '/classroom'); else if (set.checked === false) await c('channels').updateOne({ ownerId: q.params.id }, { $set: { verified: false } });
   const now = await c('users').findOne({ _id: q.params.id }); await c('channels').updateOne({ ownerId: q.params.id }, { $set: { closed: !!now.banned || now.role !== 'teacher' } });
   if (set.banned) { await c('logins').deleteMany({ userId: q.params.id }); kick(q.params.id); } res.json({ ok: true });
 });

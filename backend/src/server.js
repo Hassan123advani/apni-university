@@ -22,6 +22,7 @@ import { r as mentor } from './routes/mentor.js';
 import { r as hackathons } from './routes/hackathons.js';
 import { r as google } from './routes/google.js';
 import { r as channels } from './routes/channels.js';
+import { r as classroom } from './routes/classroom.js';
 import { r as admin } from './routes/admin.js';
 
 try { await connect(); } catch (e) {
@@ -39,7 +40,7 @@ app.get(['/', '/healthz'], (_q, res) => res.json({ ok: true, service: 'campussaa
 app.use((q, res, next) => ['GET', 'HEAD'].includes(q.method) || !q.headers.origin || FRONTEND_URLS.includes(q.headers.origin) ? next() : res.status(403).json({ error: 'Request blocked: unknown website' }));
 const json = express.json({ limit: '300kb' });
 app.use(cookieParser(), (q, res, next) => WITH_PICTURES.test(q.path) ? next() : json(q, res, e => { q.body ??= {}; next(e); }));
-app.use('/api', loadUser, examLock, auth, google, channels, learn, quizzes, code, ai, tools, books, files, chat, mentor, hackathons, admin);
+app.use('/api', loadUser, examLock, auth, google, channels, classroom, learn, quizzes, code, ai, tools, books, files, chat, mentor, hackathons, admin);
 app.use((_q, res) => res.status(404).json({ error: 'Not found' }));
 app.use((e, _q, res, _next) => {
   const status = e.status || 500; if (e.type === 'entity.too.large') e.message = 'This is too big to send. Use a smaller picture.';
@@ -54,7 +55,7 @@ setIo(io);
 io.use(async (s, next) => {
   const t = verify(s.handshake.auth?.token), u = t?.socket && await c('users').findOne({ _id: t.socket });
   if (!u || u.banned) return next(new Error('unauthorized'));
-  s.data.user = { _id: u._id, name: isPupil(u) ? u.name.trim().split(/\s+/)[0] : u.name, role: u.role, level: u.level, grade: u.grade }; next();
+  s.data.user = { _id: u._id, name: isPupil(u) ? u.name.trim().split(/\s+/)[0] : u.name, role: u.role, level: u.level, grade: u.grade, checked: u.checked }; next();
 });
 io.on('connection', s => {
   s.join('user:' + s.data.user._id);

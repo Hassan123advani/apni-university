@@ -7,11 +7,12 @@ import { api, message, plural, useApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { AiKey, type Mine } from "@/components/AiKey";
 import { PickFields, usePick } from "@/components/Pick";
-import { AI_NOTE, Questions, type Paper, type Result } from "@/components/Quiz";
+import Link from "next/link";
+import { AI_NOTE, Later, Questions, type Paper, type Result } from "@/components/Quiz";
 import { Field, Loading, PageHead, Private, Problem } from "@/components/ui";
 
-type Exam = Paper & { ai: boolean; strikes: number };
-const full = async () => { try { await document.documentElement.requestFullscreen?.(); } catch { /* phones may not allow it */ } };
+export type Exam = Paper & { ai: boolean; strikes: number };
+export const full = async () => { try { await document.documentElement.requestFullscreen?.(); } catch { /* phones may not allow it */ } };
 const leaveFull = () => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); };
 const saved = (id: string) => "exam:" + id;
 
@@ -20,7 +21,7 @@ function ExamIn() {
   const open = useApi<{ exam: Exam | null }>("/exam"), [paper, setPaper] = useState<Exam | null>(null), [result, setResult] = useState<Result | null>(null);
   const finish = (r: Result) => { setPaper(null); setResult(r); void open.reload(); scrollTo({ top: 0 }); };
   if (paper) return <Room paper={paper} done={finish} />;
-  if (result) return <><PageHead title={`${result.score} out of ${result.total}`} action={<button className="btn" onClick={() => setResult(null)}>New exam</button>}>{result.label}, {result.percent}%. {result.strikes ? `You left the exam ${plural(result.strikes, "time")}.` : "You never left the exam page. Well done."}{!!result.gain && ` +${result.gain} points.`}</PageHead><Questions list={result.review} answers={[]} review={result.review} /></>;
+  if (result) return <><PageHead title={`${result.score} out of ${result.total}`} action={result.workId ? <Link className="btn" href={"/classroom/work/" + result.workId}>Back to my class</Link> : <button className="btn" onClick={() => setResult(null)}>New exam</button>}>{result.label}, {result.percent}%. {result.strikes ? `You left the exam ${plural(result.strikes, "time")}.` : "You never left the exam page. Well done."}{!!result.gain && ` +${result.gain} points.`}</PageHead>{result.showAt ? <Later at={result.showAt} /> : <Questions list={result.review} answers={[]} review={result.review} />}</>;
   if (open.loading) return <Loading />; if (!open.data) return open.error ? <Problem error={open.error} retry={open.reload} /> : null;
   const old = open.data.exam;
   if (old) return <section className="sheet max-w-xl p-6 sm:p-8"><h1>Your exam is still open</h1><p className="mt-3 text-lg">{old.label}, {plural(old.items.length, "question")}. The clock is running. Notes, search and the tutor stay closed until you submit.</p><button className="btn mt-5" onClick={() => { void full(); setPaper(old); }}>Go back to the exam</button></section>;
@@ -51,7 +52,8 @@ function Setup({ start }: { start: (p: Exam) => void }) {
 }
 
 const REASONS = { tab: "You opened another tab or app.", window: "You clicked outside the exam window.", fullscreen: "You left full screen.", copy: "" };
-function Room({ paper, done }: { paper: Exam; done: (r: Result) => void }) {
+/** The exam hall: full screen, a clock, and a warning for everybody who leaves. A strict quiz of a class uses it too. */
+export function Room({ paper, done }: { paper: Exam; done: (r: Result) => void }) {
   const { toast, refresh } = useSession(), [answers, setAnswers] = useState<(number | null)[]>(() => { try { const a = JSON.parse(localStorage.getItem(saved(paper.id)) || "null"); if (Array.isArray(a) && a.length === paper.items.length) return a; } catch {} return paper.items.map(() => null); });
   const [left, setLeft] = useState(0), [warn, setWarn] = useState<{ text: string; n: number; max: number } | null>(null), [ask, setAsk] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const latest = useRef(answers), sent = useRef(false), last = useRef(0), box = useRef<HTMLDivElement>(null); latest.current = answers;

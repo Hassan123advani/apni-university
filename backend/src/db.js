@@ -38,7 +38,7 @@ async function indexes() {
     ix('topics', { subjectId: 1, order: 1 }), ix('topics', { track: 1 }), ix('subjects', { track: 1 }), ix('topics', { title: 'text', notes: 'text' }, { weights: { title: 8 } }),
     ix('videos', { topicId: 1 }), ix('videos', { subjectId: 1 }),
     ix('mcqs', { topicId: 1 }), ix('mcqs', { subjectId: 1 }),
-    ix('quizzes', { userId: 1, finishedAt: -1 }), ix('progress', { userId: 1 }),
+    ix('quizzes', { userId: 1, finishedAt: -1 }), ix('quizzes', { workId: 1 }, { sparse: true }), ix('progress', { userId: 1 }),
     ix('submissions', { userId: 1, labId: 1, createdAt: -1 }),
     ix('messages', { roomId: 1, createdAt: -1 }), ix('rooms', { members: 1, lastAt: -1 }),
     ix('requests', { status: 1, createdAt: -1 }), ix('requests', { juniorId: 1 }), ix('requests', { seniorId: 1 }),
@@ -49,6 +49,8 @@ async function indexes() {
     ix('awards', { userId: 1 }), ix('channels', { ownerId: 1 }, { unique: true }), ix('channels', { followers: -1 }),
     ix('follows', { channelId: 1 }), ix('follows', { userId: 1 }), ix('posts', { channelId: 1, createdAt: -1 }), ix('posts', { topicId: 1 }),
     ix('earnings', { month: 1 }), ix('earnings', { channelId: 1 }),
+    ix('classes', { ownerId: 1 }), ix('classes', { code: 1 }, { unique: true, sparse: true }), ix('classmembers', { classId: 1 }), ix('classmembers', { userId: 1 }), ix('classwork', { classId: 1, createdAt: -1 }),
+    ix('handins', { classId: 1 }), ix('handins', { workId: 1 }), ix('handins', { userId: 1 }), ix('files', { expiresAt: 1 }, { expireAfterSeconds: 0 }), ix('chunks', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
     ix('decks', { userId: 1, createdAt: -1 }), ix('watches', { postId: 1 }), ix('watches', { userId: 1 }), ix('watches', { expiresAt: 1 }, { expireAfterSeconds: 0 }), ix('watchdays', { channelId: 1, day: -1 }),
   ]);
 }

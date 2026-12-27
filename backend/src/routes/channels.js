@@ -3,6 +3,7 @@ import { c } from '../db.js';
 import { str, int, oneOf, fail, id, limit, notify, settings, encrypt, decrypt, sha } from '../lib.js';
 import { APP_SECRET } from '../config.js';
 import { signedIn, teacher, admin } from '../auth.js';
+import { removeClass } from './classroom.js';
 import { removeFile } from './files.js';
 import { youtube } from './admin.js';
 
@@ -66,6 +67,8 @@ export async function removeUser(u) {
     await c('posts').deleteMany({ channelId: h._id }); await c('watches').deleteMany({ channelId: h._id }); await c('watchdays').deleteMany({ channelId: h._id }); await c('follows').deleteMany({ channelId: h._id }); await c('messages').deleteMany({ roomId: 'channel:' + h._id }); await c('rooms').deleteOne({ _id: 'channel:' + h._id });
     await c('channels').deleteOne({ _id: h._id }); // paid and unpaid income records stay, without a name, for the accounts
   }
+  for (const k of await c('classes').find({ ownerId: u._id }).toArray()) await removeClass(k);
+  for (const m of await c('classmembers').find(own).toArray()) if ((await c('classmembers').deleteOne({ _id: m._id })).deletedCount) await c('classes').updateOne({ _id: m.classId }, { $inc: { members: -1 } });
   for (const f of await c('follows').find(own).toArray()) if ((await c('follows').deleteOne({ _id: f._id })).deletedCount) await c('channels').updateOne({ _id: f.channelId }, { $inc: { followers: -1 } });
   for (const f of await c('files').find({ ownerId: u._id }, { projection: { _id: 1 } }).toArray()) await removeFile(f._id);
   await c('messages').updateMany(own, { $set: { name: 'Deleted account', text: '', deleted: true }, $unset: { fileId: 1 } });
@@ -73,7 +76,7 @@ export async function removeUser(u) {
   await c('requests').deleteMany({ juniorId: u._id }); await c('requests').updateMany({ seniorId: u._id }, { $set: { seniorName: 'Deleted account' } });
   await c('meetings').updateMany({ hostId: u._id }, { $set: { status: 'cancelled', hostName: 'Deleted account' } }); await c('meetings').updateMany({ attendees: u._id }, { $pull: { attendees: u._id } });
   await c('rooms').updateMany({ type: 'dm', members: u._id }, { $set: { [`names.${u._id}`]: 'Deleted account', last: '' } });
-  for (const n of ['progress', 'quizzes', 'submissions', 'awards', 'notifications', 'logins', 'watches']) await c(n).deleteMany(own);
+  for (const n of ['progress', 'quizzes', 'submissions', 'handins', 'awards', 'notifications', 'logins', 'watches']) await c(n).deleteMany(own);
   await c('decks').deleteMany(own); await c('plans').deleteOne({ _id: u._id }); await c('aikeys').deleteOne({ _id: u._id }); await c('users').deleteOne({ _id: u._id });
 }
 
@@ -147,7 +150,8 @@ r.get('/admin/channels', admin, async (_q, res) => {
 });
 r.patch('/admin/channels/:id', admin, async (q, res) => {
   const set = {}; for (const k of ['verified', 'hidden']) if (k in q.body) set[k] = q.body[k] === true; if (!Object.keys(set).length) fail(400, 'Nothing to change');
-  const h = await c('channels').findOneAndUpdate({ _id: q.params.id }, { $set: set }) || fail(404, 'Channel not found'); if (set.verified && !h.verified) await notify(h.ownerId, `Your channel ${h.name} is now verified`, '/studio'); res.json({ ok: true });
+  const h = await c('channels').findOneAndUpdate({ _id: q.params.id }, { $set: set }) || fail(404, 'Channel not found'); if (set.verified === false || set.hidden) await c('users').updateOne({ _id: h.ownerId }, { $unset: { checked: 1 } }); // trust is taken away everywhere at once
+  if (set.verified && !h.verified) await notify(h.ownerId, `Your channel ${h.name} is now verified`, '/studio'); res.json({ ok: true });
 });
 r.post('/admin/earnings', admin, async (_q, res) => {
   const p = await pay(); if (!p.rate) fail(400, 'Set the rupees per 1000 followers first');

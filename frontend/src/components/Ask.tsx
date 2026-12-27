@@ -13,12 +13,17 @@ export type Turn = { role: "user" | "assistant"; content: string; pics?: string[
 /** A question that was typed on another page and goes with the person to the tutor. */
 export const carry: { now: { q: string; pics: string[] } | null } = { now: null };
 export type Extra = { images?: string[]; topicId?: string; task?: string; book?: object; mode?: "viva" };
-const MAX = 1400;
-/** Makes a photo small enough to send. A phone photo of 6 MB becomes about 300 KB, and the writing stays readable. */
-export async function shrink(file: Blob): Promise<string> {
+async function smaller(file: Blob, most: number) {
   let img: ImageBitmap; try { img = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { throw new Error("This picture cannot be opened. Use a JPEG or PNG photo, or a screenshot."); }
-  const k = Math.min(1, MAX / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); img.close(); return c.toDataURL("image/jpeg", 0.75);
+  const k = Math.min(1, most / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); img.close(); return c;
+}
+/** Makes a photo small enough to send. A phone photo of 6 MB becomes about 300 KB, and the writing stays readable. */
+export const shrink = async (file: Blob) => (await smaller(file, 1400)).toDataURL("image/jpeg", 0.75);
+/** The same as a file, for photos that are kept. WebP needs a third less space. Safari cannot write it and gives something else, so it gets a JPEG. */
+export async function photo(file: Blob) {
+  const c = await smaller(file, 1500), as = (type: string, quality: number) => new Promise<Blob | null>(ok => c.toBlob(ok, type, quality)), small = await as("image/webp", 0.62), b = small?.type === "image/webp" ? small : await as("image/jpeg", 0.66);
+  if (!b) throw new Error("This picture cannot be opened."); return b;
 }
 
 /** Reads an answer of the server while it is being written. The first line is JSON about the answer. */

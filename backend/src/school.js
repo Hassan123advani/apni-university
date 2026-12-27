@@ -36,9 +36,11 @@ export function readSyllabus(text = read('syllabus.txt')) {
   }
   return books;
 }
-/** Turns books and pieces into the subjects, topics and MCQs that the rest of the site already knows. */
-export function buildSchool(books = readSyllabus(), pieces = readPieces()) {
-  const subjects = [], topics = [], mcqs = [];
+/** Lectures on YouTube, by piece of notes ("p1.motion") or by chapter of one book ("punjab-9-physics#2"). scripts/build_school_videos.py writes the file. */
+export const readLectures = () => existsSync(new URL('videos.json', dir)) ? JSON.parse(read('videos.json')) : {};
+/** Turns books, pieces and lectures into the subjects, topics, MCQs and videos that the rest of the site already knows. */
+export function buildSchool(books = readSyllabus(), pieces = readPieces(), lectures = readLectures()) {
+  const subjects = [], topics = [], mcqs = [], videos = [];
   for (const [order, b] of books.entries()) {
     const id = `${b.family}-${b.grade}-${b.key}`, track = `${b.family}-${b.grade}`, used = new Set();
     subjects.push({ _id: id, name: KEYS[b.key], code: '', credits: '', semester: 0, level: b.grade > 10 ? 'college' : 'school', track, family: b.family, grade: b.grade, key: b.key, order: 100 + order,
@@ -47,10 +49,11 @@ export function buildSchool(books = readSyllabus(), pieces = readPieces()) {
       let name = slug(ch.title); if (used.has(name)) name += '-' + (i + 1); used.add(name);
       const _id = `${id}.${name}`, have = ch.parts.map(p => pieces[p]).filter(Boolean);
       topics.push({ _id, subjectId: id, track, title: ch.title, order: i, number: ch.number, marks: ch.marks, parts: ch.parts, notes: have.map(p => have.length > 1 ? `## ${p.title}\n\n${p.notes}` : p.notes).join('\n\n'), questions: have.flatMap(p => p.questions) });
+      const seen = new Set(); for (const v of [`${id}#${ch.number}`, ...ch.parts].flatMap(k => lectures[k] || [])) if (!seen.has(v.ref) && seen.size < 4) { seen.add(v.ref); videos.push({ _id: 'seed-' + sha(_id + v.ref).slice(0, 16), topicId: _id, subjectId: id, seeded: true, ...v }); }
       for (const m of have.flatMap(p => p.mcqs)) mcqs.push({ ...m, _id: sha(_id + m.q).slice(0, 20), topicId: _id, subjectId: id, seeded: true });
     }
   }
-  return { subjects, topics, mcqs };
+  return { subjects, topics, mcqs, videos };
 }
 
 /** Where a learner studies: checked values for the account, from the sign-up form and the profile. */

@@ -7,9 +7,9 @@ import { publicUser } from './auth.js';
 export const isChild = u => !!u?.grade && u.grade < 9;
 /** Everybody up to Matric or O Level. */
 export const isPupil = u => !!u?.grade && u.grade < 11;
-/** The adults who may talk to pupils: an admin, or a teacher whose channel an admin has checked and verified. */
-export const trusted = async u => u?.role === 'admin' || (u?.role === 'teacher' && !!await c('channels').findOne({ ownerId: u._id, verified: true, hidden: { $ne: true }, closed: { $ne: true } }, { projection: { _id: 1 } }));
-export const trustedIds = async () => [...await c('channels').distinct('ownerId', { verified: true, hidden: { $ne: true }, closed: { $ne: true } }), ...await c('users').distinct('_id', { role: 'admin' })];
+/** The adults who may teach and talk to pupils: an admin, or a teacher whom an admin has checked, by hand or by verifying the channel. */
+export const trusted = async u => u?.role === 'admin' || (u?.role === 'teacher' && (u.checked === true || !!await c('channels').findOne({ ownerId: u._id, verified: true, hidden: { $ne: true }, closed: { $ne: true } }, { projection: { _id: 1 } })));
+export const trustedIds = async () => [...await c('channels').distinct('ownerId', { verified: true, hidden: { $ne: true }, closed: { $ne: true } }), ...await c('users').distinct('_id', { $or: [{ role: 'admin' }, { role: 'teacher', checked: true }] })];
 /** Private chat. Anybody can say that they are in class 9, so a pupil has private chats only with trusted adults. */
 export async function canTalk(a, b) {
   if (isChild(a) || isChild(b) || (isPupil(a) && isPupil(b))) return false;

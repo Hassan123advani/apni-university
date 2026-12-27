@@ -6,6 +6,7 @@ import { api, clock, day, message, upload, useApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import type { Message, Room, User } from "@/lib/types";
 import { isPupil } from "@/lib/study";
+import { photo } from "@/components/Ask";
 import { Dialog, Loading, Private, Problem, roleName } from "@/components/ui";
 import { useMessage } from "./people";
 
@@ -49,7 +50,7 @@ export function Thread({ id, room, back, sent, moderator }: { id: string; room?:
 
   const post = async (body: object) => { const { message: m } = await api<{ message: Message }>(url, { body }); add(m); bottom(); sent(); };
   const send = async () => { const t = text.trim(); if (!t || busy) return; setBusy("Sending…"); try { await post({ type: "text", text: t }); setText(""); } catch (e) { toast(message(e), true); } finally { setBusy(""); } };
-  const file = async (f: Blob, kind: "image" | "voice") => { if (f.size > 5 * 1024 * 1024) return toast("Choose a file under 5 MB", true); setBusy("Uploading…"); try { await post({ type: kind, fileId: await upload(f, kind, id, p => setBusy(`Uploading ${p}%`)) }); } catch (e) { toast(message(e), true); } finally { setBusy(""); } };
+  const file = async (f: Blob, kind: "image" | "voice") => { setBusy("Uploading…"); try { if (kind === "image" && f.type !== "image/gif") f = await photo(f); if (f.size > 5 * 1024 * 1024) throw new Error("Choose a file under 5 MB"); await post({ type: kind, fileId: await upload(f, kind, id, p => setBusy(`Uploading ${p}%`)) }); } catch (e) { toast(message(e), true); } finally { setBusy(""); } };
   const record = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), type = ["audio/webm", "audio/mp4", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)), r = new MediaRecorder(stream, type ? { mimeType: type } : undefined), parts: Blob[] = [];

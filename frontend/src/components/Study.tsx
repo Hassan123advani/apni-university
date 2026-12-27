@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
+import { useApi } from "@/lib/api";
 import { Backpack, GraduationCap, School, type LucideIcon } from "lucide-react";
 import { SEMESTERS } from "@/lib/api";
-import { BOARDS, BOOK_FAMILIES, className, FAMILIES, FAMILY_IDS, GROUPS, groupsOf, readTrack, TRACKS, type Family, type Place } from "@/lib/study";
+import { BOARDS, BOOK_FAMILIES, className, FAMILIES, FAMILY_IDS, GROUPS, groupsOf, readTrack, trackOfSubject, TRACKS, type Family, type Place } from "@/lib/study";
+import type { Subject } from "@/lib/types";
 import { Field, Text } from "./ui";
 
 const LEVELS: [string, string, string, LucideIcon][] = [["school", "School", "Class 1 to 10, O Level", Backpack], ["college", "College", "Class 11 and 12, A Level", School], ["university", "University", "BSCS, all 8 semesters", GraduationCap]];
@@ -38,4 +40,9 @@ export function startFrom(track: string | null): Place | undefined {
 /** "University" and every class that has chapters, grouped by board. */
 export function TrackSelect({ value, set, id, label, all }: { value: string; set: (track: string) => void; id?: string; label?: string; all?: string }) {
   return <select id={id} aria-label={label} className="input" value={value} onChange={e => set(e.target.value)}>{all && <option value="">{all}</option>}<option value="uni">University (BSCS)</option>{FAMILY_IDS.map(f => <optgroup key={f} label={FAMILIES[f].name}>{Object.keys(TRACKS).map(readTrack).filter(t => t?.family === f).map(t => <option key={t!.grade} value={`${f}-${t!.grade}`}>{className(f, t!.grade)}{f === "cambridge" ? "" : `, ${FAMILIES[f].name}`}</option>)}</optgroup>)}</select>;
+}
+/** A subject of any class or of the university: first the class, then the subject. In a form it gives its value under `name`. */
+export function SubjectPick({ name, start, picked }: { name?: string; start?: string | null; picked?: (subject: string) => void }) {
+  const [track, setTrack] = useState(start ? trackOfSubject(start) : ""), [subject, setSubject] = useState(start || ""), { data } = useApi<{ subjects: Subject[] }>(track ? "/subjects?track=" + track : null), choose = (s: string) => { setSubject(s); picked?.(s); };
+  return <div className="grid gap-4 sm:grid-cols-2">{name && <input type="hidden" name={name} value={subject} />}<Field label="Which class or degree?">{id => <TrackSelect id={id} all="Choose" value={track} set={t => { setTrack(t); choose(""); }} />}</Field><Field label="Subject">{id => <select id={id} className="input" disabled={!data} value={data ? subject : ""} onChange={e => choose(e.target.value)}><option value="">{track && !data ? "Loading…" : "Choose"}</option>{data?.subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}</Field></div>;
 }

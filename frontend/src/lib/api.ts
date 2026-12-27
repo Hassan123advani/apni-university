@@ -48,8 +48,8 @@ export function useApi<T>(path: string | null, start?: T) {
   return { data: shown, error, loading: !!path && !shown && !error, reload };
 }
 
-export async function upload(file: Blob, kind: "image" | "voice" | "video", roomId?: string, progress?: (percent: number) => void) {
-  const { id, chunk } = await api<{ id: string; chunk: number }>("/files", { body: { kind, type: file.type, size: file.size, roomId } });
+export async function upload(file: Blob, kind: "image" | "voice" | "video" | "work", roomId?: string, progress?: (percent: number) => void, extra?: { classId: string; name: string }) {
+  const { id, chunk } = await api<{ id: string; chunk: number }>("/files", { body: { kind, type: file.type, size: file.size, roomId, ...extra } });
   const parts = Math.ceil(file.size / chunk);
   for (let n = 0; n < parts; n++) {
     for (let tries = 0; ; tries++) {

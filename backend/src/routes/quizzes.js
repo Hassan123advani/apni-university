@@ -9,7 +9,7 @@ import { LANGS, langOf } from '../prompts.js';
 export const r = Router();
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const mixed = m => { const order = shuffle(m.options.map((_, i) => i)); return { ...m, options: order.map(i => m.options[i]), answer: order.indexOf(m.answer) }; };
-const recent = (user, f = {}) => c('quizzes').find({ userId: user._id, ...f }, { projection: { items: 1, answers: 1, finishedAt: 1 } }).sort({ startedAt: -1 }).limit(60).toArray();
+const recent = (user, f = {}) => c('quizzes').find({ userId: user._id, ...f }, { projection: { items: 1, answers: 1, finishedAt: 1, showAt: 1 } }).sort({ startedAt: -1 }).limit(60).toArray();
 
 // How well the person knows each topic: the last 20 answers count, so the level rises while they practise.
 const ENOUGH = 3, levelOf = (n, percent) => n < ENOUGH ? null : percent >= 80 ? 'strong' : percent >= 50 ? 'learning' : 'weak';
@@ -44,21 +44,22 @@ async function scope(b, user) {
   return { topic, subject, label: topic?.title || subject.name, topics: topic ? [topic] : null, match: topic ? { topicId: topic._id } : { subjectId: subject._id } };
 }
 const minutesOf = (b, n) => b.exam ? int(b.minutes || Math.max(10, n), 'Minutes', 5, 180) : b.minutes !== undefined ? int(b.minutes, 'Minutes', 0, 180) : b.timed ? Math.max(3, n) : 0;
-// Options are shuffled on the server and the key never leaves it until the quiz is submitted.
-async function open(res, user, { label, subjectId, topicId = null, items, minutes, ai = false, exam = false }) {
+export const toItem = m => mixed({ mcqId: m._id, topicId: m.topicId, q: m.q, options: m.options, answer: m.answer, why: m.why });
+/** Opens a paper. Options are shuffled on the server and the key never leaves it until the quiz is submitted. `work` ties it to the homework of a class. */
+export async function begin(user, { label, subjectId, topicId = null, items, minutes, ai = false, exam = false, work = null }) {
   if (exam) await noOpenExam(user);
-  const now = Date.now(), quiz = { _id: id(), userId: user._id, subjectId, topicId, label, items, minutes, ai, exam, strikes: 0, startedAt: new Date(now), endsAt: minutes ? new Date(now + minutes * 60e3) : null };
-  await c('quizzes').insertOne(quiz);
-  res.json(paper(quiz));
+  const now = Date.now(), quiz = { _id: id(), userId: user._id, subjectId, topicId, label, items, minutes, ai, exam, strikes: 0, startedAt: new Date(now), endsAt: minutes ? new Date(now + minutes * 60e3) : null, ...work };
+  await c('quizzes').insertOne(quiz); return quiz;
 }
-const paper = z => ({ id: z._id, label: z.label, ai: z.ai, exam: z.exam, strikes: z.strikes, endsAt: z.endsAt, items: z.items.map(({ q, options, mcqId }) => ({ q, options, ...(!mcqId && { ai: true }) })) });
+const open = async (res, user, o) => res.json(paper(await begin(user, o)));
+export const paper = z => ({ id: z._id, label: z.label, ai: z.ai, exam: z.exam, strikes: z.strikes, endsAt: z.endsAt, items: z.items.map(({ q, options, mcqId }) => ({ q, options, ...(!mcqId && { ai: true }) })) });
 
 // Exam rules. The browser reports when the person leaves the page; the server counts it, and closes the exam at the third time.
 const MAX_STRIKES = 3, openExam = user => c('quizzes').findOne({ userId: user._id, exam: true, finishedAt: null, endsAt: { $gt: new Date() } }, { sort: { startedAt: -1 } });
 const noOpenExam = async user => { if (await openExam(user)) fail(409, 'You already have an open exam. Finish it first.'); };
 /** While an exam is open, notes, books, search, everything with AI, chat and the compiler stay closed for that person. */
 export async function examLock(q, _res, next) {
-  if (q.user && /^\/(ai\/(?!key$)|(topics|books|papers|search|code|labs|rooms|videos|channels|posts)(\/|$))/.test(q.path) && await openExam(q.user)) fail(423, 'Your exam is open. This part of the site is closed until you submit it.');
+  if (q.user && /^\/(ai\/(?!key$)|(topics|books|papers|search|code|labs|rooms|videos|channels|posts|classroom)(\/|$))/.test(q.path) && await openExam(q.user)) fail(423, 'Your exam is open. This part of the site is closed until you submit it.');
   next();
 }
 r.get('/exam', signedIn, async (q, res) => { const z = await openExam(q.user); res.json({ exam: z ? paper(z) : null }); });
@@ -74,7 +75,7 @@ r.post('/quizzes', signedIn, async (q, res) => {
   const count = int(q.body.count ?? 10, 'Question count', 1, 40), past = await recent(q.user);
   if (q.body.mistakes) { // questions whose latest answer was wrong or empty
     const seen = new Set(), wrong = [];
-    for (const z of past.filter(z => z.finishedAt)) z.items.forEach((x, i) => { if (seen.has(x.q)) return; seen.add(x.q); if (z.answers?.[i] !== x.answer) wrong.push(x); });
+    for (const z of past.filter(z => z.finishedAt && !shut(z))) z.items.forEach((x, i) => { if (seen.has(x.q)) return; seen.add(x.q); if (z.answers?.[i] !== x.answer) wrong.push(x); });
     if (!wrong.length) fail(404, 'You have no wrong answers to practise. Take a quiz first.');
     const items = shuffle(wrong).slice(0, count).map(mixed);
     return open(res, q.user, { label: 'My mistakes', subjectId: null, items, minutes: minutesOf(q.body, items.length) });
@@ -85,7 +86,7 @@ r.post('/quizzes', signedIn, async (q, res) => {
   const take = (m, n) => n > 0 ? c('mcqs').aggregate([{ $match: { ...match, ...m } }, { $sample: { size: n } }]).toArray() : [];
   const fresh = await take({ _id: { $nin: used } }, count), mcqs = shuffle([...fresh, ...await take({ _id: { $in: used } }, count - fresh.length)]);
   if (!mcqs.length) fail(404, 'No MCQs here yet');
-  const items = mcqs.map(m => mixed({ mcqId: m._id, topicId: m.topicId, q: m.q, options: m.options, answer: m.answer, why: m.why }));
+  const items = mcqs.map(toItem);
   await open(res, q.user, { label, subjectId: subject?._id || null, topicId: topic?._id, items, minutes: minutesOf(q.body, items.length), exam: !!q.body.exam });
 });
 
@@ -149,7 +150,15 @@ r.post('/quizzes/:id/submit', signedIn, async (q, res) => {
   // One prize per question, so retaking a quiz only pays for newly correct answers. AI questions never run out, so they pay up to 10 points a day.
   let gain = 0; for (const [i, x] of quiz.items.entries()) if (x.mcqId && a[i] === x.answer) gain += await award(q.user, 'mcq:' + x.mcqId, 1);
   if (quiz.ai && score) gain += await award(q.user, 'aiquiz:' + new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10), Math.min(score, 10));
+  if (quiz.workId) await markQuiz(quiz, score, total);
   res.json({ ...paperResult({ ...quiz, answers: a, score, total, percent }), gain });
 });
-const paperResult = z => ({ label: z.label, ai: !!z.ai, exam: !!z.exam, strikes: z.strikes || 0, score: z.score, total: z.total, percent: z.percent, at: z.finishedAt, review: z.items.map((x, i) => ({ q: x.q, options: x.options, answer: x.answer, why: x.why, chosen: z.answers[i] ?? null, topicId: x.topicId, ...(!x.mcqId && { ai: true }) })) });
+/** A quiz that a teacher gave to a class marks itself. */
+async function markQuiz(z, score, total) {
+  const w = await c('classwork').findOne({ _id: z.workId }), now = new Date(); if (!w) return;
+  await c('handins').updateOne({ _id: `${w._id}:${z.userId}`, quizId: z._id }, { $set: { at: now, late: !!w.dueAt && z.startedAt > w.dueAt, marks: Math.round(score / total * w.marks * 100) / 100, markedAt: now, score, total, strikes: z.strikes || 0 } });
+}
+/** Until the last day of a class quiz nobody sees its answers, or the first one to finish could pass them on. */
+const shut = z => !!z.showAt && z.showAt > new Date();
+export const paperResult = (z, all = false) => ({ label: z.label, ai: !!z.ai, exam: !!z.exam, strikes: z.strikes || 0, score: z.score, total: z.total, percent: z.percent, at: z.finishedAt, ...(z.workId && { workId: z.workId }), ...(!all && shut(z) && { showAt: z.showAt }), review: !all && shut(z) ? [] : z.items.map((x, i) => ({ q: x.q, options: x.options, answer: x.answer, why: x.why, chosen: z.answers[i] ?? null, topicId: x.topicId, ...(!x.mcqId && { ai: true }) })) });
 r.get('/quizzes/:id', signedIn, async (q, res) => res.json(paperResult(await c('quizzes').findOne({ _id: q.params.id, userId: q.user._id, finishedAt: { $ne: null } }) || fail(404, 'Quiz not found'))));

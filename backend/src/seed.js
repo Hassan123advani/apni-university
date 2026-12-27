@@ -24,9 +24,9 @@ export async function seed() {
     raw.forEach((text, i) => { const p = parseSubject(text, i, files[i]); subjects.push(p.subject); topics.push(...p.topics); mcqs.push(...p.mcqs); });
     await sync('subjects', subjects, { family: { $exists: true } }); await sync('topics', topics, { parts: { $exists: true } });
     await sync('mcqs', mcqs, { seeded: true }); await sync('labs', labs.map((l, order) => ({ ...l, order })), { _id: null });
-    await c('videos').deleteMany({ seeded: true }); if (videos.length) await c('videos').insertMany(videos.map(v => ({ _id: 'seed-' + sha(v.topicId + v.ref).slice(0, 16), kind: 'youtube', seeded: true, subjectId: v.topicId.split('.')[0], ...v })));
+    await sync('videos', [...videos.map(v => ({ _id: 'seed-' + sha(v.topicId + v.ref).slice(0, 16), kind: 'youtube', seeded: true, subjectId: v.topicId.split('.')[0], ...v })), ...school.videos], { seeded: true });
     await c('settings').updateOne({ _id: 'content' }, { $set: { version } }, { upsert: true });
-    console.log(`Content loaded: ${subjects.length} subjects, ${topics.length} topics, ${mcqs.length} MCQs, ${labs.length} labs, ${videos.length} videos`);
+    console.log(`Content loaded: ${subjects.length} subjects, ${topics.length} topics, ${mcqs.length} MCQs, ${labs.length} labs, ${videos.length + school.videos.length} videos`);
   }
   const uni = ['university'], older = ['university', 'college'];
   const rooms = [['general', 'General chat', uni], ['help', 'Quick help', older], ['projects', 'FYP and projects', uni], ['hackathons', 'Find hackathon teammates', older], ['jobs', 'Internships and jobs', uni], ['inter', 'Inter and A Level', ['college']], ['matric', 'Matric and O Level', ['school']]];

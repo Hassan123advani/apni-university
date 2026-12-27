@@ -20,6 +20,15 @@ async function material(b, user) {
 }
 const own = async u => await aiFor(u) || fail(409, 'Connect your free AI key first. It takes about two minutes.');
 
+/** Asks the AI for a reply in an exact shape. A second try costs less than an empty page. */
+export async function shaped(ai, tool, o, ask, shots, sorry = 'The AI did not finish this time. Try again.') {
+  const signal = AbortSignal.timeout(110000), system = tool.system(o), eyes = shots.length ? withEyes(ai) || fail(409, `${ai.own || 'This AI'} cannot see pictures. Connect Google AI Studio, it is free, or type the text.`) : null;
+  for (let i = 0; i < 2; i++) {
+    const up = await callAI(eyes || ai, [{ role: 'system', content: system }, { role: 'user', content: eyes ? [{ type: 'text', text: ask }, ...shots.flatMap(x => [{ type: 'text', text: x.name + ':' }, { type: 'image_url', image_url: { url: x.url } }])] : ask }], { signal });
+    const made = tool.read(readJson(String((await up?.json().catch(() => null))?.choices?.[0]?.message?.content || '')), o); if (made) return made;
+  }
+  fail(502, sorry);
+}
 r.post('/ai/tool', signedIn, big, async (q, res) => {
   const b = q.body, name = oneOf(b.tool, 'Tool', Object.keys(TOOLS)), tool = TOOLS[name], lang = langOf(b.lang), ai = await own(q.user); await limit('ai:' + q.user._id, ai.own ? 200 : 40, 3600);
   let o = { lang, who: learner(q.user) }, ask = '', pics = [], title = '', from = {};
@@ -27,15 +36,9 @@ r.post('/ai/tool', signedIn, big, async (q, res) => {
   else if (name === 'word') { title = ask = str(b.text, 'Word', { max: 80 }); }
   else if (name === 'write') { o.kind = KINDS[oneOf(b.kind || 'essay', 'Kind of writing', Object.keys(KINDS))]; o.help = b.help === true; const topic = str(b.question, 'Topic', { max: 500, optional: true }), mine = str(b.text, 'Your text', { max: 12000, optional: true }); pics = pictures(b.images, 4); if (o.help ? !topic : !mine && !pics.length) fail(400, o.help ? 'Write the topic' : 'Paste your text or add a photo of it'); title = topic || 'My writing'; ask = `${topic ? `Topic: ${topic}\n\n` : ''}${o.help ? '' : mine ? `Text of the student:\n${mine}` : 'The text of the student is in the photo.'}`; }
   else { const m = await material(b, q.user); o.who = m.who; pics = m.pics; title = m.title; ask = m.body; from = { topicId: m.topicId, subjectId: m.subjectId }; if (name === 'cards') o.count = int(b.count ?? 12, 'Cards', 5, 30); if (name === 'paper') Object.assign(o, { mcqs: int(b.mcqs ?? 10, 'MCQs', 0, 20), short: int(b.short ?? 5, 'Short questions', 0, 12), long: int(b.long ?? 2, 'Long questions', 0, 5) }); }
-  const shots = pics.map((url, i) => ({ url, name: `Photo ${i + 1}` })), system = tool.system(o);
-  if (!tool.read) return answer(res, ai, { system: () => system, msgs: [{ role: 'user', content: ask }], shots, head: { title } });
-  // Tools that draw something need a reply in an exact shape. A second try costs less than an empty page.
-  const signal = AbortSignal.timeout(110000), eyes = shots.length ? withEyes(ai) || fail(409, `${ai.own || 'This AI'} cannot see pictures. Connect Google AI Studio, it is free, or type the text.`) : null;
-  for (let i = 0; i < 2; i++) {
-    const up = await callAI(eyes || ai, [{ role: 'system', content: system }, { role: 'user', content: eyes ? [{ type: 'text', text: ask }, ...shots.flatMap(x => [{ type: 'text', text: x.name + ':' }, { type: 'image_url', image_url: { url: x.url } }])] : ask }], { signal });
-    const made = tool.read(readJson(String((await up.json().catch(() => null))?.choices?.[0]?.message?.content || '')), o); if (made) return res.json({ title, ...from, ...made });
-  }
-  fail(502, name === 'word' ? 'I could not find this word. Check the spelling.' : 'The AI did not finish this time. Try again.');
+  const shots = pics.map((url, i) => ({ url, name: `Photo ${i + 1}` }));
+  if (!tool.read) return answer(res, ai, { system: () => tool.system(o), msgs: [{ role: 'user', content: ask }], shots, head: { title } });
+  res.json({ title, ...from, ...await shaped(ai, tool, o, ask, shots, name === 'word' ? 'I could not find this word. Check the spelling.' : undefined) });
 });
 
 /** A practice paper from our own question bank. It works without any AI. */

@@ -1,4 +1,5 @@
 "use client";
+import { ListVideo } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Video } from "@/lib/types";
 import { Dialog } from "./ui";
@@ -30,13 +31,13 @@ export function Player({ v, post }: { v: Video; post?: string }) {
     return () => { off = true; tell.current(false); };
   }, [post, v.kind, v.ref]);
   return v.kind === "file" ? <video className="aspect-video w-full bg-black" controls preload="metadata" src={"/api/files/" + v.ref} onPlaying={() => set(true)} onPause={() => set(false)} onWaiting={() => set(false)} onEnded={() => set(false)} />
-    : <iframe ref={frame} className="aspect-video w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${v.ref}${post ? "?enablejsapi=1&playsinline=1&rel=0" : ""}`} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />;
+    : <iframe ref={frame} className="aspect-video w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${v.kind === "playlist" ? "videoseries?list=" : ""}${v.ref}${post ? "?enablejsapi=1&playsinline=1&rel=0" : ""}`} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />;
 }
 export function VideoGrid({ videos, topic }: { videos: Video[]; topic?: boolean }) {
   const [open, setOpen] = useState<Video | null>(null);
   return <><ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">{videos.map(v => <li key={v._id}><button className="group w-full text-left" onClick={() => setOpen(v)}>
-    <span className="relative block aspect-video overflow-hidden bg-board">{v.kind === "youtube" && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`https://i.ytimg.com/vi/${v.ref}/hqdefault.jpg`} alt="" loading="lazy" className="size-full object-cover" />}
-      <span className="absolute inset-0 grid place-items-center"><span className="grid h-10 w-14 place-items-center rounded bg-ink-deep/90 group-hover:bg-margin"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M6 3l16 9-16 9z" /></svg></span></span></span>
+    <span className="relative block aspect-video overflow-hidden bg-board">{v.kind !== "file" && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`https://i.ytimg.com/vi/${v.cover || v.ref}/hqdefault.jpg`} alt="" loading="lazy" className="size-full object-cover" />}
+      <span className="absolute inset-0 grid place-items-center"><span className="grid h-10 w-14 place-items-center rounded bg-ink-deep/90 group-hover:bg-margin"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M6 3l16 9-16 9z" /></svg></span></span>{v.kind === "playlist" && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-md bg-ink-deep/90 px-2 py-0.5 text-sm font-bold text-white"><ListVideo aria-hidden size={16} />Many lectures</span>}</span>
     <span className="mt-2 block font-bold leading-snug group-hover:underline">{v.title}</span><span className="block text-soft">{topic ? v.topicTitle : v.channel}{topic && v.channel && <span className="block">{v.channel}</span>}</span></button></li>)}</ul>
     <Dialog wide open={!!open} close={() => setOpen(null)} title={open?.title || ""}>{open && <Player v={open} />}</Dialog></>;
 }

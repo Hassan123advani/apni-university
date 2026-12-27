@@ -10,7 +10,7 @@ Website: https://apni-university.vercel.app
 
 | Part | What it does |
 |---|---|
-| School and college | Class 9 to 12 for every board of Pakistan (Sindh, Punjab, Federal, KP, Balochistan, Aga Khan) and Cambridge O and A Level: 126 books, 1,420 chapters in the order of each board, with notes, important questions and quizzes. Each student sees the class, board and group chosen at sign-up |
+| School and college | Class 9 to 12 for every board of Pakistan (Sindh, Punjab, Federal, KP, Balochistan, Aga Khan) and Cambridge O and A Level: 126 books, 1,420 chapters in the order of each board, with notes, important questions and quizzes, and Urdu video lectures for 1,304 of them. Each student sees the class, board and group chosen at sign-up |
 | Textbooks | 588 official books of the Sindh, Punjab and Balochistan boards for class 1 to 12, and 395 official syllabi and model papers. The site keeps only the links of the boards, never a copy |
 | Book reader | A textbook opens inside the site, page by page, from the board's own public file (PDF.js, Google Drive API). Beside it sits the AI: it sees the open page, explains it, solves a question that the student marks, makes a quiz from the page, and opens other pages. "Page 45", "chapter 3" or "exercise 3.2 question 5" work by typing and by voice, in English, Roman Urdu, Urdu and Hindi script. Students can also open their own PDFs, which stay in their browser |
 | AI study tools | Answers marked like by a board examiner (typed or photographed), flashcards with spaced repetition, mind maps, short notes, practice papers with a key, oral exams by voice, corrected essays and letters, a word helper, and a day-by-day study plan |
@@ -20,13 +20,14 @@ Website: https://apni-university.vercel.app
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
 | Compiler | C, C++, Java, Python, JavaScript, SQL, C#, Go, PHP, Rust, and an HTML/CSS/JS page preview |
 | AI tutor | Any OpenAI-compatible service (Gemini by default), answers in English, Roman Urdu, Urdu or Sindhi using the course notes. It takes photos of questions and speech, and reads answers aloud. Without a key it answers from the notes |
+| Classroom | A teacher makes a class and shares its code. Homework with photos, files, links and questions from the chapters; quizzes that mark themselves, also as a strict exam; notes. Learners hand in photos of their notebook, files or text, and see only their own work, marks and private comments. The teacher marks one after the other or types a list for a paper test, sees which answers have the same words and which questions the class did not know, lets the AI suggest marks, and downloads the mark book for Excel |
 | Teacher channels | Teachers post videos and notes, get followers and chat with them. Every video shows its views and real watch time, to learners and to the teacher, who also gets a daily graph. An admin verifies teachers, sets a monthly rate per 1,000 active followers and keeps the payment record (the site never moves money) |
 | Sign in | Email and password, or Continue with Google, as a learner or a teacher |
 | Mentorship | A junior asks, a senior accepts with a time, both get a meeting link (Google Meet or Jitsi) |
 | Live sessions | Open workshops with limited seats |
 | Hackathons | Solo or team, team code, submission, judging, ranking |
 | Chat | Groups and private chat with text, photos and voice notes, reporting and moderation |
-| Child safety | Class 1 to 8 have no chat, mentors or live sessions. Class 9 and 10 can talk in private only with teachers that an admin has verified. Others never see their full name or school (`backend/src/safety.js`) |
+| Child safety | Class 1 to 8 have no chat, mentors or live sessions. Class 9 and 10 can talk in private only with teachers that an admin has verified, and class 1 to 10 can join only the classes of such teachers. Others never see their full name or school (`backend/src/safety.js`) |
 | Admin | Content editor, videos, quiz questions, people, reports and keys |
 
 ## Run it on your computer
@@ -43,7 +44,7 @@ Then open http://localhost:3000. The admin email and password are in `backend/.e
 
 - `backend/`: Express 5, Socket.io and MongoDB. Routes are in `src/routes`, tests in `test`.
 - `backend/content/`: all notes, questions, labs and videos as plain files. They load into the database when they change.
-- `backend/content/school/`: chapters of every board (`syllabus.txt`), notes in small pieces that the chapters share (`notes/`), boards, and links to books and papers. `scripts/build_books.py` and `scripts/build_papers.py` collect the links again each year.
+- `backend/content/school/`: chapters of every board (`syllabus.txt`), notes in small pieces that the chapters share (`notes/`), boards, and links to books and papers. `scripts/build_books.py` and `scripts/build_papers.py` collect the links again each year. Lectures from YouTube stand in `videos.txt`, and `scripts/build_school_videos.py` checks them.
 - `frontend/`: Next.js 16 and Tailwind CSS 4. Pages are in `src/views`, shared parts in `src/components`.
 
 The browser calls `/api` on the website, which passes it to the backend, so the login cookie stays first-party. Live chat connects to the backend directly.
