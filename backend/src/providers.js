@@ -15,6 +15,10 @@ export const PROVIDERS = [
 export const provider = id => PROVIDERS.find(p => p.id === id);
 export const baseOf = p => process.env.AI_TEST_BASE || p.base; // the tests use a pretend service
 
+/** Models that can look at a picture. A name that is missing here only means that the page is sent as words. */
+const SEES = /gemini|gemma-?[3-9]|gpt-(4o|4\.1|[5-9])|claude|pixtral|ministral|mistral-(small|medium|large)|qwen-?3\.[5-9]|-vl\b|vision|llama-4|muse-spark|grok-[4-9]|particle|^openrouter\/free$/i, HALF_BLIND = /gemini.*embedding|gpt-oss/i;
+export const sees = model => SEES.test(model) && !HALF_BLIND.test(model);
+
 const NOT_CHAT = /embed|tts|image|audio|whisper|guard|live|veo|imagen|lyria|robotics|computer|moderation|transcri|realtime|search|codex|sora|dall|orpheus|aqa|banana|research|ocr|instruct-|toolcall|voxtral|omni|safety/i;
 /** Asks the service which models this key may use. Returns null when the service refuses the key. Uses none of the person's quota. */
 export async function modelsFor(p, key) {

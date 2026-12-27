@@ -5,24 +5,25 @@ import { api, message } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { Inline } from "./Markdown";
 
-export type Paper = { id: string; label: string; endsAt: string | null; items: { q: string; options: string[] }[] };
-export type Result = { score: number; total: number; percent: number; gain?: number; strikes?: number; label?: string; review: { q: string; options: string[]; answer: number; why: string; chosen: number | null; topicId: string }[] };
+export type Paper = { id: string; label: string; endsAt: string | null; items: { q: string; options: string[]; ai?: boolean }[] };
+export type Result = { score: number; total: number; percent: number; gain?: number; strikes?: number; label?: string; review: { q: string; options: string[]; answer: number; why: string; chosen: number | null; topicId: string | null; ai?: boolean }[] };
 const letters = "ABCDEF";
 
-export function Questions({ list, answers, set, review }: { list: { q: string; options: string[] }[]; answers: (number | null)[]; set?: (i: number, j: number) => void; review?: Result["review"] }) {
+/** Questions that an AI wrote (`ai`) may have formulas in LaTeX. */
+export function Questions({ list, answers, set, review }: { list: { q: string; options: string[]; ai?: boolean }[]; answers: (number | null)[]; set?: (i: number, j: number) => void; review?: Result["review"] }) {
   return <ol className="sheet mt-3">{list.map((item, i) => { const r = review?.[i]; return <li key={i} className="border-b border-rule px-4 py-6 last:border-0 sm:px-7"><fieldset disabled={!!r}>
-    <legend className="mb-3 max-w-[68ch] whitespace-pre-wrap text-lg font-bold">{i + 1}. <Inline text={item.q} /></legend>
+    <legend className="mb-3 max-w-[68ch] whitespace-pre-wrap text-lg font-bold">{i + 1}. <Inline math={item.ai} text={item.q} /></legend>
     <div className="grid gap-2">{item.options.map((o, j) => {
       const picked = r ? r.chosen === j : answers[i] === j, right = r?.answer === j;
       return <label key={j} className={`flex gap-3 rounded-xl border-[1.5px] px-4 py-3 ${right ? "border-good bg-[#e3f5ee]" : r && picked ? "border-margin bg-[#fdeaf0]" : picked ? "border-ink bg-[#e9eefd]" : "border-[#c3cbe0]"} ${r ? "" : "cursor-pointer hover:border-ink"}`}>
         <input type="radio" name={"q" + i} className="mt-1 size-4 shrink-0 accent-ink" checked={picked} onChange={() => set?.(i, j)} />
-        <span><span className="font-bold">{letters[j]}.</span> <Inline text={o} />{right && <strong className="text-good"> (correct)</strong>}{r && picked && !right && <strong className="text-margin"> (your answer)</strong>}</span></label>; })}</div></fieldset>
-    {r && <p className="mt-3 max-w-[68ch]">{r.chosen === null && <strong>You skipped this one. </strong>}<Inline text={r.why} /> {r.chosen !== r.answer && <Link className="link" href={"/topics/" + r.topicId}>Read the topic again</Link>}</p>}
+        <span><span className="font-bold">{letters[j]}.</span> <Inline math={item.ai} text={o} />{right && <strong className="text-good"> (correct)</strong>}{r && picked && !right && <strong className="text-margin"> (your answer)</strong>}</span></label>; })}</div></fieldset>
+    {r && <p className="mt-3 max-w-[68ch]">{r.chosen === null && <strong>You skipped this one. </strong>}<Inline math={item.ai} text={r.why} /> {r.chosen !== r.answer && r.topicId && <Link className="link" href={"/topics/" + r.topicId}>Read the topic again</Link>}</p>}
   </li>; })}</ol>;
 }
 export const AI_NOTE = "These questions were written by AI. It can make mistakes, so check with the notes if an answer looks wrong.";
 
-export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: string; count: number; timed?: boolean; minutes?: number; mistakes?: boolean; weak?: boolean; ai?: boolean; level?: string; focus?: string; lang?: string }; exit: () => void }) {
+export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: string; count: number; timed?: boolean; minutes?: number; mistakes?: boolean; weak?: boolean; ai?: boolean; level?: string; focus?: string; lang?: string; page?: { title: string; text: string; image?: string } }; exit: () => void }) {
   const { refresh } = useSession(), [paper, setPaper] = useState<Paper | null>(null), [answers, setAnswers] = useState<(number | null)[]>([]), [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false), [left, setLeft] = useState<number | null>(null), top = useRef<HTMLDivElement>(null), sent = useRef(false), latest = useRef(answers), [round, setRound] = useState(0);
   latest.current = answers;
@@ -47,7 +48,7 @@ export function Quiz({ setup, exit }: { setup: { topicId?: string; subjectId?: s
   const done = answers.filter(a => a !== null).length;
   const list = result ? result.review : paper.items;
   return <div ref={top} className="scroll-mt-20">
-    <div className="sticky top-[3.8rem] z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rule bg-white px-4 py-3 shadow-sm sm:px-6">
+    <div className="sticky top-[var(--bar,3.8rem)] z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rule bg-white px-4 py-3 shadow-sm sm:px-6">
       {result ? <p className="text-lg"><strong className="text-ink">{result.score} out of {result.total}</strong> ({result.percent}%){!!result.gain && <span className="ml-2 font-bold text-good">+{result.gain} points</span>}</p> : <p className="font-bold text-ink">{paper.label}: {done} of {paper.items.length} answered</p>}
       <div className="flex items-center gap-3">{!result && left !== null && <span role="timer" className={`text-lg font-bold tabular-nums ${left < 60 ? "text-margin" : "text-ink"}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>}
         {result && <button className="btn btn-small" onClick={() => setRound(r => r + 1)}>New quiz</button>}<button className="btn btn-line btn-small" onClick={() => { if (result || !done || confirm("Leave this quiz? Your answers will be lost.")) exit(); }}>{result ? "Finish" : "Leave"}</button></div>

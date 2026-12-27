@@ -38,6 +38,28 @@ Koi bhi learner Profile mein "I want to mentor juniors" on karke senior ban sakt
 
 Sirf "active" followers gine jate hain, yaani jinhon ne koi topic, quiz ya lab kiya ho. Is se nakli accounts se kamai nahi ho sakti.
 
+**Views aur watch time:** har video ke neeche views aur dekha gaya waqt likha hota hai. Yeh dekhne wale ko bhi nazar aata hai aur teacher ko bhi. **My channel** mein rozana ka graph hai. Ginti sirf hamari website ki hai: aik banda din mein aik view, aur waqt sirf woh jab video sach mein chal rahi ho. YouTube ke apne views is mein nahi aate.
+
+## School aur college
+
+- Account banate waqt student apni class, board aur group chunta hai. Phir usay apni hi kitabein, chapters, notes aur quiz dikhte hain.
+- Class 1 se 8 tak ke bachon ke liye chat aur live sessions band hain. Class 9 aur 10 ke bachay private baat sirf us teacher se kar sakte hain jisay admin ne verify kiya ho.
+
+## Kitab parhna, AI ke sath
+
+1. **Textbooks** se kitab kholein. Kitab website ke andar hi khulti hai, sath AI baitha hota hai.
+2. Likhein ya mic daba kar bolein: "page 45", "chapter 3", "exercise 3.2 ka question 5". Kitab wahin khul jati hai.
+3. Crop ke nishan se kisi sawal par dabba banayein, phir **Solve it**, **Explain it** ya **Only a hint** dabayein.
+4. **Quiz me** se usi safhe ka quiz banta hai. Jawab English, Roman Urdu, Urdu ya Sindhi mein aata hai.
+
+**Sindh Board ki kitabein:** board apni PDF sirf apni site par deta hai. Student aik dafa wahan se download karta hai aur file yahan chunta hai. Us ke baad kitab seedhi yahin khulti hai, internet ke baghair bhi.
+
+**My PDFs** mein student apni koi bhi PDF (teacher ke notes, purane papers) khol kar AI se pooch sakta hai. File us ke apne browser mein rehti hai.
+
+## AI study tools
+
+Jawab check karwana (number ke sath, copy ki photo se bhi), flashcards, mind map, short notes, practice paper, zubani imtehan, essay aur letter theek karwana, lafzon ke matlab, aur imtehan tak ka study plan. Practice paper hamare apne sawalon se AI key ke baghair bhi ban jata hai. **My progress** mein **Send to my parents** se walidain ko report WhatsApp par jati hai.
+
 ## 3D video lessons
 
 - Har topic (kul 95) ka apna animated 3D lesson hai, Urdu aur English awaaz ke sath. **Videos** ke page par sab ek jagah hain.
@@ -60,6 +82,7 @@ Website in ke baghair bhi chalti hai. Key milne par Admin > Settings mein paste 
 | Key | Kya milega | Kahan se |
 |---|---|---|
 | Gemini | Asli AI tutor, English aur Roman Urdu mein | https://aistudio.google.com/apikey |
+| Google Drive API | Punjab aur Balochistan ki kitabein hamare reader mein, page number, awaz aur AI ke sath. Iske baghair Google ke viewer mein khulti hain | Settings > Textbook reader par steps likhe hain |
 | Google OAuth | "Continue with Google" login, aur Google Meet ke links | Settings page par steps likhe hain |
 | Brevo | Email verification aur password reset | https://app.brevo.com/settings/keys/api |
 | Judge0 | Zyada students ke liye tez compiler | https://rapidapi.com/judge0-official/api/judge0-ce |

@@ -69,6 +69,13 @@ export const clock = (d: string | Date) => new Intl.DateTimeFormat("en-GB", { ho
 export const day = (d: string | Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d));
 /** Value for a date-and-time field, in the visitor's own time. */
 export const localInput = (d: Date) => new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+/** Watch time in words: "45 seconds", "12 minutes", "3 hours 20 minutes", "140 hours". */
+export function lasting(seconds: number) {
+  const m = Math.round(seconds / 60), h = Math.floor(m / 60); if (seconds < 60) return plural(Math.round(seconds), "second"); if (m < 60) return plural(m, "minute");
+  return h >= 20 || m % 60 === 0 ? `${Math.round(m / 60).toLocaleString("en")} hours`.replace(/^1 hours$/, "1 hour") : `${plural(h, "hour")} ${plural(m % 60, "minute")}`;
+}
+/** "1,240 views, 56 hours watched" */
+export const audience = (x: { views?: number; seconds?: number }) => `${(x.views || 0).toLocaleString("en")} ${x.views === 1 ? "view" : "views"}${x.seconds ? `, ${lasting(x.seconds)} watched` : ""}`;
 export const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 export const SEMESTERS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"];
 export const semesterName = (n: number) => n === 9 ? "Extra skills" : `${SEMESTERS[n - 1]} semester`;

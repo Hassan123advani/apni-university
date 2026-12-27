@@ -1,46 +1,22 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { message } from "@/lib/api";
+import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
 import { AiKey, type Mine } from "./AiKey";
-import { Markdown } from "./Markdown";
+import { AskBox, carry, Turns, useAsk } from "./Ask";
+import { LangPick, useLang } from "./Voice";
 
-type Turn = { role: "user" | "assistant"; content: string; mode?: "ai" | "notes"; related?: { id: string; title: string }[] };
-export function Tutor({ topicId, starters }: { topicId?: string; starters: string[] }) {
-  const { user, config } = useSession(), store = "tutor:" + (user?.id || "") + ":" + (topicId || "all"), [turns, setTurns] = useState<Turn[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [lang, setLang] = useState<"en" | "ur">("en"), [mine, setMine] = useState<Mine | null>(null);
-  const stop = useRef<AbortController | null>(null), end = useRef<HTMLDivElement>(null);
-  useEffect(() => { try { setTurns(JSON.parse(sessionStorage.getItem(store) || "[]")); if (localStorage.getItem("tutor-lang") === "ur") setLang("ur"); } catch {} return () => stop.current?.abort(); }, [store]);
-  useEffect(() => { if (turns.length && !busy) try { sessionStorage.setItem(store, JSON.stringify(turns.slice(-30))); } catch {} }, [turns, busy, store]);
-  const ask = async (q: string) => {
-    q = q.trim(); if (!q || busy) return;
-    const past = [...turns, { role: "user", content: q } as Turn]; setTurns(past); setText(""); setError(""); setBusy(true);
-    const ctl = stop.current = new AbortController(); let answer = "", head: Partial<Turn> | null = null;
-    try {
-      const r = await fetch("/api/ai/chat", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ topicId, lang, messages: past.map(({ role, content }) => ({ role, content })) }) });
-      if (!r.ok || !r.body) throw new Error((await r.json().catch(() => null))?.error || "The tutor is not answering. Try again.");
-      const read = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
-      for (;;) { const { done, value } = await read.read(); if (done) break;
-        if (!head) { buf += value; const n = buf.indexOf("\n"); if (n < 0) continue; head = JSON.parse(buf.slice(0, n)); answer = buf.slice(n + 1); } else answer += value;
-        setTurns([...past, { role: "assistant", content: answer, ...head }]); end.current?.scrollIntoView({ block: "nearest" }); }
-    } catch (e) { if ((e as Error).name !== "AbortError") { setError(message(e)); if (!answer) { setTurns(turns); setText(q); } } } finally { setBusy(false); }
-  };
+/** The tutor of one topic, or of everything. It also takes a photo of a question, and it can be spoken to. */
+export function Tutor({ topicId, starters, wish }: { topicId?: string; starters: string[]; wish?: { id: number; q: string } | null }) {
+  const { user, config } = useSession(), [lang, setLang] = useLang(), [mine, setMine] = useState<Mine | null>(null), [pics, setPics] = useState<string[]>([]), chat = useAsk("tutor:" + (user?.id || "") + ":" + (topicId || "all"));
+  const send = (q: string, p = pics) => { setPics([]); void chat.ask(q, { lang, extra: { topicId }, pics: p }); }, retry = () => void chat.ask("", { lang, extra: { topicId }, again: true });
+  useEffect(() => { if (wish && user) send(wish.q); }, [wish?.id, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const c = carry.now; if (!c || topicId) return; const t = setTimeout(() => { carry.now = null; send(c.q, c.pics); }, 0); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div>
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div role="group" aria-label="Answer language" className="flex rounded border-[1.5px] border-ink">{([["en", "English"], ["ur", "Roman Urdu"]] as const).map(([k, n]) => <button key={k} aria-pressed={lang === k} onClick={() => { setLang(k); localStorage.setItem("tutor-lang", k); }} className={`px-3 py-1.5 font-bold ${lang === k ? "bg-ink text-white" : "text-ink"}`}>{n}</button>)}</div>
-      {turns.length > 0 && !busy && <button className="link" onClick={() => { setTurns([]); sessionStorage.removeItem(store); }}>Start over</button>}
-    </div>
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><LangPick lang={lang} set={setLang} />{chat.turns.length > 0 && !chat.busy && <button className="link" onClick={chat.clear}>Start over</button>}</div>
     <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen={!topicId} />
-    {!turns.length && <div className="mb-5"><p className="mb-2 font-bold">Try asking</p><ul className="grid gap-2">{starters.map(s => <li key={s}><button className="link text-left" onClick={() => ask(s)}>{s}</button></li>)}</ul></div>}
-    <div aria-live="polite" className="grid gap-6">{turns.map((t, i) => t.role === "user" ? <p key={i} className="max-w-[60ch] justify-self-end whitespace-pre-wrap rounded-md bg-ink px-4 py-3 text-white">{t.content}</p>
-      : <div key={i} className="border-l-[3px] border-[#ffb648] pl-4 sm:pl-6"><Markdown>{t.content || "…"}</Markdown>
-        {!!t.related?.length && <p className="mt-4">From the notes: {t.related.map((r, j) => <span key={r.id}>{j > 0 && ", "}<Link className="link" href={"/topics/" + r.id}>{r.title}</Link></span>)}</p>}</div>)}
-      {busy && turns.at(-1)?.role === "user" && <p className="text-soft">Thinking…</p>}</div>
-    <div ref={end} />
-    {error && <p role="alert" className="mt-4 font-bold text-[#b3233f]">{error}</p>}
-    <form className="mt-6 flex items-end gap-2" onSubmit={e => { e.preventDefault(); void ask(text); }}>
-      <textarea aria-label="Your question" className="input !min-h-[3.25rem]" rows={2} maxLength={6000} value={text} placeholder="Ask anything from your course" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(text); } }} />
-      {busy ? <button type="button" className="btn btn-line" onClick={() => stop.current?.abort()}>Stop</button> : <button className="btn" disabled={!text.trim()}>Ask</button>}
-    </form>
+    {!chat.turns.length && <div className="mb-5"><p className="mb-2 font-bold">Try asking</p><ul className="grid gap-2">{starters.map(s => <li key={s}><button className="link text-left" onClick={() => send(s)}>{s}</button></li>)}</ul><p className="mt-3 max-w-[60ch] text-soft">You can also send a photo of a question from your book or copy, or press the microphone and speak.</p></div>}
+    <Turns turns={chat.turns} busy={chat.busy} lang={lang} />
+    {chat.error && <p role="alert" className="mt-4 font-bold text-[#b3233f]">{chat.error} <button className="link" onClick={retry}>Try again</button></p>}
+    <div className="mt-6"><AskBox send={send} busy={chat.busy} halt={chat.halt} lang={lang} placeholder="Ask anything from your course" pics={pics} setPics={setPics} /></div>
   </div>;
 }

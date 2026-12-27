@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import type { Book, Paper } from "@/lib/types";
 
 const about = (b: Book) => [b.medium && b.medium + (b.medium === "English" || b.medium === "Urdu" || b.medium === "Sindhi" ? " medium" : ""), b.year && `edition ${b.year}`].filter(Boolean).join(", ");
-/** One textbook. It opens inside our page when the board allows that, and on the board's own site when not. */
+/** One textbook. Every book has its own page here, which knows how the board lets people read it. */
 function Row({ b }: { b: Book }) {
-  return <li className="flex items-center justify-between gap-4 border-b border-rule px-4 py-3 last:border-0"><span className="min-w-0"><span className="block font-bold text-ink-deep">{b.title}</span><span className="block text-[.9375rem] text-soft">{about(b) || "Official textbook"}</span></span>
-    {b.open ? <Link className="btn btn-small shrink-0" href={"/books/" + b.id} aria-label={`Read ${b.title}, ${about(b)}`}>Read</Link> : <a className="btn btn-line btn-small shrink-0" href={b.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${b.title}, ${about(b)}, in a new tab`}>{b.mb && b.mb >= 100 ? `Open, ${b.mb} MB` : "Open"}<ExternalLink aria-hidden size={16} /></a>}</li>;
+  return <li className="flex items-center justify-between gap-4 border-b border-rule px-4 py-3 last:border-0"><span className="min-w-0"><span className="block font-bold text-ink-deep">{b.title}</span><span className="block text-[.9375rem] text-soft">{about(b) || "Official textbook"}{!b.drive && ", download once"}</span></span>
+    <Link className={`btn btn-small shrink-0 ${b.drive ? "" : "btn-line"}`} href={"/books/" + b.id} aria-label={`Read ${b.title}, ${about(b)}`}>{b.drive ? "Read" : "Open"}</Link></li>;
 }
 const list = (books: Book[]) => <ul className="sheet">{books.map(b => <Row key={b.id} b={b} />)}</ul>;
 export function BookList({ books, short }: { books: Book[]; short?: boolean }) {

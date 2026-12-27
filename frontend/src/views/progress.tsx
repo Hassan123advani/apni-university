@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CircleCheck, CircleDashed, Flame, TrendingUp } from "lucide-react";
-import { useApi } from "@/lib/api";
+import { plural, useApi } from "@/lib/api";
+import { useSession } from "@/lib/session";
+import { studyName } from "@/lib/study";
 import { Empty, Loading, Meter, PageHead, Private, Problem, Text } from "@/components/ui";
 
 type Level = "strong" | "learning" | "weak" | null;
@@ -35,12 +37,18 @@ export function ProgressBrief() {
     <div className="sheet flex flex-col p-5 sm:p-6"><h2>Work on these</h2>{data.weak.length ? <><ul className="mb-5 mt-3 grid gap-3">{data.weak.slice(0, 4).map(t => <li key={t.id}><Link className="font-bold text-ink-deep hover:text-ink" href={"/topics/" + t.id}>{t.title}</Link><div className="mt-1 flex items-center gap-3"><Meter value={t.percent || 0} total={100} label={t.title + " score"} /><span className="w-11 text-right tabular-nums">{t.percent}%</span></div></li>)}</ul><Link className="btn mt-auto self-start" href="/quiz?weak=1">Make me stronger</Link></> : <p className="mt-3 text-soft">No weak topic found. Take quizzes on more topics to check them too.</p>}</div></section>;
 }
 
+/** A short report that a student sends to a parent or teacher, by WhatsApp or any other app of the phone. */
+function ForParents({ d }: { d: Data }) {
+  const { user } = useSession(), all = d.days.reduce((a, x) => a + x.total, 0), right = d.days.reduce((a, x) => a + x.right, 0), done = d.subjects.reduce((a, s) => a + s.topics.filter(t => t.done).length, 0), names = (l: { title: string }[]) => l.slice(0, 4).map(t => t.title).join(", ");
+  const text = [`Study report of ${user?.name}${studyName(user!) ? `, ${studyName(user!)}` : ""}`, all ? `Last 14 days: ${plural(all, "question")} answered, ${Math.round(right / all * 100)}% correct, on ${plural(d.days.filter(x => x.total).length, "day")}.` : "No quiz in the last 14 days.", `Chapters finished: ${done}.`, d.strong.length ? `Strong in: ${names(d.strong)}.` : "", d.weak.length ? `Needs practice: ${names(d.weak)}.` : "", "From Apni University"].filter(Boolean).join("\n");
+  return <button className="btn btn-line" onClick={async () => { if (navigator.share) try { await navigator.share({ title: "Study report", text }); return; } catch (e) { if ((e as Error).name === "AbortError") return; } window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); }}>Send to my parents</button>;
+}
 export function ProgressView() { return <Private why="Log in to see your progress."><ProgressIn /></Private>; }
 function ProgressIn() {
   const { data, error, loading, reload } = useApi<Data>("/progress"), [all, setAll] = useState(false);
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const tried = data.subjects.filter(s => s.answered), list = all ? data.subjects : tried;
-  return <><PageHead title="My progress" action={data.weak.length > 0 && <Link className="btn" href="/quiz?weak=1">Practise my weak topics</Link>}>Every quiz and exam moves these numbers. A topic counts your last 20 answers, so it rises as you practise.</PageHead>
+  return <><PageHead title="My progress" action={<div className="flex flex-wrap gap-3">{tried.length > 0 && <ForParents d={data} />}{data.weak.length > 0 && <Link className="btn" href="/quiz?weak=1">Practise my weak topics</Link>}</div>}>Every quiz and exam moves these numbers. A topic counts your last 20 answers, so it rises as you practise.</PageHead>
     {!tried.length ? <Empty>No answers yet. <Link className="link" href="/quiz">Take your first quiz</Link> and your graph starts here.</Empty> : <>
       <section className="sheet p-5 sm:p-7"><h2 className="mb-4">Questions answered each day</h2><DayChart days={data.days} /></section>
       <div className="mt-6 grid gap-6 md:grid-cols-2">{([["Needs work", data.weak, "Nothing weak right now."], ["Strong topics", data.strong, "Reach 80% in a topic and it shows here."]] as const).map(([h, rows, none]) => <section key={h} className="sheet p-5 sm:p-6"><h2 className="mb-3">{h}</h2>{rows.length ? <ul className="grid gap-3.5">{rows.map(t => <li key={t.id}><div className="flex justify-between gap-3"><Link className="font-bold text-ink-deep hover:text-ink" href={"/topics/" + t.id}>{t.title}</Link><span className="tabular-nums">{t.percent}%</span></div><p className="mb-1 text-sm text-soft">{t.subject}</p><Meter value={t.percent || 0} total={100} label={t.title + " score"} /></li>)}</ul> : <p className="text-soft">{none}</p>}</section>)}</div></>}

@@ -74,3 +74,38 @@ test('AI makes a quiz about the weak topics it found by itself', async () => {
   written.length = 0; written.push(JSON.stringify(names.map(n => mcq(n)))); const r = await sam.post('/quizzes/ai', { weak: true, count: 3 }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.label, 'My weak topics'); assert.match(seen.body.messages[1].content, /1\. Deadlock/i);
   await sam.post(`/quizzes/${r.data.id}/submit`, { answers: r.data.items.map(x => x.options.findIndex(o => o.startsWith('right'))) }); assert.equal((await sam.get('/progress')).data.weak[0].percent, 43);
 });
+
+const JPG = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==', book = { title: 'Physics', family: 'punjab', grade: 9, medium: 'English', chapters: [{ number: 2, title: 'Kinematics', page: 27 }, { title: '' }, 'x'] };
+test('beside a book the AI sees the open page, and knows how to open another one', async () => {
+  const ali = await app.signup('Ali Book'); await ali.put('/ai/key', { provider: 'google', key: 'my-own-good-key' }); tried.length = 0;
+  const r = await ali.post('/ai/chat', { lang: 'urdu', task: 'solve', book: { ...book, printed: 45, picture: 'page', wantNumber: true }, images: [JPG, JPG], messages: [{ role: 'user', content: 'solve this' }] }); assert.equal(r.status, 200, JSON.stringify(r.data));
+  const [sys, ask] = seen.body.messages; assert.match(sys.content, /class 9 students of the Punjab/); assert.match(sys.content, /The picture shows the open page\. The number printed on it is 45/); assert.match(sys.content, /\[\[find:3\|/); assert.match(sys.content, /\[\[printed:45\]\]/); assert.match(sys.content, /Chapters: 2\. Kinematics \(page 27\)\n/); assert.match(sys.content, /Urdu script/); assert.match(sys.content, /Solve the questions on the open page/); assert.ok(!sys.content.includes('Course notes'));
+  assert.deepEqual(ask.content.map(x => x.type), ['text', 'text', 'image_url', 'text', 'image_url']); assert.equal(ask.content[1].text, 'The open page:'); assert.equal(ask.content[3].text, 'A photo from the student:'); assert.equal(ask.content[2].image_url.url, JPG); assert.equal(tried[0], 'gemini-flash-latest'); assert.equal(JSON.parse(r.data.split('\n')[0]).blind, undefined);
+  for (const bad of ['https://evil.example/a.jpg', 'data:text/html;base64,AAAA', 'data:image/jpeg;base64,<script>', { $ne: 1 }]) assert.equal((await ali.post('/ai/chat', { images: [bad], messages: [{ role: 'user', content: 'see' }] })).status, 400);
+  assert.equal((await ali.post('/ai/chat', { task: 'evil', messages: [{ role: 'user', content: 'see' }] })).status, 400); assert.equal((await app.client().post('/ai/chat', { messages: [] })).status, 401);
+  const big = await ali.post('/ai/chat', { images: [JPG.slice(0, 23) + 'A'.repeat(6e6)], messages: [{ role: 'user', content: 'see' }] }); assert.equal(big.status, 413); assert.match(big.data.error, /too big/);
+});
+test('an AI that cannot see pictures gets the words of the page, and says so', async () => {
+  const r = await u.post('/ai/chat', { book: { ...book, picture: 'page', text: 'Newton said: force is mass times acceleration.' }, images: [JPG], messages: [{ role: 'user', content: 'explain' }] }); // the site's test model has no eyes
+  assert.equal(JSON.parse(r.data.split('\n')[0]).blind, true); assert.equal(typeof seen.body.messages[1].content, 'string'); assert.match(seen.body.messages[0].content, /only its words/); assert.match(seen.body.messages[0].content, /mass times acceleration/); assert.ok(!seen.body.messages[0].content.includes('you cannot see pictures'));
+  await u.post('/ai/chat', { images: [JPG], messages: [{ role: 'user', content: 'what is this?' }] }); assert.match(seen.body.messages[0].content, /you cannot see pictures/);
+  assert.equal((await u.post('/ai/look', { kind: 'find', what: 'Exercise 3.2', pages: [{ page: 4, url: JPG }] })).status, 409);
+});
+test('finds a place in a scanned book, its contents list and the printed number', async () => {
+  const s = await app.signup('Sana Book'); await s.put('/ai/key', { provider: 'google', key: 'my-own-good-key' }); written.length = 0; const pages = [70, 71, 72].map(page => ({ page, url: JPG }));
+  written.push('```json\n{"page": 71, "top": 43, "sure": true}\n```'); assert.deepEqual((await s.post('/ai/look', { kind: 'find', what: 'Exercise 3.2, question 5', pages })).data, { page: 71, top: 43, sure: true });
+  assert.match(seen.body.messages[0].content, /Find: Exercise 3\.2, question 5/); assert.equal(seen.body.messages[1].content[2].text, 'PAGE 71');
+  written.push('{"page": 99, "top": 1, "sure": true}'); assert.deepEqual((await s.post('/ai/look', { kind: 'find', what: 'x', pages })).data, { page: null }); // a page that was not sent
+  written.push('no idea'); assert.deepEqual((await s.post('/ai/look', { kind: 'find', what: 'x', pages })).data, { page: null });
+  written.push(JSON.stringify({ chapters: [{ number: 1, title: 'Physical Quantities', page: 1 }, { number: '2', title: 'Kinematics', page: '27' }, { title: 'No page' }], printed: { page: 72, number: 64 } }));
+  assert.deepEqual((await s.post('/ai/look', { kind: 'contents', pages })).data, { chapters: [{ number: 1, title: 'Physical Quantities', page: 1 }, { number: 2, title: 'Kinematics', page: 27 }], printed: { page: 72, number: 64 } });
+  written.push('{"number": 45}'); assert.deepEqual((await s.post('/ai/look', { kind: 'number', pages: pages.slice(0, 1) })).data, { number: 45 });
+  assert.equal((await s.post('/ai/look', { kind: 'find', what: 'x', pages: [] })).status, 400); assert.equal((await s.post('/ai/look', { kind: 'evil', pages })).status, 400);
+});
+test('a quiz from the open page of a book', async () => {
+  const s = await app.signup('Zara Book', 'student', { level: 'school', grade: 9, board: 'bsek', group: 'bio', university: '' }); await s.put('/ai/key', { provider: 'google', key: 'my-own-good-key' });
+  written.length = 0; written.push(JSON.stringify(names.map(n => mcq(n)))); const r = await s.post('/quizzes/ai', { count: 5, subjectId: 'sindh-9-physics', page: { title: 'Physics, page 45', image: JPG } }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.items.length, 5); assert.equal(r.data.label, 'Physics, page 45');
+  assert.equal(seen.body.messages[1].content[1].image_url.url, JPG); assert.match(seen.body.messages[0].content, /class 9 students/); assert.match(seen.body.messages[0].content, /Ask only about what the given page/);
+  const done = await s.post(`/quizzes/${r.data.id}/submit`, { answers: r.data.items.map(x => x.options.findIndex(o => o.startsWith('right'))) }); assert.equal(done.data.score, 5); assert.equal(done.data.review[0].topicId, null); assert.equal((await s.get('/progress')).status, 200); assert.equal((await s.get('/dashboard')).status, 200);
+  assert.equal((await u.post('/quizzes/ai', { count: 3, page: { title: 'A page', image: JPG } })).status, 409); // no eyes and no words
+});

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { c } from '../db.js';
-import { str, int, oneOf, fail, id, limit, notify, settings, encrypt, decrypt } from '../lib.js';
+import { str, int, oneOf, fail, id, limit, notify, settings, encrypt, decrypt, sha } from '../lib.js';
+import { APP_SECRET } from '../config.js';
 import { signedIn, teacher, admin } from '../auth.js';
 import { removeFile } from './files.js';
 import { youtube } from './admin.js';
@@ -9,7 +10,8 @@ import { youtube } from './admin.js';
 export const r = Router();
 const OPEN = { closed: { $ne: true }, hidden: { $ne: true } };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-const view = (h, following) => ({ id: h._id, name: h.name, about: h.about, subjects: h.subjects, teacher: h.teacher, university: h.university, verified: !!h.verified, followers: h.followers, posts: h.posts, ...(following !== undefined && { following }) });
+const view = (h, following) => ({ id: h._id, name: h.name, about: h.about, subjects: h.subjects, teacher: h.teacher, university: h.university, verified: !!h.verified, followers: h.followers, posts: h.posts, views: h.views || 0, seconds: h.seconds || 0, ...(following !== undefined && { following }) });
+const today = (ago = 0) => new Date(Date.now() + 5 * 3600e3 - ago * 864e5).toISOString().slice(0, 10); // Pakistan day
 const month = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 7); // Pakistan month
 const mineOf = u => c('channels').findOne({ ownerId: u._id });
 const need = async u => await mineOf(u) || fail(400, 'Create your channel first');
@@ -38,8 +40,10 @@ const read = async b => {
 };
 r.get('/studio', teacher, async (q, res) => {
   const h = await mineOf(q.user); if (!h) return res.json({ channel: null });
-  const [posts, n, p, earnings, recent] = await Promise.all([c('posts').find({ channelId: h._id }, { projection: card }).sort({ createdAt: -1 }).limit(200).toArray(), counted(h._id), pay(), c('earnings').find({ channelId: h._id }).sort({ month: -1 }).limit(24).toArray(), c('follows').countDocuments({ channelId: h._id, at: { $gt: new Date(Date.now() - 30 * 864e5) } })]);
-  const k = n.get(h._id) || 0; res.json({ channel: view(h), closed: !!(h.closed || h.hidden), posts, recent, income: { ...p, counted: k, estimate: amount(k, h, p), month: month(), history: earnings, payout: h.payout ? decrypt(h.payout) : '' } });
+  const [posts, n, p, earnings, recent, days, viewers] = await Promise.all([c('posts').find({ channelId: h._id }, { projection: card }).sort({ createdAt: -1 }).limit(200).toArray(), counted(h._id), pay(), c('earnings').find({ channelId: h._id }).sort({ month: -1 }).limit(24).toArray(), c('follows').countDocuments({ channelId: h._id, at: { $gt: new Date(Date.now() - 30 * 864e5) } }),
+    c('watchdays').find({ channelId: h._id, day: { $gte: today(27) } }).toArray(), c('watches').aggregate([{ $match: { channelId: h._id, views: { $gt: 0 }, userId: { $ne: null } } }, { $group: { _id: '$postId', n: { $sum: 1 } } }]).toArray()]);
+  const seen = new Map(viewers.map(x => [x._id, x.n])), day = new Map(days.map(d => [d.day, d]));
+  const k = n.get(h._id) || 0; res.json({ channel: view(h), closed: !!(h.closed || h.hidden), posts: posts.map(x => ({ ...x, learners: seen.get(x._id) || 0 })), recent, days: Array.from({ length: 28 }, (_, i) => { const d = today(27 - i), x = day.get(d); return { day: d, views: x?.views || 0, seconds: x?.seconds || 0 }; }), income: { ...p, counted: k, estimate: amount(k, h, p), month: month(), history: earnings, payout: h.payout ? decrypt(h.payout) : '' } });
 });
 r.post('/studio', teacher, async (q, res) => {
   if (await mineOf(q.user)) fail(409, 'You already have a channel');
@@ -59,7 +63,7 @@ export async function removeUser(u) {
   const own = { userId: u._id }, h = await mineOf(u);
   if (h) {
     for (const p of await c('posts').find({ channelId: h._id, kind: 'file' }).toArray()) await removeFile(p.ref);
-    await c('posts').deleteMany({ channelId: h._id }); await c('follows').deleteMany({ channelId: h._id }); await c('messages').deleteMany({ roomId: 'channel:' + h._id }); await c('rooms').deleteOne({ _id: 'channel:' + h._id });
+    await c('posts').deleteMany({ channelId: h._id }); await c('watches').deleteMany({ channelId: h._id }); await c('watchdays').deleteMany({ channelId: h._id }); await c('follows').deleteMany({ channelId: h._id }); await c('messages').deleteMany({ roomId: 'channel:' + h._id }); await c('rooms').deleteOne({ _id: 'channel:' + h._id });
     await c('channels').deleteOne({ _id: h._id }); // paid and unpaid income records stay, without a name, for the accounts
   }
   for (const f of await c('follows').find(own).toArray()) if ((await c('follows').deleteOne({ _id: f._id })).deletedCount) await c('channels').updateOne({ _id: f.channelId }, { $inc: { followers: -1 } });
@@ -69,8 +73,8 @@ export async function removeUser(u) {
   await c('requests').deleteMany({ juniorId: u._id }); await c('requests').updateMany({ seniorId: u._id }, { $set: { seniorName: 'Deleted account' } });
   await c('meetings').updateMany({ hostId: u._id }, { $set: { status: 'cancelled', hostName: 'Deleted account' } }); await c('meetings').updateMany({ attendees: u._id }, { $pull: { attendees: u._id } });
   await c('rooms').updateMany({ type: 'dm', members: u._id }, { $set: { [`names.${u._id}`]: 'Deleted account', last: '' } });
-  for (const n of ['progress', 'quizzes', 'submissions', 'awards', 'notifications', 'logins']) await c(n).deleteMany(own);
-  await c('aikeys').deleteOne({ _id: u._id }); await c('users').deleteOne({ _id: u._id });
+  for (const n of ['progress', 'quizzes', 'submissions', 'awards', 'notifications', 'logins', 'watches']) await c(n).deleteMany(own);
+  await c('decks').deleteMany(own); await c('plans').deleteOne({ _id: u._id }); await c('aikeys').deleteOne({ _id: u._id }); await c('users').deleteOne({ _id: u._id });
 }
 
 async function readPost(b, user) {
@@ -95,7 +99,23 @@ r.put('/studio/posts/:id', teacher, async (q, res) => {
 r.delete('/posts/:id', signedIn, async (q, res) => {
   const p = await c('posts').findOne({ _id: q.params.id }) || fail(404, 'Post not found'); if (p.ownerId !== q.user._id && q.user.role !== 'admin') fail(403, 'You can only delete your own posts');
   if ((await c('posts').deleteOne({ _id: p._id })).deletedCount) await c('channels').updateOne({ _id: p.channelId }, { $inc: { posts: -1 } });
-  if (p.kind === 'file') await removeFile(p.ref); await c('reports').deleteMany({ postId: p._id }); res.json({ ok: true });
+  if (p.kind === 'file') await removeFile(p.ref); await c('reports').deleteMany({ postId: p._id }); await c('watches').deleteMany({ postId: p._id }); res.json({ ok: true });
+});
+// Views and watch time of a teacher's video. The player reports every few seconds while the video really plays. The server's own clock decides
+// how much of that can be true, so nobody can add an hour in a minute. One person makes one view a day, and a teacher's own views do not count.
+const VIEW_AFTER = 8, MOST = 30;
+r.post('/posts/:id/watch', async (q, res) => {
+  const p = await c('posts').findOne({ _id: q.params.id, type: 'video' }, { projection: { channelId: 1, ownerId: 1 } }) || fail(404, 'Video not found'), now = Date.now(), day = today();
+  if (q.user?._id === p.ownerId) return res.json({ ok: true, own: true });
+  // A visitor without an account is only a code that changes every day and cannot be turned back into an address.
+  const who = q.user?._id || 'x' + sha(`${APP_SECRET}|${day}|${q.ip}|${q.get('user-agent') || ''}`).slice(0, 24), key = `${p._id}:${who}`; await limit('watch:' + who, 600, 3600); if (!q.user) await limit('watchers:' + sha(`${APP_SECRET}|${day}|${q.ip}`).slice(0, 24), 3000, 3600);
+  const said = Math.max(0, Math.min(MOST, Number(q.body.seconds) || 0)), old = await c('watches').findOne({ _id: key }), real = old ? Math.min(said, (now - +old.at) / 1000 + 2) : said, seconds = Math.round(Math.max(0, real));
+  if (!seconds) return res.json({ ok: true });
+  const w = await c('watches').findOneAndUpdate({ _id: key }, [{ $set: { postId: p._id, channelId: p.channelId, userId: q.user?._id || null, at: new Date(now), seconds: { $add: [{ $ifNull: ['$seconds', 0] }, seconds] }, today: { $cond: [{ $eq: ['$day', day] }, { $add: ['$today', seconds] }, seconds] }, day, ...(!q.user && { expiresAt: new Date(now + 2 * 864e5) }) } },
+    { $set: { counts: { $and: [{ $gte: ['$today', VIEW_AFTER] }, { $ne: ['$viewed', day] }] } } }, { $set: { views: { $add: [{ $ifNull: ['$views', 0] }, { $cond: ['$counts', 1, 0] }] }, viewed: { $cond: ['$counts', day, { $ifNull: ['$viewed', null] }] } } }], { upsert: true, returnDocument: 'after' });
+  const add = { seconds, ...(w.counts && { views: 1 }) };
+  await Promise.all([c('posts').updateOne({ _id: p._id }, { $inc: add }), c('channels').updateOne({ _id: p.channelId }, { $inc: add }), c('watchdays').updateOne({ _id: `${p.channelId}:${day}` }, { $inc: add, $setOnInsert: { channelId: p.channelId, day } }, { upsert: true })]);
+  res.json({ ok: true });
 });
 r.get('/posts/:id', async (q, res) => {
   const [p] = await withChannel(await c('posts').find({ _id: q.params.id }).toArray()); if (!p) fail(404, 'This post does not exist');

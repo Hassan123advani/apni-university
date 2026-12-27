@@ -8,7 +8,7 @@ export type Mine = { provider: string; name: string; tail: string; model: string
 type Provider = { id: string; name: string; free: boolean; site: string; note?: string };
 
 /** Lets a person connect their own AI service, so the tutor uses their free limit and not the site's. */
-export function AiKey({ mine, setMine, siteAi, startOpen }: { mine: Mine | null; setMine: (m: Mine | null) => void; siteAi: boolean; startOpen: boolean }) {
+export function AiKey({ mine, setMine, siteAi, startOpen, quiet }: { mine: Mine | null; setMine: (m: Mine | null) => void; siteAi: boolean; startOpen: boolean; quiet?: boolean }) {
   const { toast } = useSession(), [list, setList] = useState<Provider[] | null>(null), [open, setOpen] = useState(false), [pick, setPick] = useState(""), [failed, setFailed] = useState("");
   useEffect(() => { let off = false; api<{ providers: Provider[]; mine: Mine | null }>("/ai/key").then(d => { if (off) return; setList(d.providers); setMine(d.mine); setOpen(startOpen && !d.mine && !siteAi); }, e => { if (!off) setFailed(message(e)); }); return () => { off = true; }; }, [setMine, siteAi, startOpen]);
   if (failed) return <p role="alert" className="mb-4 font-bold text-[#b3233f]">{failed}</p>;
@@ -16,11 +16,12 @@ export function AiKey({ mine, setMine, siteAi, startOpen }: { mine: Mine | null;
   const p = list.find(x => x.id === pick), others = list.filter(x => !x.free);
   const option = (x: Provider) => <label key={x.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] px-4 py-3 ${pick === x.id ? "border-ink bg-[#e8edf8]" : "border-rule bg-white hover:border-ink"}`}>
     <input type="radio" name="ai-service" className="mt-1.5" checked={pick === x.id} onChange={() => setPick(x.id)} /><span><span className="block font-bold text-ink">{x.name}</span>{x.note && <span className="block text-[.9375rem] text-soft">{x.note}</span>}</span></label>;
+  if (!open && quiet) return <p className="text-[.9375rem] text-soft">{mine ? `Your own AI: ${mine.name}.` : siteAi ? "Shared AI, with a small limit." : "The AI is not connected yet."} <button className="link" onClick={() => { if (mine) setPick(mine.provider); setOpen(true); }}>{mine ? "Change" : "Connect my own free AI"}</button></p>;
   if (!open) return <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-marker bg-white px-4 py-3">
     {mine ? <><p>Using your own <b>{mine.name}</b> key, ending in {mine.tail}.</p><button className="link" onClick={() => { setPick(mine.provider); setOpen(true); }}>Change</button></>
       : <><p>{siteAi ? "You are using the site’s shared AI. Connect your own free key for a bigger limit." : "The tutor answers from the course notes. Connect your own free AI key to get full answers."}</p><button className="btn btn-small" onClick={() => setOpen(true)}>Connect free AI</button></>}
   </div>;
-  return <section aria-label="Connect your own AI" className="sheet mb-6 p-5">
+  return <section aria-label="Connect your own AI" className={quiet ? "sheet mb-4 p-4 [&_.grid]:!grid-cols-1" : "sheet mb-6 p-5"}>
     <div className="flex items-start justify-between gap-4"><h2>{mine ? "Your AI" : "Connect your own free AI"}</h2><button className="link" onClick={() => setOpen(false)}>{mine ? "Close" : "Not now"}</button></div>
     {mine ? <div className="mt-3 grid gap-4 border-b border-rule pb-5"><p>Connected to <b>{mine.name}</b>, key ending in {mine.tail}. Your questions use your own limit.</p>
       <Field label="Model" hint="If one model reaches its limit, choose another.">{id => <select id={id} className="input" value={mine.model} onChange={async e => { try { setMine((await api<{ mine: Mine }>("/ai/key", { method: "PATCH", body: { model: e.target.value } })).mine); toast("Model changed"); } catch (x) { toast(message(x), true); } }}>{mine.models.map(m => <option key={m}>{m}</option>)}</select>}</Field>

@@ -10,8 +10,8 @@ before(async () => {
   fake = http.createServer(async (q, res) => {
     let body = ''; for await (const x of q) body += x; const f = new URLSearchParams(body);
     if (f.get('code') === 'check') { const good = f.get('client_secret') === 'GOCSPX-' + 'a'.repeat(28) && f.get('client_id') === '12-ab.apps.googleusercontent.com'; return res.writeHead(good ? 400 : 401, { 'content-type': 'application/json' }).end(JSON.stringify({ error_description: good ? 'Malformed auth code.' : 'The provided client secret is invalid.' })); }
-    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' })); }).listen(4196);
-  app = await start(4104, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4196/token' });
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' })); }).listen(4193);
+  app = await start(4104, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4193/token' });
   tea = await app.signup('Bilal', 'teacher', { semester: undefined }); ali = await app.signup('Ali'); sara = await app.signup('Sara'); admin = await app.admin();
 });
 after(async () => { await app.stop(); fake.close(); });
@@ -83,4 +83,16 @@ test('Google keys are checked with Google before they are saved', async () => {
   assert.match(ok(await put({ googleClientId: id, googleClientSecret: good.replace('aa', 'bb') }), 400).error, /do not match/);
   assert.equal(ok(await admin.get('/admin/settings')).settings.googleClientId, 'cid');
   ok(await put({ googleClientId: '', googleClientSecret: `${id} ${good} ye keys hen` })); assert.equal(ok(await admin.get('/admin/settings')).settings.googleClientId, id);
+});
+test('views and watch time: only what was really watched counts, and learners and the teacher see the same numbers', async () => {
+  const tea = await app.signup('Kamran', 'teacher', { semester: undefined }), ali = await app.signup('Hina'), sara = await app.signup('Uzma'); ok(await tea.post('/studio', { ...channel, name: 'Maths with Kamran' }));
+  const link = 'https://youtu.be/vBURTt97EkA', { id } = ok(await tea.post('/studio/posts', { type: 'video', title: 'Watch me', link })), url = `/posts/${id}/watch`, wait = ms => new Promise(r => setTimeout(r, ms)), now = async () => { const p = ok(await sara.get('/posts/' + id)).post; return [p.views || 0, p.seconds || 0]; };
+  ok(await tea.post(url, { seconds: 20 })); assert.deepEqual(await now(), [0, 0], 'the teacher does not count');
+  ok(await ali.post(url, { seconds: 5 })); assert.deepEqual(await now(), [0, 5], 'five seconds are not a view yet');
+  await wait(3200); ok(await ali.post(url, { seconds: 5 })); let [views, seconds] = await now(); assert.equal(views, 1); assert.ok(seconds >= 9 && seconds <= 11, String(seconds));
+  for (let i = 0; i < 10; i++) ok(await ali.post(url, { seconds: 30 })); [views, seconds] = await now(); assert.equal(views, 1, 'one view a day'); assert.ok(seconds < 40, `the clock decides, not the browser: ${seconds}`);
+  for (const bad of [{ seconds: -50 }, { seconds: 'x' }, {}, { seconds: { $inc: 1 } }]) ok(await sara.post(url, bad)); assert.equal((await now())[0], 1);
+  ok(await app.client().post(url, { seconds: 9 }, { 'user-agent': 'visitor one' })); ok(await app.client().post(url, { seconds: 9 }, { 'user-agent': 'visitor two' })); assert.equal((await now())[0], 3, 'visitors without an account count too');
+  const s = ok(await tea.get('/studio')); assert.equal(s.channel.views, 3); assert.equal(s.posts.find(p => p._id === id).learners, 1); assert.equal(s.days.length, 28); assert.equal(s.days.at(-1).views, 3); assert.equal(ok(await sara.get('/channels/' + s.channel.id)).channel.views, 3);
+  ok(await ali.post('/posts/nope/watch', { seconds: 9 }), 404); ok(await tea.del('/posts/' + id));
 });

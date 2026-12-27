@@ -32,7 +32,7 @@ async function useCode(email, purpose, code) {
 
 r.get('/config', async (_q, res) => {
   const s = await settings();
-  res.json({ emailVerification: !!(s.brevoKey && s.emailFrom), domains: s.emailDomains, ai: !!s.aiKey, googleLogin: !!(s.googleClientId && s.googleClientSecret), googleMeet: !!s.googleRefresh });
+  res.json({ emailVerification: !!(s.brevoKey && s.emailFrom), domains: s.emailDomains, ai: !!s.aiKey, googleLogin: !!(s.googleClientId && s.googleClientSecret), googleMeet: !!s.googleRefresh, reader: !!s.driveKey });
 });
 r.post('/signup-code', async (q, res) => {
   const email = mail(q.body.email);

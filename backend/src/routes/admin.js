@@ -4,6 +4,7 @@ import { c } from '../db.js';
 import { str, int, oneOf, fail, id, hashPassword, settings, saveSettings, isSecret, SETTING_KEYS, sign, verify, kick, url } from '../lib.js';
 import { admin } from '../auth.js';
 import { removeFile } from './files.js';
+import { checkDriveKey } from './books.js';
 import { googleToken, GOOGLE_SCOPE } from '../meet.js';
 import { FRONTEND_URLS } from '../config.js';
 
@@ -84,6 +85,7 @@ r.put('/admin/settings', async (q, res) => {
     let why = ''; try { await googleToken({ code: 'check', client_id: patch.googleClientId, client_secret: patch.googleClientSecret, redirect_uri: FRONTEND_URLS[0] + '/api/auth/google/callback', grant_type: 'authorization_code' }); } catch (e) { why = e.message; }
     if (/client/i.test(why)) fail(400, /^GOCSPX-/.test(patch.googleClientSecret) ? 'Google says this ID and secret do not match. Copy both again from Google Cloud.' : 'That is not a Google client secret. It starts with GOCSPX-');
   }
+  if (patch.driveKey) { patch.driveKey = patch.driveKey.match(/AIza[\w-]{35}/)?.[0] || patch.driveKey.split(/\s/)[0]; await checkDriveKey(patch.driveKey); }
   await saveSettings(patch); res.json({ ok: true });
 });
 r.get('/admin/google/connect', async (q, res) => {

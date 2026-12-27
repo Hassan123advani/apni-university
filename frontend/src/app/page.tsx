@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Bot, ChartNoAxesColumn, Code, FileCheck, GraduationCap, MessagesSquare, Trophy, Video } from "lucide-react";
-import { ClassChooser, LandingActions, SampleLesson, SampleQuestion } from "@/components/Landing";
+import { BookOpen, Bot, ChartNoAxesColumn, Code, FileCheck, WandSparkles, GraduationCap, MessagesSquare, Trophy, Video } from "lucide-react";
+import { ClassChooser, LandingActions, SampleBook, SampleLesson, SampleQuestion } from "@/components/Landing";
 import { BOOKS } from "@/lib/courses";
 
 const books: Record<string, number> = {}; for (const b of BOOKS) for (const g of b.grades) books[`${b.family}-${g}`] = (books[`${b.family}-${g}`] || 0) + 1;
 const TOOLS = [
   [BookOpen, "Your official textbooks", `${BOOKS.length} books of the Sindh, Punjab and Balochistan boards, for class 1 to 12, in English, Urdu and Sindhi.`, "/books"],
   [Bot, "AI quizzes that never repeat", "Choose a chapter and a level. The AI writes new MCQs every time and explains each answer.", "/quiz"],
+  [WandSparkles, "AI study tools", "Send a photo of a question, get your answers marked, make flashcards, mind maps, practice papers and a study plan.", "/ai"],
   [FileCheck, "Exam mode", "A timed paper in full screen. Notes and the AI tutor are closed until you submit.", "/exam"],
   [ChartNoAxesColumn, "Progress you can see", "Know your strong and weak chapters, then practise the weak ones with one press.", "/progress"],
   [Code, "Labs and compiler", "Write C++, Java, Python, SQL and more in the browser. Real test cases check your code.", "/labs"],
@@ -27,6 +28,7 @@ export default function Home() {
     </section>
     <main>
       <section id="classes" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-16 sm:px-8"><h2 className="!text-3xl sm:!text-4xl">What do you study?</h2><p className="mt-3 max-w-[60ch] text-lg text-soft">Sindh, Karachi, Aga Khan, Punjab, Federal, Khyber Pakhtunkhwa and Balochistan boards, Cambridge O and A Level, and all eight semesters of BSCS.</p><ClassChooser books={books} /></section>
+      <div className="mt-16"><SampleBook books={BOOKS.length} /></div>
       <SampleLesson />
 
       <section className="bg-desk"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-8"><h2 className="max-w-[20ch] !text-3xl sm:!text-4xl">Practise until the exam feels easy</h2>
@@ -37,6 +39,6 @@ export default function Home() {
 
       <section className="on-dark bg-ink-deep text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-4 py-14 sm:px-8"><div><h2 className="!text-3xl !text-white">Start with one topic today</h2><p className="mt-3 max-w-[52ch] text-lg text-[#d5ddf5]">It is free. On your phone, open the site in Chrome and choose “Add to Home screen” to use it like an app.</p></div><LandingActions /></div></section>
     </main>
-    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><nav aria-label="Footer" className="mb-4 flex flex-wrap gap-x-6 gap-y-2">{[["/classes", "School and college"], ["/subjects", "University"], ["/books", "Textbooks"], ["/videos", "Videos"], ["/quiz", "Quizzes"], ["/compiler", "Compiler"], ["/channels", "Teachers"], ["/privacy", "Privacy policy"]].map(([h, n]) => <Link key={h} className="font-bold text-text hover:text-ink" href={h}>{n}</Link>)}</nav><p>A free study site for school, college and BSCS students. It is not a board, a school or a degree-awarding university. The textbooks belong to their boards and open from the files of the boards. Video lectures belong to their YouTube channels. The pictures on this site were made with AI.</p></footer>
+    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><nav aria-label="Footer" className="mb-4 flex flex-wrap gap-x-6 gap-y-2">{[["/classes", "School and college"], ["/subjects", "University"], ["/books", "Textbooks"], ["/ai", "AI study tools"], ["/videos", "Videos"], ["/quiz", "Quizzes"], ["/compiler", "Compiler"], ["/channels", "Teachers"], ["/privacy", "Privacy policy"]].map(([h, n]) => <Link key={h} className="font-bold text-text hover:text-ink" href={h}>{n}</Link>)}</nav><p>A free study site for school, college and BSCS students. It is not a board, a school or a degree-awarding university. The textbooks belong to their boards and open from the files of the boards. Video lectures belong to their YouTube channels. The pictures on this site were made with AI.</p></footer>
   </div>;
 }

@@ -5,7 +5,7 @@ import "./globals.css";
 
 const body = Red_Hat_Text({ variable: "--font-body", subsets: ["latin"], style: ["normal", "italic"] });
 const heading = Red_Hat_Display({ variable: "--font-heading", subsets: ["latin"] });
-const urdu = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["700"], preload: false });
+const urdu = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["400", "700"], preload: false });
 
 export const metadata: Metadata = {
   title: { default: "Apni University: school, college and BSCS in one place", template: "%s | Apni University" },

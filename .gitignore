@@ -7,3 +7,4 @@ node_modules
 *.tsbuildinfo
 frontend/src/app/qa/
 frontend/public/qa/
+frontend/public/pdfjs/

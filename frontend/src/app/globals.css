@@ -73,4 +73,26 @@
   .prose-notes .table-wrap { overflow-x: auto; } .prose-notes table { border-collapse: collapse; min-width: 60%; } .prose-notes :is(th, td) { border: 1px solid var(--color-rule); padding: .45rem .75rem; text-align: left; vertical-align: top; } .prose-notes th { background: #eaeffa; color: var(--color-ink); }
   .prose-notes blockquote { border-left: 4px solid var(--color-marker); padding-left: 1rem; }
   .prose-small { font-size: 1rem; line-height: 1.6; }
+  .prose-notes[dir="rtl"] { font-family: var(--font-urdu); font-size: 1.125rem; line-height: 2.25; } .prose-notes[dir="rtl"][lang="sd"] { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; line-height: 1.9; }
+  .prose-notes[dir="rtl"] :is(ul, ol) { padding-left: 0; padding-right: 1.5em; } .prose-notes[dir="rtl"] :is(pre, .katex, .katex-display) { direction: ltr; } .prose-notes[dir="rtl"] :is(th, td) { text-align: right; } .prose-notes[dir="rtl"] blockquote { border-left: 0; border-right: 4px solid var(--color-marker); padding: 0 1rem 0 0; }
+  .prose-notes .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .25rem; } .prose-notes .katex { font-size: 1.08em; }
+
+  /* The book reader: a desk, white pages on it, and the real words of a page laid over its picture. */
+  .desk { background: #d5dcec; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-color: #8590ae transparent; }
+  body:has(.desk) .quick { display: none !important; } /* a phone needs the whole height for the page */
+  .leaf { position: relative; margin-inline: auto; background: #fff; box-shadow: 0 1px 5px rgb(12 21 51 / .28); }
+  .leaf canvas { display: block; width: 100%; height: 100%; }
+  .words { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; forced-color-adjust: none; text-size-adjust: none; --scale-round-x: 1px; --scale-round-y: 1px; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+  .words :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+  .words > :not(.markedContent), .words .markedContent span:not(.markedContent) { --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+  .words .markedContent { display: contents; }
+  .words .hit { background: rgb(255 182 72 / .55); border-radius: 2px; }
+  .words ::selection { background: rgb(36 67 207 / .28); color: transparent; }
+  .here { position: absolute; left: 0; right: 0; height: 9%; pointer-events: none; background: rgb(255 182 72 / .45); border-left: 5px solid var(--color-marker); animation: here 6s ease-out forwards; }
+  /* A mind map: the title, its branches beside it, and their points. On a phone everything stands under each other. */
+  .twigs > li { position: relative; padding-left: 1.4rem; } .twigs > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid var(--twig); } .twigs > li:last-child::before { bottom: auto; height: 1.05rem; } .twigs > li::after { content: ""; position: absolute; left: 0; top: 1.05rem; width: .95rem; border-top: 2px solid var(--twig); }
+  /* A flashcard that turns over. */
+  .flip { perspective: 1400px; } .flip > div { position: relative; display: grid; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,.7,.3,1); } .flip.over > div { transform: rotateY(180deg); } .flip section { grid-area: 1 / 1; backface-visibility: hidden; } .flip section + section { transform: rotateY(180deg); }
+  @media print { aside, header.sticky, .quick, .no-print, [aria-live] { display: none !important; } html { background: #fff; } main { max-width: none !important; padding: 0 !important; } .sheet { border: 0; } .print-break { break-before: page; } li, tr, .keep { break-inside: avoid; } }
+  @keyframes here { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 }

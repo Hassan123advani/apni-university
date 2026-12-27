@@ -12,13 +12,15 @@ Website: https://apni-university.vercel.app
 |---|---|
 | School and college | Class 9 to 12 for every board of Pakistan (Sindh, Punjab, Federal, KP, Balochistan, Aga Khan) and Cambridge O and A Level: 126 books, 1,420 chapters in the order of each board, with notes, important questions and quizzes. Each student sees the class, board and group chosen at sign-up |
 | Textbooks | 588 official books of the Sindh, Punjab and Balochistan boards for class 1 to 12, and 395 official syllabi and model papers. The site keeps only the links of the boards, never a copy |
+| Book reader | A textbook opens inside the site, page by page, from the board's own public file (PDF.js, Google Drive API). Beside it sits the AI: it sees the open page, explains it, solves a question that the student marks, makes a quiz from the page, and opens other pages. "Page 45", "chapter 3" or "exercise 3.2 question 5" work by typing and by voice, in English, Roman Urdu, Urdu and Hindi script. Students can also open their own PDFs, which stay in their browser |
+| AI study tools | Answers marked like by a board examiner (typed or photographed), flashcards with spaced repetition, mind maps, short notes, practice papers with a key, oral exams by voice, corrected essays and letters, a word helper, and a day-by-day study plan |
 | University | 26 BSCS courses, 95 topics, each with notes, important questions with model answers, a quiz and (for 87 topics) video lectures |
 | 3D video lessons | One animated lesson for each of the 95 topics, with a recorded voice and captions in Urdu and English. They run inside the website ([how they are made](tools/lessons/README.md)) |
 | Quizzes | 475 MCQs with a reason for every answer, mixed on each try, timed, marked on the server |
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
 | Compiler | C, C++, Java, Python, JavaScript, SQL, C#, Go, PHP, Rust, and an HTML/CSS/JS page preview |
-| AI tutor | Any OpenAI-compatible service (Gemini by default), answers in English or Roman Urdu using the course notes. Without a key it answers from the notes |
-| Teacher channels | Teachers post videos and notes, get followers and chat with them. An admin verifies teachers, sets a monthly rate per 1,000 active followers and keeps the payment record (the site never moves money) |
+| AI tutor | Any OpenAI-compatible service (Gemini by default), answers in English, Roman Urdu, Urdu or Sindhi using the course notes. It takes photos of questions and speech, and reads answers aloud. Without a key it answers from the notes |
+| Teacher channels | Teachers post videos and notes, get followers and chat with them. Every video shows its views and real watch time, to learners and to the teacher, who also gets a daily graph. An admin verifies teachers, sets a monthly rate per 1,000 active followers and keeps the payment record (the site never moves money) |
 | Sign in | Email and password, or Continue with Google, as a learner or a teacher |
 | Mentorship | A junior asks, a senior accepts with a time, both get a meeting link (Google Meet or Jitsi) |
 | Live sessions | Open workshops with limited seats |
@@ -50,7 +52,11 @@ The browser calls `/api` on the website, which passes it to the backend, so the 
 cd backend
 npm test                            # every feature, with a private database (compiler tests need internet)
 node scripts/check-content.mjs      # checks the content files
+cd ../frontend
+npm test                            # the orders that the book reader understands
 ```
+
+The book reader needs a Google API key for the Drive API, limited to the address of the website (Admin > Settings > Textbook reader shows the steps). Without it the books open in Google's own viewer. `frontend/scripts/pdfjs.mjs` puts PDF.js into `public/pdfjs` before each build and changes two lines of it, so that a book of 50 MB opens after 0.3 MB. What the site says to the AI is in `backend/src/prompts.js` and `backend/src/tools.js`.
 
 ## Put it online
 

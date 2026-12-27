@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { TOOL_IDS } from "@/lib/tools";
 import catalog from "@/data/catalog.json";
 import { BOOKS, chapterIds, classSubjectIds, tracks } from "@/lib/courses";
 import { TOPICS } from "@/lib/topics";
 
 const HOME = "https://apni-university.vercel.app";
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: HOME, priority: 1 }, ...["classes", "books", "subjects", "videos", "quiz", "labs", "compiler", "gpa", "channels", "privacy"].map(p => ({ url: `${HOME}/${p}`, priority: .6 })), ...tracks.map(t => ({ url: `${HOME}/classes/${t}`, priority: .9 })), ...[...catalog.map(s => s.id), ...classSubjectIds].map(id => ({ url: `${HOME}/subjects/${id}`, priority: .8 })), ...chapterIds.map(id => ({ url: `${HOME}/topics/${id}`, priority: .7 })), ...BOOKS.filter(b => b.open && !b.old).map(b => ({ url: `${HOME}/books/${b.id}`, priority: .5 })), ...Object.keys(TOPICS).map(id => ({ url: `${HOME}/topics/${id}`, priority: .9 }))];
+  return [{ url: HOME, priority: 1 }, ...["classes", "books", "ai", ...TOOL_IDS.map(t => "ai/" + t), "subjects", "videos", "quiz", "labs", "compiler", "gpa", "channels", "privacy"].map(p => ({ url: `${HOME}/${p}`, priority: .6 })), ...tracks.map(t => ({ url: `${HOME}/classes/${t}`, priority: .9 })), ...[...catalog.map(s => s.id), ...classSubjectIds].map(id => ({ url: `${HOME}/subjects/${id}`, priority: .8 })), ...chapterIds.map(id => ({ url: `${HOME}/topics/${id}`, priority: .7 })), ...BOOKS.filter(b => b.drive && !b.old).map(b => ({ url: `${HOME}/books/${b.id}`, priority: .5 })), ...Object.keys(TOPICS).map(id => ({ url: `${HOME}/topics/${id}`, priority: .9 }))];
 }

@@ -14,8 +14,10 @@ import { r as auth } from './routes/auth.js';
 import { r as learn } from './routes/learn.js';
 import { r as quizzes, examLock } from './routes/quizzes.js';
 import { r as code } from './routes/code.js';
-import { r as ai } from './routes/ai.js';
+import { r as ai, WITH_PICTURES } from './routes/ai.js';
+import { r as books } from './routes/books.js';
 import { r as files } from './routes/files.js';
+import { r as tools } from './routes/tools.js';
 import { r as mentor } from './routes/mentor.js';
 import { r as hackathons } from './routes/hackathons.js';
 import { r as google } from './routes/google.js';
@@ -35,11 +37,12 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
 app.get(['/', '/healthz'], (_q, res) => res.json({ ok: true, service: 'campussaathi-backend' }));
 // Requests that change data must come from our own site.
 app.use((q, res, next) => ['GET', 'HEAD'].includes(q.method) || !q.headers.origin || FRONTEND_URLS.includes(q.headers.origin) ? next() : res.status(403).json({ error: 'Request blocked: unknown website' }));
-app.use(cookieParser(), express.json({ limit: '300kb' }));
-app.use('/api', loadUser, examLock, auth, google, channels, learn, quizzes, code, ai, files, chat, mentor, hackathons, admin);
+const json = express.json({ limit: '300kb' });
+app.use(cookieParser(), (q, res, next) => WITH_PICTURES.test(q.path) ? next() : json(q, res, e => { q.body ??= {}; next(e); }));
+app.use('/api', loadUser, examLock, auth, google, channels, learn, quizzes, code, ai, tools, books, files, chat, mentor, hackathons, admin);
 app.use((_q, res) => res.status(404).json({ error: 'Not found' }));
 app.use((e, _q, res, _next) => {
-  const status = e.status || 500;
+  const status = e.status || 500; if (e.type === 'entity.too.large') e.message = 'This is too big to send. Use a smaller picture.';
   if (status === 500) console.error(e);
   if (res.headersSent) return res.end();
   res.status(status).json({ error: status === 500 ? 'Something went wrong on the server. Try again.' : e.message });
@@ -58,6 +61,7 @@ io.on('connection', s => {
   s.on('open', async roomId => { try { if (typeof roomId === 'string' && await canOpen(s.data.user, roomId)) { for (const x of s.rooms) if (x.startsWith('room:')) s.leave(x); s.join('room:' + roomId); } } catch (e) { console.error(e); } });
   s.on('typing', roomId => { if (s.rooms.has('room:' + roomId)) s.to('room:' + roomId).emit('typing', { roomId, name: s.data.user.name }); });
 });
+server.keepAliveTimeout = 120000; server.headersTimeout = 125000; // the proxies in front of us keep connections open, and must not find them closed
 server.listen(PORT, () => console.log(`Backend ready: http://localhost:${PORT}`));
 const stop = async () => { io.close(); server.close(); await close(); process.exit(0); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);

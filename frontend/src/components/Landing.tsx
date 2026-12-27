@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mic } from "lucide-react";
 import catalog from "@/data/catalog.json";
 import { plural } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -36,6 +36,22 @@ export function ClassChooser({ books }: { books: Record<string, number> }) {
       <ul className="mt-5 grid gap-5 md:grid-cols-2">{big.map(g => { const t = `${family}-${g}`, keys = TRACKS[t]; return <li key={g}><Link href={"/classes/" + t} className="group sheet flex h-full flex-col p-6 transition-shadow hover:shadow-[0_10px_30px_-12px_rgb(12_21_51/.35)] sm:p-7"><span className="flex items-center justify-between gap-4"><strong className="font-head text-3xl font-extrabold text-ink-deep group-hover:text-ink">{className(family, g)}</strong><ArrowRight aria-hidden size={26} className="text-ink" /></span>
         <span className="mt-3 text-lg">{keys.map(([k]) => KEY_NAMES[k]).join(", ")}</span><span className="mt-auto pt-4 text-soft">{plural(keys.reduce((a, [, n]) => a + n, 0), "chapter")}{books[t] ? `, ${plural(books[t], "official book")}` : ""}</span></Link></li>; })}</ul>
       {little.length > 0 && <><h3 className="mt-8">Official books for the younger classes</h3><ul className="mt-3 flex flex-wrap gap-2">{little.map(g => <li key={g}><Link href={`/classes/${family}-${g}`} className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-[#8590ae] bg-white px-4 font-bold hover:border-ink hover:text-ink">{className(family, g)}<span className="font-normal text-soft">{plural(books[`${family}-${g}`], "book")}</span></Link></li>)}</ul></>}</>}</div></div>;
+}
+type Order = { say: string; rtl?: boolean; mark: number | null; answer: React.ReactNode };
+const ORDERS: Order[] = [
+  { say: "Page 45", mark: null, answer: <p><strong>Page 45 is open.</strong> It has the exercise of chapter 2.</p> },
+  { say: "Question 5 solve karo", mark: 5, answer: <><p><strong>Given:</strong> u = 0, v = 20 m/s, t = 5 s</p><p><strong>To find:</strong> a</p><p><strong>Formula:</strong> a = (v − u) ÷ t</p><p><strong>Working:</strong> a = (20 − 0) ÷ 5</p><p><strong>Answer:</strong> a = 4 m/s²</p></> },
+  { say: "اردو میں سمجھاؤ", rtl: true, mark: 5, answer: <p dir="rtl" lang="ur" className="font-urdu text-[1.0625rem] leading-[2.3]">گاڑی پہلے رکی ہوئی تھی۔ پانچ سیکنڈ میں اس کی رفتار 20 میٹر فی سیکنڈ ہو گئی۔ یعنی ہر سیکنڈ میں رفتار 4 میٹر فی سیکنڈ بڑھی۔ اسی بڑھنے کو اسراع (acceleration) کہتے ہیں۔</p> },
+  { say: "Give me only a hint", mark: 6, answer: <p>The ball stops for a moment at the highest point. So what is <strong>v</strong> there? Write it down first, then choose the formula without t.</p> },
+];
+const EXERCISE: [number, string][] = [[4, "What is the difference between speed and velocity?"], [5, "A car starts from rest. After 5 seconds its speed is 20 m/s. Find its acceleration."], [6, "A ball is thrown upwards at 15 m/s. How high does it go?"]];
+/** Shows what the book reader does. It appears only when the reader is switched on. The page on the left is our own and not from a board's book. */
+export function SampleBook({ books }: { books: number }) {
+  const { config } = useSession(), [n, setN] = useState(1), o = ORDERS[n]; if (!config?.reader) return null;
+  return <section className="bg-[#d5dcec]"><div className="mx-auto grid max-w-7xl gap-x-12 gap-y-9 px-4 py-16 sm:px-8 lg:grid-cols-[4fr_7fr] lg:items-center"><div><h2 className="!text-3xl sm:!text-4xl">Your textbook, with a teacher beside it</h2><p className="mt-4 max-w-[46ch] text-lg">{books} official books. Say a page or a question, or draw a box around it. The AI opens it, explains it in Urdu, Sindhi or English, and solves it step by step.</p>
+      <p className="mt-6 font-bold">Try it here</p><div role="group" aria-label="What the student says" className="mt-2.5 flex flex-wrap gap-2.5">{ORDERS.map((x, i) => <button key={x.say} aria-pressed={n === i} onClick={() => setN(i)} dir={x.rtl ? "rtl" : undefined} lang={x.rtl ? "ur" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] px-4 font-bold ${x.rtl ? "font-urdu leading-[2]" : ""} ${n === i ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white hover:border-ink"}`}><Mic aria-hidden size={17} />{x.say}</button>)}</div><p className="mt-7"><Link className="btn" href="/books">Open a textbook</Link></p></div>
+    <div className="grid overflow-hidden rounded-2xl bg-white shadow-[0_30px_70px_-35px_rgb(12_21_51/.6)] sm:grid-cols-[1.15fr_1fr]"><div aria-hidden className="flex min-h-80 flex-col border-rule px-6 py-7 max-sm:border-b sm:border-r sm:px-8"><p className="font-head text-xl font-extrabold text-ink-deep">Exercise 2</p><ol className="mt-4 grid gap-2.5">{EXERCISE.map(([k, q]) => <li key={k} className={`flex gap-3 rounded-lg border-2 px-3 py-2 transition-colors ${o.mark === k ? "border-marker bg-[#fff3dc]" : "border-transparent"}`}><strong>{k}.</strong>{q}</li>)}</ol><p className="mt-auto pt-8 text-center font-bold text-soft">45</p></div>
+      <div aria-live="polite" className="flex flex-col gap-4 bg-[#fafbfe] px-5 py-6 sm:min-h-[23rem]"><p dir={o.rtl ? "rtl" : undefined} lang={o.rtl ? "ur" : undefined} className={`w-fit max-w-full self-end rounded-xl bg-ink px-4 py-2 text-white ${o.rtl ? "font-urdu leading-[2]" : ""}`}>{o.say}</p><div className="grid gap-1.5 border-l-[3px] border-marker pl-4">{o.answer}</div></div></div></div></section>;
 }
 const OPTIONS = ["Mutual exclusion", "Hold and wait", "Preemption", "Circular wait"], ANSWER = 2;
 export function SampleQuestion() {

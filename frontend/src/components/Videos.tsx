@@ -1,11 +1,36 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Video } from "@/lib/types";
 import { Dialog } from "./ui";
 
-export function Player({ v }: { v: Video }) {
-  return v.kind === "file" ? <video className="aspect-video w-full bg-black" controls preload="metadata" src={"/api/files/" + v.ref} />
-    : <iframe className="aspect-video w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${v.ref}`} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />;
+type YtApi = { Player: new (el: HTMLIFrameElement, o: { host: string; events: { onStateChange: (e: { data: number }) => void } }) => unknown };
+let youtube: Promise<YtApi> | null = null;
+/** YouTube's own player script. It tells us when a video plays and when it stands still. */
+const youtubeApi = () => youtube ??= new Promise<YtApi>(ok => { const w = window as unknown as { YT?: YtApi; onYouTubeIframeAPIReady?: () => void }; if (w.YT?.Player) return ok(w.YT); w.onYouTubeIframeAPIReady = () => ok(w.YT!); const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.async = true; document.head.append(s); });
+
+/** Counts the seconds in which a teacher's video really plays, and tells the server every ten seconds and when somebody leaves. */
+function useWatch(post: string | undefined) {
+  const on = useRef(false), last = useRef(0), got = useRef(0);
+  useEffect(() => {
+    if (!post) return; on.current = false; got.current = 0; last.current = Date.now(); const url = `/api/posts/${encodeURIComponent(post)}/watch`;
+    const count = () => { const now = Date.now(); if (on.current) got.current += (now - last.current) / 1000; last.current = now; };
+    const tell = (leaving: boolean) => { count(); const seconds = Math.round(got.current); if (seconds < 1) return; got.current = 0; const body = JSON.stringify({ seconds }); if (leaving) navigator.sendBeacon?.(url, new Blob([body], { type: "application/json" })); else void fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {}); };
+    const t = setInterval(() => { count(); if (got.current >= 10) tell(false); }, 1000), hide = () => { if (document.visibilityState === "hidden") tell(true); }; document.addEventListener("visibilitychange", hide); addEventListener("pagehide", hide);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", hide); removeEventListener("pagehide", hide); tell(true); };
+  }, [post]);
+  return (playing: boolean) => { const now = Date.now(); if (on.current) got.current += (now - last.current) / 1000; last.current = now; on.current = playing; };
+}
+
+/** `post` is the id of a teacher's post. Its views and watch time are counted; chosen lectures from YouTube are not. */
+export function Player({ v, post }: { v: Video; post?: string }) {
+  const set = useWatch(post), frame = useRef<HTMLIFrameElement>(null), tell = useRef(set); useEffect(() => { tell.current = set; });
+  useEffect(() => {
+    if (!post || v.kind === "file") return; let off = false;
+    void youtubeApi().then(YT => { if (!off && frame.current) new YT.Player(frame.current, { host: "https://www.youtube-nocookie.com", events: { onStateChange: e => tell.current(e.data === 1) } }); });
+    return () => { off = true; tell.current(false); };
+  }, [post, v.kind, v.ref]);
+  return v.kind === "file" ? <video className="aspect-video w-full bg-black" controls preload="metadata" src={"/api/files/" + v.ref} onPlaying={() => set(true)} onPause={() => set(false)} onWaiting={() => set(false)} onEnded={() => set(false)} />
+    : <iframe ref={frame} className="aspect-video w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${v.ref}${post ? "?enablejsapi=1&playsinline=1&rel=0" : ""}`} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />;
 }
 export function VideoGrid({ videos, topic }: { videos: Video[]; topic?: boolean }) {
   const [open, setOpen] = useState<Video | null>(null);

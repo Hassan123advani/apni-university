@@ -49,5 +49,6 @@ async function indexes() {
     ix('awards', { userId: 1 }), ix('channels', { ownerId: 1 }, { unique: true }), ix('channels', { followers: -1 }),
     ix('follows', { channelId: 1 }), ix('follows', { userId: 1 }), ix('posts', { channelId: 1, createdAt: -1 }), ix('posts', { topicId: 1 }),
     ix('earnings', { month: 1 }), ix('earnings', { channelId: 1 }),
+    ix('decks', { userId: 1, createdAt: -1 }), ix('watches', { postId: 1 }), ix('watches', { userId: 1 }), ix('watches', { expiresAt: 1 }, { expireAfterSeconds: 0 }), ix('watchdays', { channelId: 1, day: -1 }),
   ]);
 }

@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    ] }];
+    ] }, { source: "/pdfjs/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
   },
 };
 export default nextConfig;
