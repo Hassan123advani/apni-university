@@ -5,10 +5,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { message, type ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
-export function Loading({ what = "Loading" }: { what?: string }) {
+export function Loading({ what = "Loading", late: words = "The server is waking up. This can take up to a minute." }: { what?: string; late?: string }) {
   const [late, setLate] = useState(false);
   useEffect(() => { const t = setTimeout(() => setLate(true), 4000); return () => clearTimeout(t); }, []);
-  return <p role="status" className="py-10 text-soft">{late ? "The server is waking up. This can take up to a minute." : what + "…"}</p>;
+  return <p role="status" className="py-10 text-soft">{late ? words : what + "…"}</p>;
 }
 export function Problem({ error, retry }: { error: ApiError; retry?: () => void }) {
   if (error.status === 401) return <NeedLogin />;

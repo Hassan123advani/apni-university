@@ -5,6 +5,9 @@ import { trackName } from "@/lib/study";
 import { BookView } from "@/views/reader";
 
 type Props = { params: Promise<{ id: string }> };
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
+/** The key of the reader comes with the page, so a book opens even while our server is waking up. Google made this kind of key to be seen: it works only on this website. */
+async function readerKey() { try { const r = await fetch(API + "/api/books/key", { next: { revalidate: 1800 }, signal: AbortSignal.timeout(8000) }); return r.ok ? String((await r.json()).key || "") : ""; } catch { return ""; } }
 export const generateStaticParams = () => []; // made at the first visit
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = bookById((await params).id); if (!b) return { title: "Book" }; const title = `${b.title}, ${trackName(`${b.family}-${b.grades[0]}`)}`;
@@ -12,5 +15,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function Page({ params }: Props) {
   const b = bookById((await params).id); if (!b) notFound();
-  return <BookView book={b} chapters={b.kind === "book" && !b.old ? (subjectStart(`${b.family}-${b.grades[0]}-${b.subject}`)?.topics || []).map(t => ({ topic: t._id, title: t.title, number: t.number || null })) : []} />;
+  return <BookView book={b} readerKey={b.drive ? await readerKey() : ""} chapters={b.kind === "book" && !b.old ? (subjectStart(`${b.family}-${b.grades[0]}-${b.subject}`)?.topics || []).map(t => ({ topic: t._id, title: t.title, number: t.number || null })) : []} />;
 }

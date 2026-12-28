@@ -52,6 +52,17 @@ export async function openBook(src: Source, stuck: (again: () => void) => void):
   catch (e) { close(); throw e instanceof BookError ? e : (e as Error).name === "PasswordException" ? new BookError("password", "This PDF is locked with a password. Save a copy without the password and open that.") : new BookError("other", "This file is not a PDF that can be read here."); }
 }
 
+type Visit = { name: string; stuck: (again: () => void) => void; book: ReturnType<typeof openBook>; timer?: ReturnType<typeof setTimeout> };
+let last: Visit | null = null;
+const shutBook = (v: Visit) => void v.book.then(b => b.close(), () => {});
+/** Opens a book for a page of the site. The last book from Google stays open for ten minutes after somebody leaves it, so coming back takes no time. */
+export function visitBook(src: Source, stuck: Visit["stuck"]) {
+  const name = "drive" in src ? src.drive : ""; let v = last;
+  if (!v || !name || v.name !== name) { const mine: Visit = { name, stuck, book: openBook(src, again => mine.stuck(again)) }; v = mine; if (name) { if (last) { clearTimeout(last.timer); shutBook(last); } last = mine; mine.book.catch(() => { if (last === mine) last = null; }); } }
+  const now = v; now.stuck = stuck; clearTimeout(now.timer);
+  return { book: now.book, leave: () => { now.stuck = () => {}; if (now !== last) shutBook(now); else now.timer = setTimeout(() => { if (last === now) last = null; shutBook(now); }, 600_000); } };
+}
+
 /** Draws a page on a canvas, as sharp as the screen, but never bigger than a phone can hold. */
 export function draw(page: PDFPageProxy, canvas: HTMLCanvasElement, scale: number): RenderTask {
   const base = page.getViewport({ scale: 1 }), sharp = Math.min(Math.max(1, devicePixelRatio || 1) * scale, Math.sqrt(9e6 / (base.width * base.height))), viewport = page.getViewport({ scale: sharp });

@@ -13,7 +13,7 @@ import { useLang } from "@/components/Voice";
 import { message, useApi } from "@/lib/api";
 import type { Command } from "@/lib/commands";
 import { Finder, memory, type Chapter, type Place } from "@/lib/finder";
-import { BookError, openBook, pageText, picture, type Doc, type Part, type Source } from "@/lib/pdf";
+import { BookError, pageText, picture, type Doc, type Part, type Source, visitBook } from "@/lib/pdf";
 import { useSession } from "@/lib/session";
 import { shelf } from "@/lib/shelf";
 import { FAMILIES, trackName, type Family } from "@/lib/study";
@@ -30,9 +30,9 @@ function Reader({ id, title, sub, back, source, about, chapters, original, faile
   const [list, setList] = useState(false), [panel, setPanel] = useState(false), [marking, setMarking] = useState(false), [part, setPart] = useState<{ url: string; page: number } | null>(null), [picked, unpick] = usePicked(".words"), [wish, setWish] = useState<Wish | null>(null), [quiz, setQuiz] = useState<{ title: string; text: string; image: string } | null>(null), [typed, setTyped] = useState<string | null>(null), [busy, setBusy] = useState("");
   const who = useRef(user), lost = useRef(failed), looked = useRef(1); useEffect(() => { who.current = user; lost.current = failed; });
   useEffect(() => {
-    let off = false, close = () => {}; setDoc(null);
-    openBook(source, again => setStuck(() => again)).then(r => { if (off) return r.close(); close = r.close; setDoc(r.doc); }, e => { if (!off) lost.current(e instanceof BookError ? e : new BookError("other", message(e))); });
-    return () => { off = true; close(); };
+    let off = false; setDoc(null); const visit = visitBook(source, again => setStuck(() => again));
+    visit.book.then(r => { if (!off) setDoc(r.doc); }, e => { if (!off) lost.current(e instanceof BookError ? e : new BookError("other", message(e))); });
+    return () => { off = true; visit.leave(); };
   }, [source]);
   const finder = useMemo(() => doc && new Finder(doc, id, chapters, () => !!who.current, () => redraw(n => n + 1)), [doc, id, chapters]); useEffect(() => () => finder?.close(), [finder]);
   const setZoom = useCallback((z: number) => putZoom(clamp(z, 0.5, 5)), []), turned = useCallback((n: number) => { setPage(n); unpick(); memory.set(id, { page: n }); }, [id, unpick]);
@@ -82,7 +82,7 @@ function Reader({ id, title, sub, back, source, about, chapters, original, faile
         {rows.length ? <ol>{rows.map((c, i) => <li key={i} className={`border-l-[3px] pl-3 ${here && here === c.number ? "border-ink" : "border-rule"}`}><button className="block w-full py-1.5 text-left font-bold hover:text-ink hover:underline" onClick={() => openChapter(c, i)}>{c.number && `${c.number}. `}{c.title}{c.page && <span className="font-normal text-soft">, page {c.page}</span>}</button>{c.topic && <Link className="link mb-1.5 inline-block text-[.9375rem]" href={"/topics/" + c.topic}>Our notes and quiz</Link>}</li>)}</ol> : <p className="text-soft">This PDF has no contents list of its own.</p>}
         {finder && !finder.chapters.length && <button className="btn btn-line btn-small mt-4" onClick={async () => { setBusy("Reading the contents list…"); try { const l = await finder.contents(setBusy, finder.fresh()); setBusy(l.length ? "" : "I could not read the contents list of this book."); } catch (e) { setBusy((e as Error).name === "AbortError" ? "" : message(e)); } }}>Find the page of every chapter</button>}</nav>}
       <div className="relative flex min-w-0 flex-1 flex-col">
-        {doc ? <Pages doc={doc} zoom={zoom} setZoom={setZoom} turned={turned} handle={pages} marking={marking} first={clamp(start, 1, doc.numPages)} marked={async (n: number, p: Part) => { setMarking(false); setPart({ page: n, url: await picture(doc, n, { part: p, width: 1200, quality: 0.75 }) }); setPanel(true); }} /> : <div className="desk grid flex-1 place-items-center"><Loading what="Opening the book" /></div>}
+        {doc ? <Pages doc={doc} zoom={zoom} setZoom={setZoom} turned={turned} handle={pages} marking={marking} first={clamp(start, 1, doc.numPages)} marked={async (n: number, p: Part) => { setMarking(false); setPart({ page: n, url: await picture(doc, n, { part: p, width: 1200, quality: 0.75 }) }); setPanel(true); }} /> : <div className="desk grid flex-1 place-items-center px-6 text-center"><Loading what="Opening the book" late={"drive" in source ? "Google Drive is sending the book. This takes about ten seconds." : undefined} /></div>}
         {busy && <p role="status" className="absolute inset-x-3 top-3 z-10 mx-auto flex w-max max-w-[92%] items-center gap-3 rounded-full bg-ink-deep py-2 pl-5 pr-2 font-bold text-white shadow-lg">{busy}<button aria-label="Close this message" className="grid size-8 place-items-center rounded-full hover:bg-white/15" onClick={() => { finder?.fresh(); setBusy(""); }}><X aria-hidden size={17} /></button></p>}
         {stuck && <div role="alert" className="absolute inset-x-3 top-3 z-10 mx-auto w-max max-w-[92%] rounded-xl bg-white p-4 shadow-lg"><p className="font-bold">The internet stopped while the page was loading.</p><button className="btn btn-small mt-2" onClick={() => { stuck(); setStuck(null); }}>Try again</button></div>}
         <PickedBar text={picked} close={unpick} explain={() => { open(`Explain this: “${picked}”`); unpick(); }} className="absolute inset-x-3 bottom-4 z-10 max-lg:bottom-20" />
@@ -101,9 +101,9 @@ function FilePick({ got, children, big }: { got: (f: File) => void; children: Re
 
 const Page = ({ children }: { children: React.ReactNode }) => <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 sm:pt-9">{children}</div>;
 /** One textbook of a board. It opens from the board's own file, or from the copy that the student has saved in this browser. */
-export function BookView({ book: b, chapters }: { book: Book; chapters: Chapter[] }) {
+export function BookView({ book: b, chapters, readerKey }: { book: Book; chapters: Chapter[]; readerKey?: string }) {
   const track = `${b.family}-${b.grades[0]}`, back = `/classes/${track}#books`, sub = [trackName(track), b.medium && `${b.medium} medium`, b.year && `edition ${b.year}`].filter(Boolean).join(", "), owner = FAMILIES[b.family as Family].books === "PECTAA" ? "Punjab textbook authority (PECTAA)" : FAMILIES[b.family as Family].books;
-  const [file, setFile] = useState<Blob | null | undefined>(undefined), [plain, setPlain] = useState(""), { data, error, reload } = useApi<{ key: string }>("/books/key"), { toast } = useSession(), key = data?.key || "";
+  const [file, setFile] = useState<Blob | null | undefined>(undefined), [plain, setPlain] = useState(""), { data, error, reload } = useApi<{ key: string }>("/books/key", readerKey ? { key: readerKey } : undefined), { toast } = useSession(), key = data?.key || "";
   useEffect(() => { let off = false; void shelf.get(b.id).then(r => { if (!off) setFile(r?.file || null); }); return () => { off = true; }; }, [b.id]);
   const source = useMemo<Source | null>(() => file ? { file } : b.drive && key ? { drive: b.drive, key } : null, [file, b.drive, key]), about = { family: b.family, grade: b.grades[0], medium: b.medium, subject: chapters.length ? `${track}-${b.subject}` : undefined };
   const keep = async (f: File) => { setPlain(""); setFile(f); if (!await shelf.put(b.id, f, `${b.title}, ${trackName(track)}`)) toast("The book is open, but this browser cannot keep it. Choose the file again next time.", true); };

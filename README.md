@@ -57,7 +57,7 @@ cd ../frontend
 npm test                            # the orders that the book reader understands
 ```
 
-The book reader needs a Google API key for the Drive API, limited to the address of the website (Admin > Settings > Textbook reader shows the steps). Without it the books open in Google's own viewer. `frontend/scripts/pdfjs.mjs` puts PDF.js into `public/pdfjs` before each build and changes two lines of it, so that a book of 50 MB opens after 0.3 MB. What the site says to the AI is in `backend/src/prompts.js` and `backend/src/tools.js`.
+The book reader needs a Google API key for the Drive API, limited to the address of the website (Admin > Settings > Textbook reader shows the steps). Without it the books open in Google's own viewer. `frontend/scripts/pdfjs.mjs` puts PDF.js into `public/pdfjs` before each build and changes two lines of it, so that a book of 50 MB opens without loading every page. Google takes some seconds before each answer, so `frontend/src/lib/blocks.ts` asks for big blocks, for several at once, and ahead of the reader. What the site says to the AI is in `backend/src/prompts.js` and `backend/src/tools.js`.
 
 ## Put it online
 
