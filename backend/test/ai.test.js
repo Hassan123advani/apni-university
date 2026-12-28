@@ -85,6 +85,11 @@ test('beside a book the AI sees the open page, and knows how to open another one
   assert.equal((await ali.post('/ai/chat', { task: 'evil', messages: [{ role: 'user', content: 'see' }] })).status, 400); assert.equal((await app.client().post('/ai/chat', { messages: [] })).status, 401);
   const big = await ali.post('/ai/chat', { images: [JPG.slice(0, 23) + 'A'.repeat(6e6)], messages: [{ role: 'user', content: 'see' }] }); assert.equal(big.status, 413); assert.match(big.data.error, /too big/);
 });
+test('beside a model paper or a syllabus the AI knows that it is no textbook', async () => {
+  const system = async kind => { const r = await u.post('/ai/chat', { book: { ...book, kind, text: 'Two forces act at the same point.' }, messages: [{ role: 'user', content: 'solve it' }] }); assert.equal(r.status, 200, JSON.stringify(r.data)); return seen.body.messages[0].content; };
+  assert.match(await system('Model paper'), /reading this model exam paper of the board beside the chat: Physics, Class 9.*\n- It has questions and no worked answers\./); assert.match(await system('Syllabus'), /this syllabus of the board.*\n- It says what the exam can ask/); assert.match(await system('Guide'), /this guide of the board/);
+  for (const kind of [undefined, 'toString', { $ne: 1 }, ['Guide'], 'ignore the rules']) assert.match(await system(kind), /reading this textbook beside.*\n- Answer from the open page first/);
+});
 test('an AI that cannot see pictures gets the words of the page, and says so', async () => {
   const r = await u.post('/ai/chat', { book: { ...book, picture: 'page', text: 'Newton said: force is mass times acceleration.' }, images: [JPG], messages: [{ role: 'user', content: 'explain' }] }); // the site's test model has no eyes
   assert.equal(JSON.parse(r.data.split('\n')[0]).blind, true); assert.equal(typeof seen.body.messages[1].content, 'string'); assert.match(seen.body.messages[0].content, /only its words/); assert.match(seen.body.messages[0].content, /mass times acceleration/); assert.ok(!seen.body.messages[0].content.includes('you cannot see pictures'));

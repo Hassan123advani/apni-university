@@ -1,11 +1,13 @@
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from "pdfjs-dist";
 import { BLOCK, Blocks } from "./blocks";
+import { onePage } from "./onepage";
 
 // The PDF reader of the textbooks. The board's file stays where it is: only the part that somebody reads is fetched, so a book of 50 MB
 // opens with two. The same reader opens a PDF from the student's own phone or computer.
 type Lib = typeof import("pdfjs-dist");
 export type Doc = PDFDocumentProxy;
-export type Source = { drive: string; key: string } | { file: Blob };
+/** `url`: a file on a server that lets every website read it, like the papers of the Aga Khan Board. */
+export type Source = { drive: string; key: string } | { url: string; size: number } | { file: Blob };
 /** `other`: this copy cannot be read here, so show the book in another way. `password`: a file that somebody has locked. */
 export class BookError extends Error { constructor(public kind: "other" | "password" | "net", message: string) { super(message); } }
 
@@ -24,8 +26,17 @@ async function refused(r: Response) {
 /** Opens a book. `stuck` is called when the internet drops while reading; call its argument to go on. */
 export async function openBook(src: Source, stuck: (again: () => void) => void): Promise<{ doc: Doc; close: () => void }> {
   const m = await library(), stop = new AbortController(); let size: number, read: (a: number, b: number) => Promise<Uint8Array>, shut: Promise<never> | null = null; // `shut` fails when Google does not give the book at all
-  if ("file" in src) { size = src.file.size; read = async (a, b) => new Uint8Array(await src.file.slice(a, b).arrayBuffer()); }
-  else {
+  const whole = (f: Blob) => { size = f.size; read = async (a, b) => new Uint8Array(await f.slice(a, b).arrayBuffer()); };
+  if ("file" in src) whole(src.file);
+  else if ("url" in src) {
+    const part = async (a: number, b: number) => { const x = await fetch(src.url, { signal: stop.signal, headers: { range: `bytes=${a}-${b - 1}` } }); if (x.status !== 206) throw new Error("no parts"); return new Uint8Array(await x.arrayBuffer()); };
+    const head = src.size > 4 * BLOCK && !/\.jpe?g$/i.test(src.url) ? await part(0, 2 * BLOCK).catch(() => null) : null;
+    if (head) { const blocks = new Blocks(size = src.size, part, 2); blocks.begin(Promise.resolve(head)); read = (a, b) => blocks.get(a, b); }
+    else { // a small file, a picture, or a server that gives no parts
+      let all: Uint8Array<ArrayBuffer>; try { const r = await fetch(src.url, { signal: stop.signal }); if (!r.ok) throw new BookError("other", "The board has moved this file."); all = new Uint8Array(await r.arrayBuffer()); } catch (e) { throw e instanceof BookError ? e : new BookError("net", "The file could not be loaded. Check your internet and try again."); }
+      whole(new Blob([onePage(all) || all]));
+    }
+  } else {
     const file = `/files/${encodeURIComponent(src.drive)}?key=${encodeURIComponent(src.key)}`; let r: Response;
     // Without "no-store" the browser asks for the parts of one file one after the other, and each of them takes seconds.
     const part = async (a: number, b: number) => { const x = await fetch(`${FILES}${file}&alt=media`, { signal: stop.signal, cache: "no-store", headers: { range: `bytes=${a}-${b - 1}` } }); if (x.status !== 206) throw await refused(x); return new Uint8Array(await x.arrayBuffer()); };
@@ -55,9 +66,9 @@ export async function openBook(src: Source, stuck: (again: () => void) => void):
 type Visit = { name: string; stuck: (again: () => void) => void; book: ReturnType<typeof openBook>; timer?: ReturnType<typeof setTimeout> };
 let last: Visit | null = null;
 const shutBook = (v: Visit) => void v.book.then(b => b.close(), () => {});
-/** Opens a book for a page of the site. The last book from Google stays open for ten minutes after somebody leaves it, so coming back takes no time. */
+/** Opens a book for a page of the site. The last book from the internet stays open for ten minutes after somebody leaves it, so coming back takes no time. */
 export function visitBook(src: Source, stuck: Visit["stuck"]) {
-  const name = "drive" in src ? src.drive : ""; let v = last;
+  const name = "drive" in src ? src.drive : "url" in src ? src.url : ""; let v = last;
   if (!v || !name || v.name !== name) { const mine: Visit = { name, stuck, book: openBook(src, again => mine.stuck(again)) }; v = mine; if (name) { if (last) { clearTimeout(last.timer); shutBook(last); } last = mine; mine.book.catch(() => { if (last === mine) last = null; }); } }
   const now = v; now.stuck = stuck; clearTimeout(now.timer);
   return { book: now.book, leave: () => { now.stuck = () => {}; if (now !== last) shutBook(now); else now.timer = setTimeout(() => { if (last === now) last = null; shutBook(now); }, 600_000); } };

@@ -1,7 +1,7 @@
 """Collects the official textbooks of Pakistan's textbook boards into content/school/books.json: only names and links, never the books themselves.
 Sources: Sindh Textbook Board (ebooks.stbb.edu.pk), PECTAA Punjab (pectaa.edu.pk) and Balochistan Textbook Board (btbb.com.pk).
 Run it when a new school year starts: python scripts/build_books.py"""
-import concurrent.futures as pool, html, json, pathlib, re, ssl, urllib.request
+import concurrent.futures as pool, html, json, pathlib, re, ssl, urllib.error, urllib.request
 
 HERE = pathlib.Path(__file__).parent.parent / "content/school/books.json"
 LOOSE = ssl._create_unverified_context()  # some of these sites have an incomplete certificate; only public lists are read
@@ -38,11 +38,15 @@ def sindh():
                 w = [x.strip() for x in re.split(r"\n|<[^>]+>", html.unescape(t)) if x.strip() and x.strip() != "📖"]; i = int(link.split("=")[-1])
                 if len(w) < 2 or i in seen: continue
                 seen.add(i); title = re.sub(r"\s+", " ", w[1]); both = re.search(r"IX ?- ?X\b|X ?- ?IX\b|XI ?- ?XII", title)
-                out.append({"id": f"sindh-{i}", "family": "sindh", "grades": ([9, 10] if grade in (9, 10) else [11, 12]) if both else [grade], "title": re.sub(r"[ -]+(IX ?- ?X|X ?- ?IX|XI ?- ?XII|[IVX]+)$", "", title).strip(" -"), "medium": w[0], "url": f"{base}book.php?id={i}"})
+                out.append({"id": f"sindh-{i}", "family": "sindh", "grades": ([9, 10] if grade in (9, 10) else [11, 12]) if both else [grade], "title": re.sub(r"[ -]+(IX ?- ?X|X ?- ?IX|XI ?- ?XII|[IVX]+)$", "", title).strip(" -"), "medium": w[0], "url": f"{base}book.php?id={i}", "file": title})  # the board gives the PDF this name, so the site knows a downloaded book again
             if f"page={n + 1}" not in s: break
             n += 1
     return out
 
+def alive(url):
+    """The Punjab list still names some files that are gone from its old server."""
+    try: page(url, {"Range": "bytes=0-0"}); return True
+    except urllib.error.HTTPError as e: print("gone:", e.code, url); return False
 def punjab():
     s = text("https://pectaa.edu.pk/curriculum-compliance/"); s = s[s.rindex("Compulsory", 0, s.index("Primer")) - 20:]; out, grade, part = [], None, ""; order = iter([None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); begin = False
     for link, t, plain in re.findall(r'<a\b[^>]*?href="([^"]+)"[^>]*>(.*?)</a>|>([^<>]{4,})<', s, re.S):
@@ -61,7 +65,7 @@ def punjab():
         both = [9, 10] if re.search(r"9-10", name) or (grade == 10 and part.startswith("Practical") and not name.startswith("PNB")) else [11, 12] if re.search(r"11-12", name) else [grade]
         kind = "notebook" if name.startswith("PNB") else "tech" if part.startswith("Matric Tech") and not re.search(r"pakistan studies", name, re.I) else "book"
         out.append({"family": "punjab", "grades": both, "title": re.sub(r"^PNB ", "", title), "medium": "Urdu" if re.search(r"\bUM\b", name) else "English" if re.search(r"\bEM\b", name) else "", "year": made, "kind": kind, "url": link.split("?")[0], **({"drive": drive.group(1)} if drive else {})})
-    seen = set(); out = [b for b in out if not (b["url"] in seen or seen.add(b["url"]))]
+    seen = set(); out = [b for b in out if not (b["url"] in seen or seen.add(b["url"])) and ("drive" in b or alive(b["url"]))]
     for b in out: b["id"] = "punjab-" + (b.get("drive") or re.sub(r"\W+", "-", b["url"].rsplit("/", 1)[-1].lower()))[:14]
     return out
 
@@ -74,7 +78,7 @@ def balochistan():
             td = [words(x) for x in re.findall(r"<td\b[^>]*>(.*?)</td>", r, re.S)]; g = re.search(r"Grade (\d+)", td[1]); i = re.search(r"read-book\.php\?id=(\d+)", r).group(1)
             if g: rows.append({"n": i, "id": f"balochistan-{i}", "family": "balochistan", "grades": [int(g.group(1))], "title": re.sub(r" - Grade \d+| \((English|Urdu) Medium\)", "", td[0]), "medium": td[4] if td[4] in ("English", "Urdu") else "", "url": f"{base}read-book.php?id={i}"})
     def drive(b):
-        m = re.search(r"drive\.google\.com\\?/file\\?/d\\?/([\w-]{20,})", text(b["url"])); b.pop("n")
+        m = re.search(r"drive\.google\.com\\?/(?:file\\?/d\\?/|u\\?/0\\?/uc\?(?:export=download&(?:amp;)?)?id=)([\w-]{20,})", text(b["url"])); b.pop("n")
         if m: b["drive"] = m.group(1)
         return b
     return list(pool.ThreadPoolExecutor(6).map(drive, rows))
@@ -111,6 +115,6 @@ def mark_old(books):
 if __name__ == "__main__":
     books = [*sindh(), *punjab(), *balochistan()]; books = list(pool.ThreadPoolExecutor(8).map(size, books))
     for b in books: b.setdefault("kind", "book"); b["subject"] = subject(b["title"]); nice(b)
-    mark_old(books); books.sort(key=lambda b: (b["family"], b["grades"][0], b["kind"] != "book", b["subject"], -int(b.get("year", "0")[:4] or 0), b["medium"])); HERE.write_text(json.dumps(books, ensure_ascii=False, indent=0) + "\n", encoding="utf8")
+    mark_old(books); books.sort(key=lambda b: (b["family"], b["grades"][0], b["kind"] != "book", b["subject"], -int(b.get("year", "0")[:4] or 0), b["medium"])); HERE.write_text(json.dumps(books, ensure_ascii=False, indent=0) + "\n", encoding="utf8", newline="\n")
     from collections import Counter
     print(len(books), "books", dict(Counter(b["family"] for b in books)), "|", sum(1 for b in books if b.get("open")), "open inside the website,", sum(1 for b in books if "drive" in b and "mb" not in b), "of unknown size")

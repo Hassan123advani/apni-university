@@ -30,7 +30,7 @@ export class Finder {
   list = () => this.chapters.length ? this.chapters : this.known;
 
   private async look<T>(body: object, signal: AbortSignal): Promise<T> {
-    if (!this.canAsk()) throw new NoEyes("The pages of this book are pictures. Log in, so that the AI can look at them for you.");
+    if (!this.canAsk()) throw new NoEyes("These pages are pictures. Log in, so that the AI can look at them for you.");
     try { return await api<T>("/ai/look", { body, signal }); } catch (e) { if ((e as ApiError).status === 409 || (e as ApiError).status === 401) throw new NoEyes((e as Error).message); throw e; }
   }
   async text(n: number) { let t = this.read.get(n); if (t === undefined) { t = await pageText(this.doc, n).catch(() => ""); this.read.set(n, t); } return t; }

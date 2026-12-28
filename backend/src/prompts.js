@@ -21,15 +21,22 @@ export const TASKS = {
   questions: 'Write the questions that a board examiner could ask from the open page: five short questions with answers of two or three lines, then two long questions with full answers.',
 };
 
+/** What can lie open beside the chat, and how the AI uses it. A model paper has only questions, and a syllabus only names the topics. */
+const PLAN = 'It says what the exam can ask, and does not explain it. Use it for what has to be learned, and explain the subject itself from what this class should know.', OPEN = {
+  'Model paper': ['this model exam paper of the board', 'It has questions and no worked answers. Answer with the method, symbols and units that this class learns, and in the length that the marks of the question ask for.'],
+  Syllabus: ['this syllabus of the board', PLAN], Guide: ['this guide of the board', PLAN],
+}, BOOK = ['this textbook', 'Answer from the open page first and use its method, symbols and units, because the board marks answers the way the book teaches them. If the page does not hold the answer, say so in one short sentence and then answer from what this class should know.'];
+export const PAPERS = Object.keys(OPEN);
 function bookPart(b) {
+  const [thing, use] = OPEN[b.kind] || BOOK;
   const place = [b.title, b.family && b.grade ? `${className(b.family, b.grade)}, ${FAMILIES[b.family]?.name || ''}` : '', b.medium && `${b.medium} medium`].filter(Boolean).join(', '), n = b.printed ? ` The number printed on it is ${b.printed}.` : '';
   const page = b.sees === 'part' ? `The picture shows a part of the open page that the student marked.${n}` : b.sees ? `The picture shows the open page.${n}`
     : b.text ? `You cannot see the open page, only its words.${n}` : 'You cannot see the open page. If you need it, ask the student to type the question or to send a photo of it.';
   return `
 
 The open book
-The student is reading this textbook beside the chat: ${place}. ${page}
-- Answer from the open page first and use its method, symbols and units, because the board marks answers the way the book teaches them. If the page does not hold the answer, say so in one short sentence and then answer from what this class should know.
+The student is reading ${thing} beside the chat: ${place}. ${page}
+- ${use}
 - When a number, word or figure in the picture is not readable, say which one. Do not guess it.
 - You can open another page. Do it only when the student asks for another place in the book, or when the question they mean is not on the open page. Write one tag, alone on the last line:
   [[page:52]] opens the page with the number 52 printed on it.

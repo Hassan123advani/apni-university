@@ -68,7 +68,9 @@ Sirf "active" followers gine jate hain, yaani jinhon ne koi topic, quiz ya lab k
 3. Crop ke nishan se kisi sawal par dabba banayein, phir **Solve it**, **Explain it** ya **Only a hint** dabayein.
 4. **Quiz me** se usi safhe ka quiz banta hai. Jawab English, Roman Urdu, Urdu ya Sindhi mein aata hai.
 
-**Sindh Board ki kitabein:** board apni PDF sirf apni site par deta hai. Student aik dafa wahan se download karta hai aur file yahan chunta hai. Us ke baad kitab seedhi yahin khulti hai, internet ke baghair bhi.
+**Sindh Board ki kitabein:** board apni PDF sirf apni site par deta hai aur kisi doosri site ko dikhane nahi deta. Student apni class ke page par **Open the list of the board** dabata hai, wahan se apni kitabein aik dafa download karta hai, aur phir saari files yahan aik sath chunta hai. Us ke baad kitabein seedhi yahin khulti hain.
+
+**Aga Khan Board ke syllabus aur model papers:** class ke page par har subject ke neeche hain aur website ke andar hi khulte hain, sath AI. **Solve the questions** se poora safha hal hota hai.
 
 **My PDFs** mein student apni koi bhi PDF (teacher ke notes, purane papers) khol kar AI se pooch sakta hai. File us ke apne browser mein rehti hai.
 

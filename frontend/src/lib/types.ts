@@ -21,5 +21,6 @@ export type RunResult = { ok: boolean; stdout: string; stderr: string; stage: "c
 export type Channel = { id: string; name: string; about: string; subjects: string[]; teacher: string; university: string; verified: boolean; followers: number; posts: number; views?: number; seconds?: number; following?: boolean };
 export type Post = { _id: string; channelId: string; type: "video" | "note"; title: string; topicId: string | null; topicTitle: string | null; subjectId: string | null; body?: string; kind?: "youtube" | "file"; ref?: string; createdAt: string; views?: number; seconds?: number; learners?: number; channel?: { id: string; name: string; verified: boolean } };
 /** An official textbook. We only keep its name and the link of the board. `drive` is the board's own public file on Google Drive. */
-export type Book = { id: string; family: string; grades: number[]; title: string; medium: string; kind: string; old?: boolean; subject: string; url: string; year?: string; drive?: string; mb?: number };
-export type Paper = { family: string; grades: number[]; key: string | null; kind: string; title: string; url: string; year?: number };
+export type Book = { id: string; family: string; grades: number[]; title: string; medium: string; kind: string; old?: boolean; subject: string; url: string; year?: string; drive?: string; mb?: number; file?: string }; // `file`: the name that the board gives to the PDF
+/** Without an `id` a paper opens only on the site of its board. With a `size` it opens in our own reader. */
+export type Paper = { family: string; grades: number[]; key: string | null; kind: string; title: string; url: string; year?: number; id?: string; size?: number };

@@ -2,11 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Bot, ChartNoAxesColumn, CirclePlay, Code, FileCheck, WandSparkles, GraduationCap, ListChecks, Lock, MessagesSquare, Sparkles, Trophy, Video } from "lucide-react";
 import { ClassChooser, LandingActions, SampleBook, SampleLesson, SampleQuestion } from "@/components/Landing";
-import { BOOKS } from "@/lib/courses";
+import { BOOKS, PAPERS } from "@/lib/courses";
 
 const books: Record<string, number> = {}; for (const b of BOOKS) for (const g of b.grades) books[`${b.family}-${g}`] = (books[`${b.family}-${g}`] || 0) + 1;
 const TOOLS = [
-  [BookOpen, "Your official textbooks", `${BOOKS.length} books of the Sindh, Punjab and Balochistan boards, for class 1 to 12, in English, Urdu and Sindhi.`, "/books"],
+  [BookOpen, "Your official textbooks", `${BOOKS.length} books of the Sindh, Punjab and Balochistan boards in English, Urdu and Sindhi, and ${PAPERS.filter(p => p.size).length} syllabi and model papers of the Aga Khan Board.`, "/books"],
   [CirclePlay, "Video lectures in Urdu", "Chosen YouTube lectures stand inside the chapters of class 9 to 12, next to the notes and the quiz.", "/videos"],
   [Bot, "AI quizzes that never repeat", "Choose a chapter and a level. The AI writes new MCQs every time and explains each answer.", "/quiz"],
   [WandSparkles, "AI study tools", "Send a photo of a question, get your answers marked, make flashcards, mind maps, practice papers and a study plan.", "/ai"],

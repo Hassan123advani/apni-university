@@ -5,7 +5,7 @@ import { PROVIDERS, provider, baseOf, modelsFor, sees } from '../providers.js';
 import { signedIn } from '../auth.js';
 import { searchTopics } from './learn.js';
 import { FAMILIES, learner, trackOf } from '../school.js';
-import { langOf, LOOK, TASKS, tutor } from '../prompts.js';
+import { langOf, LOOK, PAPERS, TASKS, tutor } from '../prompts.js';
 import { viva } from '../tools.js';
 
 export const r = Router();
@@ -88,7 +88,7 @@ const words = (v, n) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().sl
 /** What the browser says about the open book. The first picture is the open page, or the part of it that the student marked. */
 function openBook(b, shots) {
   if (!b || typeof b !== 'object') return null;
-  return { title: words(b.title, 120) || 'Textbook', family: Object.hasOwn(FAMILIES, b.family) ? b.family : null, grade: whole(b.grade) <= 12 ? whole(b.grade) : null, medium: words(b.medium, 20), printed: whole(b.printed), sees: shots && ['page', 'part'].includes(b.picture) ? b.picture : null,
+  return { title: words(b.title, 120) || 'Textbook', kind: PAPERS.includes(b.kind) ? b.kind : null, family: Object.hasOwn(FAMILIES, b.family) ? b.family : null, grade: whole(b.grade) <= 12 ? whole(b.grade) : null, medium: words(b.medium, 20), printed: whole(b.printed), sees: shots && ['page', 'part'].includes(b.picture) ? b.picture : null,
     text: typeof b.text === 'string' ? b.text.trim().slice(0, 7000) : '', wantNumber: b.wantNumber === true, chapters: (Array.isArray(b.chapters) ? b.chapters : []).slice(0, 40).map(x => ({ number: whole(x?.number), title: words(x?.title, 90), page: whole(x?.page) })).filter(x => x.title) };
 }
 r.post('/ai/chat', signedIn, big, async (q, res) => {

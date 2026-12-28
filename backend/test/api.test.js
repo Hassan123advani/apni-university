@@ -43,6 +43,12 @@ test('the copy of the courses inside the website is the same as here', async () 
   assert.deepEqual(school.subjects.map(s => s.topics.map(t => t._id)), now.subjects.map(s => now.topics.filter(t => t.subjectId === s._id).map(t => t._id))); assert.deepEqual(Object.fromEntries(Object.entries(school.pieces).map(([k, p]) => [k, p.notes])), Object.fromEntries(Object.entries(readPieces()).map(([k, p]) => [k, p.notes])));
   for (const f of ['boards.json', 'books.json', 'papers.json']) assert.equal(readFileSync(new URL('../../frontend/src/data/' + f, import.meta.url), 'utf8'), readFileSync(new URL('../content/school/' + f, import.meta.url), 'utf8'), f + ' is old');
 });
+test('books and papers: every one of them can be opened', () => {
+  const read = f => JSON.parse(readFileSync(new URL('../content/school/' + f, import.meta.url), 'utf8')), books = read('books.json'), papers = read('papers.json'), ids = papers.flatMap(p => p.id || []);
+  assert.equal(new Set(books.map(b => b.id)).size, books.length); assert.equal(new Set(ids).size, ids.length); assert.ok(books.length > 500 && ids.length > 300);
+  for (const b of books) assert.ok(b.family === 'sindh' ? b.file && b.url.startsWith('https://ebooks.stbb.edu.pk/book.php?id=') : /^[\w-]{25,}$/.test(b.drive), `${b.id} can be read nowhere`);
+  for (const p of papers) { assert.match(p.url, /^https:\/\//); if (p.family === 'akueb') assert.ok(p.id && p.size > 1000 && p.url.startsWith('https://a.storyblok.com/f/'), p.title); if (p.id) assert.match(p.id, /^[a-z0-9-]+$/); }
+});
 test('school and college: every chapter list is readable and every piece of notes has a home', () => {
   const books = readSyllabus(), pieces = readPieces(), { subjects, topics } = buildSchool(books, pieces), used = new Set(topics.flatMap(t => t.parts));
   assert.equal(new Set(subjects.map(s => s._id)).size, subjects.length); assert.equal(new Set(topics.map(t => t._id)).size, topics.length); assert.ok(topics.length > 1000);

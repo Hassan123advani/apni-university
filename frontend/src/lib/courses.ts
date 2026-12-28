@@ -55,4 +55,6 @@ export function shelf(id: string): { books: Book[]; papers: Paper[] } | undefine
   const s = classBook(id), c = s && classStart(s.track!); if (!s || !c) return;
   return { books: c.books.filter(b => b.subject === s.key && b.kind !== "tech"), papers: c.papers.filter(p => p.key === s.key || !p.key) };
 }
-export const bookById = (id: string) => BOOKS.find(b => b.id === id);
+export const bookById = (id: string) => BOOKS.find(b => b.id === id), paperById = (id: string) => PAPERS.find(p => p.id === id);
+/** Where a paper belongs: to its subject, or to its class when the site has no chapters of that subject. */
+export const paperHome = (p: Paper) => { const track = `${p.family}-${p.grades[0]}`, id = `${track}-${p.key}`; return classBook(id) ? "/subjects/" + id : `/classes/${track}#papers`; };
