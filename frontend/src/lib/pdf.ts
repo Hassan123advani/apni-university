@@ -1,14 +1,15 @@
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from "pdfjs-dist";
+import { BLOCK, Blocks } from "./blocks";
 
-// The PDF reader of the textbooks. The board's file stays where it is: only the pages that somebody looks at are fetched, piece by piece,
-// so a book of 50 MB opens with less than one. The same reader opens a PDF from the student's own phone or computer.
+// The PDF reader of the textbooks. The board's file stays where it is: only the part that somebody reads is fetched, so a book of 50 MB
+// opens with two. The same reader opens a PDF from the student's own phone or computer.
 type Lib = typeof import("pdfjs-dist");
 export type Doc = PDFDocumentProxy;
 export type Source = { drive: string; key: string } | { file: Blob };
 /** `other`: this copy cannot be read here, so show the book in another way. `password`: a file that somebody has locked. */
 export class BookError extends Error { constructor(public kind: "other" | "password" | "net", message: string) { super(message); } }
 
-const home = (m: Lib) => `/pdfjs/${m.version}/`, API = (process.env.NEXT_PUBLIC_DRIVE_API || "https://www.googleapis.com/drive/v3") + "/files/";
+const home = (m: Lib) => `/pdfjs/${m.version}/`, API = process.env.NEXT_PUBLIC_DRIVE_API || "https://www.googleapis.com/drive/v3", FILES = API.replace("/drive/v3", "/download/drive/v3"); // Google keeps a second address for the files themselves, and it answers faster
 let lib: Promise<Lib> | null = null;
 /** PDF.js is big, so it comes only when a book is opened. */
 function library() {
@@ -22,29 +23,33 @@ async function refused(r: Response) {
 
 /** Opens a book. `stuck` is called when the internet drops while reading; call its argument to go on. */
 export async function openBook(src: Source, stuck: (again: () => void) => void): Promise<{ doc: Doc; close: () => void }> {
-  const m = await library(); let size: number, read: (a: number, b: number, signal: AbortSignal) => Promise<Uint8Array>;
+  const m = await library(), stop = new AbortController(); let size: number, read: (a: number, b: number) => Promise<Uint8Array>, shut: Promise<never> | null = null; // `shut` fails when Google does not give the book at all
   if ("file" in src) { size = src.file.size; read = async (a, b) => new Uint8Array(await src.file.slice(a, b).arrayBuffer()); }
   else {
-    const at = API + encodeURIComponent(src.drive), key = encodeURIComponent(src.key); let r: Response;
-    try { r = await fetch(`${at}?fields=size&key=${key}`); } catch { throw new BookError("net", "The book could not be loaded. Check your internet and try again."); }
-    if (!r.ok) throw await refused(r); size = Number((await r.json()).size); if (!size) throw new BookError("other", "Google did not open this book here.");
-    read = async (a, b, signal) => { const x = await fetch(`${at}?alt=media&key=${key}`, { signal, headers: { range: `bytes=${a}-${b - 1}` } }); if (x.status !== 206) throw await refused(x); return new Uint8Array(await x.arrayBuffer()); };
+    const file = `/files/${encodeURIComponent(src.drive)}?key=${encodeURIComponent(src.key)}`; let r: Response;
+    // Without "no-store" the browser asks for the parts of one file one after the other, and each of them takes seconds.
+    const part = async (a: number, b: number) => { const x = await fetch(`${FILES}${file}&alt=media`, { signal: stop.signal, cache: "no-store", headers: { range: `bytes=${a}-${b - 1}` } }); if (x.status !== 206) throw await refused(x); return new Uint8Array(await x.arrayBuffer()); };
+    const first = part(0, 2 * BLOCK).catch(() => new Promise(r => setTimeout(r, 800)).then(() => part(0, 2 * BLOCK))); first.catch(() => {});
+    try { r = await fetch(`${API}${file}&fields=size`); } catch { stop.abort(); throw new BookError("net", "The book could not be loaded. Check your internet and try again."); }
+    if (!r.ok) { stop.abort(); throw await refused(r); } size = Number((await r.json()).size); if (!size) { stop.abort(); throw new BookError("other", "Google did not open this book here."); }
+    const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection, blocks = new Blocks(size, part, net?.saveData || /2g/.test(net?.effectiveType || "") ? 1 : 4); blocks.begin(first); read = (a, b) => blocks.get(a, b);
+    shut = first.then(() => new Promise<never>(() => {}), e => { throw e instanceof BookError ? e : new BookError("other", "Google has paused this book here for a while."); }); shut.catch(() => {});
   }
   class Pieces extends m.PDFDataRangeTransport {
-    stop = new AbortController(); waiting = new Map<number, number>(); told = false;
+    waiting = new Map<number, number>(); told = false;
     constructor() { super(size, null); }
     requestDataRange(begin: number, end: number) { this.waiting.set(begin, end); void this.fetchPiece(begin, end, 0); }
     async fetchPiece(begin: number, end: number, tries: number): Promise<void> {
-      try { const chunk = await read(begin, end, this.stop.signal); if (this.waiting.delete(begin)) this.onDataRange(begin, chunk); }
-      catch { if (this.stop.signal.aborted) return; if (tries < 3) { await new Promise(r => setTimeout(r, 700 * 2 ** tries)); return this.fetchPiece(begin, end, tries + 1); }
+      try { const chunk = await read(begin, end); if (this.waiting.delete(begin)) this.onDataRange(begin, chunk); }
+      catch { if (stop.signal.aborted) return; if (tries < 3) { await new Promise(r => setTimeout(r, 700 * 2 ** tries)); return this.fetchPiece(begin, end, tries + 1); }
         if (!this.told) { this.told = true; stuck(() => { this.told = false; for (const [a, b] of this.waiting) void this.fetchPiece(a, b, 1); }); } }
     }
-    abort() { this.stop.abort(); }
+    abort() { stop.abort(); }
   }
-  const range = new Pieces(), task = m.getDocument({ range, rangeChunkSize: 131072, disableAutoFetch: true, disableStream: true, wasmUrl: home(m) + "wasm/", iccUrl: home(m) + "iccs/", standardFontDataUrl: home(m) + "standard_fonts/", verbosity: 0 });
+  const range = new Pieces(), task = m.getDocument({ range, rangeChunkSize: BLOCK, disableAutoFetch: true, disableStream: true, wasmUrl: home(m) + "wasm/", iccUrl: home(m) + "iccs/", standardFontDataUrl: home(m) + "standard_fonts/", verbosity: 0 });
   const close = () => { range.abort(); void task.destroy(); };
-  try { return { doc: await task.promise, close }; }
-  catch (e) { close(); throw (e as Error).name === "PasswordException" ? new BookError("password", "This PDF is locked with a password. Save a copy without the password and open that.") : new BookError("other", "This file is not a PDF that can be read here."); }
+  try { return { doc: await (shut ? Promise.race([task.promise, shut]) : task.promise), close }; }
+  catch (e) { close(); throw e instanceof BookError ? e : (e as Error).name === "PasswordException" ? new BookError("password", "This PDF is locked with a password. Save a copy without the password and open that.") : new BookError("other", "This file is not a PDF that can be read here."); }
 }
 
 /** Draws a page on a canvas, as sharp as the screen, but never bigger than a phone can hold. */
@@ -84,16 +89,21 @@ export async function pageText(doc: Doc, n: number): Promise<string> {
 /** A book has a cover and a contents list before its page 1. This says how many: page 45 of the file minus the number printed on it. */
 export async function printedShift(doc: Doc): Promise<number | null> {
   const total = doc.numPages, votes = new Map<number, number>(); if (total < 12) return null; let read = 0;
-  for (let i = 0; i < 10; i++) {
-    const p = Math.round(total * (0.12 + i * 0.085)), all = (await bits(doc, p)).map(b => b.str.trim()).filter(Boolean); if (all.join("").replace(STAMP, "").length < 40) { if (i === 3 && !read) return null; continue; } read++;
+  const look = (places: number[]) => Promise.all(places.map(async i => {
+    const p = Math.round(total * (0.12 + i * 0.085)), all = (await bits(doc, p)).map(b => b.str.trim()).filter(Boolean); if (all.join("").replace(STAMP, "").length < 40) return; read++;
     const found = new Set([...all.slice(0, 5), ...all.slice(-5)].flatMap(s => { const m = /^(\d{1,3})(?:\1)?$/.exec(s) || /^(\d{1,3})(?=\D|$)/.exec(s); return m ? [Number(m[1])] : []; }).filter(n => n > 0 && p - n < 60 && p - n > -400));
     for (const n of found) votes.set(p - n, (votes.get(p - n) || 0) + 1);
-  }
-  const best = [...votes].sort((a, b) => b[1] - a[1])[0]; return best && best[1] >= Math.max(3, read * 0.5) ? best[0] : null;
+  }));
+  const winner = () => { const best = [...votes].sort((a, b) => b[1] - a[1])[0]; return best && best[1] >= Math.max(3, read * 0.5) ? best[0] : null; };
+  // Pages from all over the book, asked for together because each place takes seconds. When three of the first four agree, that is enough.
+  await look([1, 3, 5, 7]); if (!read || winner() !== null) return winner(); await look([0, 2, 4, 6, 8, 9]); return winner();
 }
-/** Reads the words of the whole book for the search. It stops early when the book is made of pictures. */
+/** Reads the words of the whole book for the search, six pages at a time. It stops early when the book is made of pictures. */
 export async function readAll(doc: Doc, step: (done: number) => void, signal: AbortSignal): Promise<string[] | null> {
-  const out: string[] = []; for (let n = 1; n <= doc.numPages; n++) { if (signal.aborted) throw new DOMException("stopped", "AbortError"); out.push(await pageText(doc, n)); step(n); if (n === 24 && !out.some(Boolean)) return null; } return out;
+  const out: string[] = []; while (out.length < doc.numPages) {
+    if (signal.aborted) throw new DOMException("stopped", "AbortError"); const n = out.length + 1; out.push(...await Promise.all(Array.from({ length: Math.min(6, doc.numPages - n + 1) }, (_, i) => pageText(doc, n + i)))); step(out.length); if (out.length === 24 && !out.some(Boolean)) return null;
+  }
+  return out;
 }
 const safe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** "Exercise 3.2" also finds "EXERCISE  3 . 2". */

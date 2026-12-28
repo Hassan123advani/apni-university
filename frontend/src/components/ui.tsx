@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Share2 } from "lucide-react";
+import { Eye, EyeOff, Share2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { message, type ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -33,8 +33,14 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   const id = useId();
   return <div><label htmlFor={id} className="mb-1 block font-bold">{label}</label>{children(id)}{hint && <p className="mt-1 text-[.9375rem] text-soft">{hint}</p>}</div>;
 }
+/** A password with a button that shows what was typed. It is hidden again when the form is sent, so the browser does not remember it as plain text. */
+function Secret({ label, ...p }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const [shown, setShown] = useState(false), ref = useRef<HTMLInputElement>(null), I = shown ? EyeOff : Eye;
+  useEffect(() => { const f = ref.current?.form, hide = () => setShown(false); f?.addEventListener("submit", hide); f?.addEventListener("reset", hide); return () => { f?.removeEventListener("submit", hide); f?.removeEventListener("reset", hide); }; }, []);
+  return <span className="relative block"><input ref={ref} className="input !pr-24" spellCheck={false} autoCapitalize="none" {...p} type={shown ? "text" : "password"} /><button type="button" aria-label={`${shown ? "Hide" : "Show"} ${label.toLowerCase()}`} onClick={() => setShown(!shown)} className="absolute inset-y-0 right-0 flex items-center gap-1.5 px-3.5 font-bold text-ink hover:underline"><I aria-hidden size={19} />{shown ? "Hide" : "Show"}</button></span>;
+}
 export function Text({ label, hint, area, ...p }: { label: string; hint?: string; area?: boolean } & React.InputHTMLAttributes<HTMLInputElement> & { rows?: number }) {
-  return <Field label={label} hint={hint}>{id => area ? <textarea id={id} className="input" {...p as React.TextareaHTMLAttributes<HTMLTextAreaElement>} /> : <input id={id} className="input" {...p} />}</Field>;
+  return <Field label={label} hint={hint}>{id => area ? <textarea id={id} className="input" {...p as React.TextareaHTMLAttributes<HTMLTextAreaElement>} /> : p.type === "password" ? <Secret id={id} label={label} {...p} /> : <input id={id} className="input" {...p} />}</Field>;
 }
 /** A form that calls `run` with its values, blocks double clicks and shows the error next to the button. */
 export function Form({ run, button, busy: busyText, children, className = "", extra }: { run: (v: Record<string, string>, form: HTMLFormElement) => Promise<unknown>; button: string; busy?: string; children: React.ReactNode; className?: string; extra?: React.ReactNode }) {

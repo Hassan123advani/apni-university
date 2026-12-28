@@ -53,6 +53,7 @@
   .link:hover { text-decoration-color: currentColor; }
   .input { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; background: #fff; border: 1.5px solid #8590ae; border-radius: .625rem; color: var(--color-text); }
   .input::placeholder { color: #636d92; opacity: 1; }
+  .input::-ms-reveal { display: none; } /* Edge draws its own eye, and one is enough */
   .input:focus { outline: 3px solid #b9c5ec; outline-offset: 0; border-color: var(--color-ink); }
   textarea.input { min-height: 6rem; line-height: 1.5; }
   .sheet { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: .875rem; overflow: clip; }
