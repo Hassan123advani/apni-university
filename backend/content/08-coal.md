@@ -1,4 +1,4 @@
-@id coal | code CS-202 | sem 3 | credits 3+1
+@id coal | code CS303 | sem 5 | credits 2
 # Computer Organization and Assembly Language
 What the processor really does with your program, down to registers and instructions.
 ## Processor, registers and the instruction cycle

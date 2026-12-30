@@ -20,7 +20,7 @@ def card(src, title, small, name, play):
     y = H - 60 - len(rows) * size * 1.08
     d.text((60, y - 54), small, font=font(32), fill='#c9d4fb')
     for r in rows: d.text((60, y), r, font=font(size), fill='white'); y += size * 1.08
-    mark = 'Apni University'; w = d.textlength(mark, font(34)); d.rounded_rectangle((44, 40, 44 + w + 44, 104), 18, fill='#0c1533'); d.text((66, 51), mark, font=font(34), fill='white')
+    mark = 'Taleem'; w = d.textlength(mark, font(34)); d.rounded_rectangle((44, 40, 44 + w + 44, 104), 18, fill='#0c1533'); d.text((66, 51), mark, font=font(34), fill='white')
     if play: cx, cy = W - 120, H - 120; d.ellipse((cx - 58, cy - 58, cx + 58, cy + 58), fill=GOLD); d.polygon([(cx - 17, cy - 27), (cx - 17, cy + 27), (cx + 29, cy)], fill='#0c1533')
     im.save(f'{out}/{name}.jpg', quality=80, optimize=True, progressive=True)
 for i, title in topics.items(): card(f'{web}/public/img/topics/{i}.webp', title, subjects[i.split('.')[0]]['name'], i, True)

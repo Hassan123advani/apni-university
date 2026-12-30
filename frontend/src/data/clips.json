@@ -1,0 +1,162 @@
+{
+  "pflab.trace-a-running-total": {
+    "title": "Trace a running total",
+    "seconds": 50
+  },
+  "weblab.build-an-accessible-signup-form": {
+    "title": "Build an accessible signup form",
+    "seconds": 50
+  },
+  "design.test-a-paper-prototype": {
+    "title": "Test a paper prototype",
+    "seconds": 50
+  },
+  "english.write-a-clear-request": {
+    "title": "Write a clear request",
+    "seconds": 50
+  },
+  "mathone.solve-a-two-step-equation": {
+    "title": "Solve a two-step equation",
+    "seconds": 50
+  },
+  "ooplab.protect-a-balance-with-a-class": {
+    "title": "Protect a balance with a class",
+    "seconds": 50
+  },
+  "writing.build-a-paragraph-from-evidence": {
+    "title": "Build a paragraph from evidence",
+    "seconds": 50
+  },
+  "enterprise.find-the-break-even-point": {
+    "title": "Find the break-even point",
+    "seconds": 50
+  },
+  "process.locate-a-bottleneck": {
+    "title": "Locate a bottleneck",
+    "seconds": 50
+  },
+  "ideology.read-a-constitutional-source": {
+    "title": "Read a constitutional source",
+    "seconds": 50
+  },
+  "internship.document-a-reproducible-contribution": {
+    "title": "Document a reproducible contribution",
+    "seconds": 50
+  },
+  "mathtwo.read-slope-from-two-points": {
+    "title": "Read slope from two points",
+    "seconds": 50
+  },
+  "dsalab.trace-a-circular-queue": {
+    "title": "Trace a circular queue",
+    "seconds": 50
+  },
+  "dblab.count-related-records-with-a-left-join": {
+    "title": "Count related records with a left join",
+    "seconds": 50
+  },
+  "multi.take-a-partial-derivative": {
+    "title": "Take a partial derivative",
+    "seconds": 50
+  },
+  "physics.connect-voltage-current-and-power": {
+    "title": "Connect voltage, current and power",
+    "seconds": 50
+  },
+  "physicslab.estimate-resistance-from-a-graph": {
+    "title": "Estimate resistance from a graph",
+    "seconds": 50
+  },
+  "dldlab.build-a-half-adder": {
+    "title": "Build a half adder",
+    "seconds": 50
+  },
+  "oslab.simulate-round-robin-scheduling": {
+    "title": "Simulate round robin scheduling",
+    "seconds": 50
+  },
+  "ailab.evaluate-a-classifier-with-precision-and-recall": {
+    "title": "Evaluate a classifier with precision and recall",
+    "seconds": 50
+  },
+  "leadership.run-a-small-team-experiment": {
+    "title": "Run a small team experiment",
+    "seconds": 50
+  },
+  "technical.write-a-reproducible-issue-report": {
+    "title": "Write a reproducible issue report",
+    "seconds": 50
+  },
+  "coallab.trace-an-accumulator-loop": {
+    "title": "Trace an accumulator loop",
+    "seconds": 50
+  },
+  "accounting.record-both-sides-of-a-transaction": {
+    "title": "Record both sides of a transaction",
+    "seconds": 50
+  },
+  "pdclab.measure-parallel-speedup": {
+    "title": "Measure parallel speedup",
+    "seconds": 50
+  },
+  "cnlab.estimate-a-file-transfer-time": {
+    "title": "Estimate a file transfer time",
+    "seconds": 50
+  },
+  "electiveiii.choose-a-baseline-for-prediction": {
+    "title": "Choose a baseline for prediction",
+    "seconds": 50
+  },
+  "management.plan-work-with-dependencies": {
+    "title": "Plan work with dependencies",
+    "seconds": 50
+  },
+  "securitylab.design-a-least-privilege-access-matrix": {
+    "title": "Design a least-privilege access matrix",
+    "seconds": 50
+  },
+  "architecture.estimate-average-memory-access-time": {
+    "title": "Estimate average memory access time",
+    "seconds": 50
+  },
+  "advanceddb.model-a-transaction-with-a-rollback": {
+    "title": "Model a transaction with a rollback",
+    "seconds": 50
+  },
+  "islamic.apply-amanah-to-shared-resources": {
+    "title": "Apply amanah to shared resources",
+    "seconds": 50
+  },
+  "fypone.turn-a-problem-into-a-project-proposal": {
+    "title": "Turn a problem into a project proposal",
+    "seconds": 50
+  },
+  "electiveiv.compare-two-text-documents": {
+    "title": "Compare two text documents",
+    "seconds": 50
+  },
+  "electivev.minimise-data-in-a-product-design": {
+    "title": "Minimise data in a product design",
+    "seconds": 50
+  },
+  "civics.plan-a-community-listening-exercise": {
+    "title": "Plan a community listening exercise",
+    "seconds": 50
+  },
+  "practices.communicate-a-delivery-risk": {
+    "title": "Communicate a delivery risk",
+    "seconds": 50
+  },
+  "fyptwo.evaluate-a-final-project-against-its-target": {
+    "title": "Evaluate a final project against its target",
+    "seconds": 50
+  },
+  "electivevi.pick-a-chart-for-a-comparison": {
+    "title": "Pick a chart for a comparison",
+    "seconds": 50
+  },
+  "electivevii.estimate-the-cost-of-a-cloud-job": {
+    "title": "Estimate the cost of a cloud job",
+    "seconds": 50
+  }
+}

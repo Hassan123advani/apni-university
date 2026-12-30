@@ -1,4 +1,4 @@
-@id toa | code CS-302 | sem 5 | credits 3+0
+@id toa | code CS304 | sem 5 | credits 3
 # Theory of Automata
 What can a machine compute, and what can no machine ever compute?
 ## Finite automata

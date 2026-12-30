@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Prepared by scripts/films.mjs and scripts/library.mjs
+/public/explain/
+/public/taleem-*.png
+/public/library/

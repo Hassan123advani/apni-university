@@ -1,5 +1,5 @@
-@id algo | code CS-304 | sem 6 | credits 3+0
-# Design and Analysis of Algorithms
+@id algo | code CS206 | sem 4 | credits 3
+# Design & Analysis of Algorithms
 Prove an algorithm is correct and fast, and learn the four ways to design one.
 ## Recurrences and divide and conquer
 **Divide and conquer:** split, solve the parts, combine. Its time is a **recurrence**.

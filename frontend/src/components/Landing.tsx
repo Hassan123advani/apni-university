@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Mic } from "lucide-react";
+import gu from "@/data/gu.json";
 import catalog from "@/data/catalog.json";
 import { plural } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -22,12 +23,12 @@ function SubjectShelf() {
   const { user } = useSession(), [term, setTerm] = useState(1);
   useEffect(() => { if (user && user.role !== "teacher" && TERMS.includes(user.semester)) setTerm(user.semester); }, [user]);
   return <><div role="group" aria-label="Semester" className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap">{TERMS.map(n => <button key={n} aria-pressed={term === n} onClick={() => setTerm(n)} className={chip(term === n)}>{n > 8 ? "Extra skills" : `Semester ${n}`}</button>)}</div>
-    <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{catalog.filter(s => s.semester === term).map(s => <li key={s.id}><SubjectCard id={s.id} name={s.name} topics={s.topics} /></li>)}</ul></>;
+    <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{catalog.filter(s => s.semester === term).sort((a,b) => gu.order.indexOf(a.id) - gu.order.indexOf(b.id)).map(s => <li key={s.id}><SubjectCard id={s.id} name={s.name} note={s.code} topics={s.topics} /></li>)}</ul></>;
 }
 type Level = "school" | "college" | "university";
 /** The front door: school, college or university, then the board, then the class. `books` says how many textbooks each class has. */
 export function ClassChooser({ books }: { books: Record<string, number> }) {
-  const { track, user } = useSession(), [level, setLevel] = useState<Level>("school"), [family, setFamily] = useState<Family>("sindh");
+  const { track, user } = useSession(), [level, setLevel] = useState<Level>("university"), [family, setFamily] = useState<Family>("sindh");
   useEffect(() => { const t = readTrack(track); if (t) { setFamily(t.family); setLevel(t.grade > 10 ? "college" : "school"); } else if (user) setLevel("university"); }, [track, user]);
   const all = [...new Set([...Object.keys(TRACKS), ...Object.keys(books)])].map(readTrack).filter(t => t?.family === family && (level === "college") === t.grade > 10).map(t => t!.grade).sort((a, b) => a - b), big = all.filter(g => TRACKS[`${family}-${g}`]), little = all.filter(g => !TRACKS[`${family}-${g}`]);
   return <div className="mt-8"><div role="tablist" aria-label="Where you study" className="grid max-w-xl grid-cols-3 rounded-2xl bg-[#e6ebfd] p-1.5">{(["school", "college", "university"] as const).map(l => <button key={l} role="tab" aria-selected={level === l} onClick={() => setLevel(l)} className={`min-h-12 rounded-xl font-head text-lg font-bold capitalize ${level === l ? "bg-ink text-white" : "text-ink-deep hover:bg-white/70"}`}>{l}</button>)}</div>

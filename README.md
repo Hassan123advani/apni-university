@@ -1,4 +1,4 @@
-# Apni University (اپنی یونیورسٹی)
+# Taleem (تعلیم)
 
 School, college and the whole BSCS degree in one place: notes, official textbooks, video lectures, important questions, quizzes, exams, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
 

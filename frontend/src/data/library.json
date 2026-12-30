@@ -1,0 +1,89 @@
+[
+  {
+    "id": "cs-python",
+    "title": "Think Python, 2nd edition",
+    "pages": 244,
+    "url": "https://greenteapress.com/thinkpython2/thinkpython2.pdf",
+    "author": "Allen B. Downey",
+    "licence": "CC BY-NC 3.0",
+    "subjects": [
+      "python",
+      "pf",
+      "pflab",
+      "web",
+      "ai"
+    ]
+  },
+  {
+    "id": "cs-java",
+    "title": "Think Java, 2nd edition",
+    "pages": 372,
+    "url": "https://greenteapress.com/thinkjava7/thinkjava2.pdf",
+    "author": "Allen B. Downey & Chris Mayfield",
+    "licence": "CC BY-NC-SA 4.0",
+    "subjects": [
+      "java",
+      "oop",
+      "ooplab",
+      "pf"
+    ]
+  },
+  {
+    "id": "cs-structures",
+    "title": "Open Data Structures in Java",
+    "pages": 334,
+    "url": "https://opendatastructures.org/ods-java.pdf",
+    "author": "Pat Morin",
+    "licence": "CC BY",
+    "subjects": [
+      "java",
+      "dsa",
+      "dsalab",
+      "algo"
+    ]
+  },
+  {
+    "id": "cs-systems",
+    "title": "Think OS",
+    "pages": 99,
+    "url": "https://greenteapress.com/thinkos/thinkos.pdf",
+    "author": "Allen B. Downey",
+    "licence": "CC BY-NC-SA 4.0",
+    "subjects": [
+      "os",
+      "oslab",
+      "pdc",
+      "pdclab",
+      "architecture"
+    ]
+  },
+  {
+    "id": "cs-statistics",
+    "title": "Think Stats, 2nd edition",
+    "pages": 264,
+    "url": "https://greenteapress.com/thinkstats2/thinkstats2.pdf",
+    "author": "Allen B. Downey",
+    "licence": "CC BY-NC-SA 4.0",
+    "subjects": [
+      "probability",
+      "ml",
+      "process",
+      "ailab",
+      "electiveiii"
+    ]
+  },
+  {
+    "id": "cs-signals",
+    "title": "Think DSP",
+    "pages": 153,
+    "url": "https://greenteapress.com/thinkdsp/thinkdsp.pdf",
+    "author": "Allen B. Downey",
+    "licence": "CC BY-NC-SA 4.0",
+    "subjects": [
+      "physics",
+      "physicslab",
+      "python",
+      "calculus"
+    ]
+  }
+]

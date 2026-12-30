@@ -22,7 +22,7 @@ export function allowedEmail(email, s) {
 async function sendCode(email, purpose) {
   const code = String(crypto.randomInt(100000, 1000000));
   await c('codes').updateOne({ _id: `${purpose}:${email}` }, { $set: { hash: sha(code + email), tries: 0, expiresAt: new Date(Date.now() + 15 * 60e3) } }, { upsert: true });
-  await sendEmail(email, purpose === 'signup' ? 'Your Apni University verification code' : 'Reset your Apni University password', `Your code is ${code}. It works for 15 minutes. If you did not ask for it, ignore this email.`);
+  await sendEmail(email, purpose === 'signup' ? 'Your Taleem verification code' : 'Reset your Taleem password', `Your code is ${code}. It works for 15 minutes. If you did not ask for it, ignore this email.`);
 }
 async function useCode(email, purpose, code) {
   const doc = await c('codes').findOneAndUpdate({ _id: `${purpose}:${email}`, expiresAt: { $gt: new Date() } }, { $inc: { tries: 1 } }, { returnDocument: 'after' });

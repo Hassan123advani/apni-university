@@ -1,4 +1,4 @@
-@id cloud | code CS-404 | sem 8 | credits 3+0
+@id cloud | code SKILL | sem 9 | credits Skill
 # Cloud Computing and DevOps
 Put your project online, keep it running and ship changes without fear.
 ## Cloud models and services

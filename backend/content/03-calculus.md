@@ -1,4 +1,4 @@
-@id calculus | code MT-101 | sem 1 | credits 3+0
+@id calculus | code MT101 | sem 2 | credits 3
 # Calculus and Analytical Geometry
 Limits, derivatives and integrals: the mathematics of change, used later in ML and graphics.
 ## Functions, limits and continuity

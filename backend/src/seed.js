@@ -33,7 +33,7 @@ export async function seed() {
   for (const [k, name, levels] of rooms) await c('rooms').updateOne({ _id: 'group:' + k }, { $set: { levels }, $setOnInsert: { type: 'group', name, members: [], lastAt: new Date() } }, { upsert: true });
   if (ADMIN_EMAIL && ADMIN_PASSWORD && !await c('users').findOne({ role: 'admin' })) {
     const pass = await hashPassword(ADMIN_PASSWORD);
-    await c('users').updateOne({ email: ADMIN_EMAIL }, { $set: { role: 'admin', pass }, $setOnInsert: { _id: id(), name: 'Admin', level: 'university', university: 'Apni University', semester: 8, bio: '', skills: '', mentor: false, points: 0, streak: 0, createdAt: new Date() } }, { upsert: true });
+    await c('users').updateOne({ email: ADMIN_EMAIL }, { $set: { role: 'admin', pass }, $setOnInsert: { _id: id(), name: 'Admin', level: 'university', university: 'Taleem', semester: 8, bio: '', skills: '', mentor: false, points: 0, streak: 0, createdAt: new Date() } }, { upsert: true });
     console.log('Admin account ready:', ADMIN_EMAIL);
   }
 }

@@ -1,4 +1,4 @@
-@id linear | code MT-201 | sem 3 | credits 3+0
+@id linear | code MT202 | sem 4 | credits 3
 # Linear Algebra
 Vectors and matrices: the language of graphics, data science and AI.
 ## Matrices and systems of equations

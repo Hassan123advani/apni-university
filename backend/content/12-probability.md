@@ -1,5 +1,5 @@
-@id probability | code MT-202 | sem 4 | credits 3+0
-# Probability and Statistics
+@id probability | code MT203 | sem 4 | credits 3
+# Probability & Statistics
 Measure uncertainty and read data honestly: the base of data science.
 ## Descriptive statistics
 - **Mean:** the sum divided by the count. Extreme values pull it.

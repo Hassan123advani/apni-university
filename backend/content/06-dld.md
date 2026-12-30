@@ -1,4 +1,4 @@
-@id dld | code CS-104 | sem 2 | credits 3+1
+@id dld | code CS204 | sem 4 | credits 2
 # Digital Logic Design
 From logic gates to counters: how hardware makes decisions and remembers.
 ## Logic gates and Boolean algebra

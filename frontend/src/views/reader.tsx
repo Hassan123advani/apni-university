@@ -17,7 +17,7 @@ import { Finder, memory, type Chapter, type Place } from "@/lib/finder";
 import { BookError, pageText, picture, type Doc, type Part, type Source, visitBook } from "@/lib/pdf";
 import { useSession } from "@/lib/session";
 import { shelf } from "@/lib/shelf";
-import { FAMILIES, trackName, type Family } from "@/lib/study";
+import { trackName } from "@/lib/study";
 import type { Book, Paper } from "@/lib/types";
 
 const Pages = dynamic(() => import("@/components/Pages").then(m => m.Pages), { ssr: false });
@@ -68,9 +68,9 @@ function Reader({ id, title, sub, back, source, about, chapters, original, paper
   const openChapter = (c: Chapter, i: number) => { if (c.page && finder) go({ page: finder.toFile(c.page) }); else void quick({ do: "chapter", chapter: c.number || i + 1 }); };
   const ask = <BookAsk id={id} thing={thing} desk={desk} wish={wish} chips={chips} close={() => setPanel(false)} starters={paper ? [...(total > 2 ? ["Page 3"] : []), paper === "Model paper" ? "Solve question 5" : "What do I have to learn from this page?", "Is page ko asaan Urdu mein samjhao"] : ["Page 45", "Chapter 3", "Exercise 3.2, question 5", "Is page ko asaan Urdu mein samjhao"]}
     above={part && <div className="mb-2.5 flex items-start gap-3 rounded-xl border-2 border-marker bg-[#fff8ea] p-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={part.url} alt="The part of the page that you marked" className="max-h-28 min-w-0 flex-1 object-contain object-left" /><button aria-label="Remove the marked part" title="Remove the marked part" className="grid size-8 shrink-0 place-items-center rounded-lg text-ink-deep hover:bg-[#fbe5bd]" onClick={() => setPart(null)}><X aria-hidden size={18} /></button></div>} />;
-  return <div className="flex h-[calc(100dvh-3.8rem)] flex-col">
-    <div className="on-dark flex items-center gap-1 bg-ink-deep px-2 py-1 text-white sm:gap-2 sm:px-3">
-      <Link href={back} aria-label={`Back to the ${thing}s`} title={`Back to the ${thing}s`} className="grid h-10 w-9 shrink-0 place-items-center rounded-lg hover:bg-white/15 max-sm:hidden"><ArrowLeft aria-hidden size={20} /></Link>
+  return <div className="flex h-[calc(100dvh-7.8rem-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-3.8rem)] flex-col">
+    <div className="on-dark flex items-center gap-1 overflow-x-auto bg-ink-deep px-2 py-1 text-white sm:gap-2 sm:px-3">
+      <Link href={back} aria-label={`Back to the ${thing}s`} title={`Back to the ${thing}s`} className="grid h-10 w-8 shrink-0 place-items-center rounded-lg hover:bg-white/15"><ArrowLeft aria-hidden size={20} /></Link>
       {(!paper || paper === "Syllabus") && <BarButton name="Contents" on={list} onClick={() => setList(!list)}><List aria-hidden size={20} /><span className="hidden xl:inline">Contents</span></BarButton>}
       <div className="mr-auto hidden min-w-0 md:block"><h1 className="truncate !text-base !leading-tight !tracking-normal !text-white">{title}</h1>{sub && <p className="truncate text-sm leading-tight text-[#c3cdee]">{sub}</p>}</div>
       <div className="flex items-center max-md:mx-auto"><BarButton name="Page before" disabled={!doc || page < 2} onClick={() => go({ page: page - 1 })}><ChevronUp aria-hidden size={20} /></BarButton>
@@ -97,25 +97,56 @@ function Reader({ id, title, sub, back, source, about, chapters, original, paper
 }
 
 const Page = ({ children }: { children: React.ReactNode }) => <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 sm:pt-9">{children}</div>;
-/** One textbook of a board. It opens from the board's own file, or from the copy that the student has saved in this browser. */
+/** All catalogue items open inside Taleem. A saved or preloaded PDF takes priority. */
 export function BookView({ book: b, chapters, readerKey }: { book: Book; chapters: Chapter[]; readerKey?: string }) {
-  const track = `${b.family}-${b.grades[0]}`, back = `/classes/${track}#books`, sub = [trackName(track), b.medium && `${b.medium} medium`, b.year && `edition ${b.year}`].filter(Boolean).join(", "), owner = FAMILIES[b.family as Family].books === "PECTAA" ? "Punjab textbook authority (PECTAA)" : FAMILIES[b.family as Family].books;
-  const [file, setFile] = useState<Blob | null | undefined>(undefined), [plain, setPlain] = useState(""), { data, error, reload } = useApi<{ key: string }>("/books/key", readerKey ? { key: readerKey } : undefined), { toast } = useSession(), key = data?.key || "";
-  useEffect(() => { let off = false; void shelf.get(b.id).then(r => { if (!off) setFile(r?.file || null); }); return () => { off = true; }; }, [b.id]);
-  const source = useMemo<Source | null>(() => file ? { file } : b.drive && key ? { drive: b.drive, key } : null, [file, b.drive, key]), about = { family: b.family, grade: b.grades[0], medium: b.medium, subject: chapters.length ? `${track}-${b.subject}` : undefined };
-  const keep = async (f: File) => { setPlain(""); setFile(f); if (!await shelf.put(b.id, f, `${b.title}, ${trackName(track)}`)) toast("The book is open, but this browser cannot keep it. Choose the file again next time.", true); };
-  const fail = useCallback((e: BookError) => { if (e.kind === "password" || file) { toast(e.message, true); setFile(null); void shelf.remove(b.id); } setPlain(e.message); }, [file, b.id, toast]);
+  const reference = b.kind === "reference", track = `${b.family}-${b.grades[0]}`;
+  const back = reference ? "/books" : `/classes/${track}#books`;
+  const sub = reference ? b.medium : [trackName(track), b.medium, b.year].filter(Boolean).join(" · ");
+  const [saved, setSaved] = useState<Source | null>(), [problem, setProblem] = useState("");
+  const { data, error, reload } = useApi<{ key: string }>("/books/key", readerKey ? { key: readerKey } : b.drive ? undefined : NO_KEY);
+  const key = data?.key;
+  useEffect(() => {
+    let active = true;
+    async function locate() {
+      const [local, index] = await Promise.all([
+        shelf.get(b.id),
+        fetch("/library/index.json", { signal: AbortSignal.timeout(4500) })
+          .then(r => r.ok ? r.json() : null).catch(() => null)
+      ]);
+      const size = Number(index?.[b.id]);
+      if (active) setSaved(local ? { file: local.file } : size > 0 ? { url: "/library/" + b.id + ".pdf", size } : null);
+    }
+    void locate();
+    return () => { active = false; };
+  }, [b.id]);
+  const source = useMemo<Source | null>(() => {
+    if (saved === undefined) return null;
+    if (saved) return saved;
+    if (b.drive) return key ? { drive: b.drive, key } : null;
+    return { url: "/reader-file/" + encodeURIComponent(b.id), size: 0 };
+  }, [saved, key, b.drive, b.id]);
+  const about = reference ? { subject: b.subject } : { family: b.family, grade: b.grades[0], medium: b.medium, subject: chapters.length ? track + "-" + b.subject : undefined };
   if (error?.status === 423) return <Page><Problem error={error} /></Page>;
-  if (source && !plain) return <Reader key={b.id} id={b.id} title={b.title} sub={sub} back={back} source={source} about={about} chapters={chapters} original={b.url} failed={fail} />;
-  if (file === undefined || (b.drive && !data && !error && !plain)) return <Page><Loading what="Opening the book" />{b.drive && <button className="link" onClick={() => setPlain("wait")}>Read it in Google’s viewer now</button>}</Page>;
-  const head = <><p className="mb-2"><Link className="link" href={back}>Books of {trackName(track)}</Link></p><h1>{b.title}</h1><p className="mt-1.5 text-soft">{sub}{b.mb && `, ${b.mb} MB`}</p></>;
-  if (b.drive) return <Page>{head}<div className="mt-5"><iframe title={`${b.title}, textbook`} src={`https://drive.google.com/file/d/${b.drive}/preview`} className="sheet h-[78vh] min-h-[30rem] w-full" allow="fullscreen" allowFullScreen />
-    <div className="mt-4 flex flex-wrap items-center gap-3"><Link className="btn" href="/tutor"><Bot aria-hidden size={19} />Ask the AI with a photo</Link><a className="btn btn-line" href={b.url} target="_blank" rel="noopener noreferrer">Open or download the original</a>{key && <button className="btn btn-line" onClick={() => { setPlain(""); void reload(); }}>Try our reader again</button>}</div>
-    <p className="mt-4 max-w-[75ch] text-soft">{plain && plain !== "wait" && `${plain} `}The book is empty, or Google asks you to wait? Then many people are reading it now. Try again later. All rights of this book belong to the {owner}.</p></div></Page>;
-  return <Page>{head}<div className="mt-7 grid max-w-4xl gap-8 lg:grid-cols-[1.2fr_1fr]"><section><h2>Bring this book in once</h2><p className="mt-2 max-w-[60ch]">The {owner} gives its books only on its own site. Download it there one time. After that it opens here at once, it uses no more of your data, and the AI sits beside it.</p>
-      <ol className="mt-5 grid gap-5"><li className="flex gap-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">1</span><div><p className="font-bold">Download it from the board</p><p className="text-soft">On the page that opens, press “Download PDF”.</p><a className="btn mt-2.5" href={b.url} target="_blank" rel="noopener noreferrer">Open the board’s page<ExternalLink aria-hidden size={18} /></a></div></li>
-        <li className="flex gap-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-bold text-white">2</span><div className="min-w-0 flex-1"><p className="mb-2.5 font-bold">Choose the file you downloaded</p><FilePick big got={f => void keep(f[0])}><strong className="block text-ink">Choose the PDF</strong>or drop it here. It stays on your device.</FilePick></div></li></ol></section>
-    <section className="self-start rounded-2xl bg-[#eef2ff] p-5 sm:p-6"><h2>Then you can</h2><ul className="mt-3 grid list-disc gap-2 pl-5"><li>say “page 45” or “exercise 3.2” and the book opens there</li><li>mark a question and get it solved step by step</li><li>have a page explained in Urdu, Sindhi or English</li><li>take a quiz from the page you are reading</li></ul></section></div></Page>;
+  if (!problem && source) return <Reader key={b.id} id={b.id} title={b.title} sub={sub} back={back} source={source} about={about} chapters={chapters}
+    failed={e => { if (saved) setSaved(null); else setProblem(e.message); }} />;
+  if (saved === undefined || (b.drive && !data && !error && !problem)) return <Page><Loading what="Opening the book" /></Page>;
+  return <Page>
+    <Link className="link" href={back}>← Library</Link><h1 className="mt-3">{b.title}</h1><p className="mt-1 text-soft">{sub}</p>
+    <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0">
+        {b.drive ? <iframe title={b.title} src={`https://drive.google.com/file/d/${b.drive}/preview`} className="sheet h-[70vh] w-full" sandbox="allow-scripts allow-same-origin" allowFullScreen /> :
+          <p role="status" className="sheet p-5">The publisher’s PDF is unavailable right now. You can still ask a question here.</p>}
+        <button className="btn btn-line my-4" onClick={() => { setProblem(""); void reload(); }}>Retry reader</button>
+        {chapters.length > 0 && <section className="sheet p-4"><h2>Chapter notes</h2>
+          {chapters.map(c => c.topic && <Link className="link block py-2" key={c.topic} href={"/topics/" + c.topic}>{c.title}</Link>)}</section>}
+      </div>
+      <aside className="sheet flex h-[36rem] flex-col">
+        <p className="bg-desk p-3 text-sm">The tutor cannot see this page in preview mode. Include the question in your message.</p>
+        <div className="min-h-0 flex-1"><BookAsk id={b.id} desk={{ sees: "your question", look: async () => ({ book: { ...about, title: b.title, chapters } }) }}
+          chips={[]} starters={["What should I study first in this book?", "Help me make a revision plan."]} /></div>
+      </aside>
+    </div>
+  </Page>;
 }
 
 const NO_KEY = { key: "" };

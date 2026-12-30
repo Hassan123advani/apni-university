@@ -1,5 +1,5 @@
-@id dsa | code CS-201 | sem 3 | credits 3+1
-# Data Structures and Algorithms
+@id dsa | code CS201 | sem 3 | credits 3
+# Data Structures
 Store data so that the operations you need are fast. The most asked subject in job interviews.
 ## Complexity and Big-O
 Big-O describes how the work grows when the input grows. It ignores constants and small terms: 3n² + 5n + 2 is **O(n²)**.

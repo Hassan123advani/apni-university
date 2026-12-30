@@ -1,4 +1,4 @@
-@id oop | code CS-102 | sem 2 | credits 3+1
+@id oop | code CS104 | sem 2 | credits 3
 # Object Oriented Programming
 Model programs as objects: encapsulation, inheritance, polymorphism and abstraction in C++.
 ## Classes, objects and encapsulation

@@ -13,4 +13,4 @@ for (const [name, find, put] of [
   ['last page check', /(ensureDoc\("checkFirstPage",\[(\w+)\]\));await this\.ensureDoc\("checkLastPage",\[\2\]\)\}/, '$1}'],
   ['list of pages', /(throw new FormatError\("Page dictionary kids object is not an array\."\)\})(for\(let e=(\w+)\.length-1;e>=0;e--\)\{const \w+=\3\[e\];(\w+)\.push\(\w+\);\w+===this\.toplevelPagesDict)/, '$1if(c===$3.length&&c>1){$4.push($3[e-l]);l=e;continue}$2'],
 ]) { if (!find.test(worker)) throw new Error(`pdfjs-dist has changed: the "${name}" line was not found. See scripts/pdfjs.mjs.`); worker = worker.replace(find, put); }
-writeFileSync(new URL('worker.mjs', to), `/* PDF.js worker, changed by Apni University (scripts/pdfjs.mjs): big flat books open without loading every page. */\n${worker}`);
+writeFileSync(new URL('worker.mjs', to), `/* PDF.js worker, changed by Taleem (scripts/pdfjs.mjs): big flat books open without loading every page. */\n${worker}`);

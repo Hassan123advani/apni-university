@@ -1,4 +1,4 @@
-@id compiler | code CS-306 | sem 6 | credits 3+0
+@id compiler | code SKILL | sem 9 | credits Skill
 # Compiler Construction
 From source text to machine code, phase by phase.
 ## Phases of a compiler and lexical analysis

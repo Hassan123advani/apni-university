@@ -1,5 +1,5 @@
-@id pdc | code CS-402 | sem 7 | credits 3+0
-# Parallel and Distributed Computing
+@id pdc | code CS305 | sem 6 | credits 2
+# Parallel & Distributed Computing
 Use many cores and many machines to solve bigger problems.
 ## Parallel computing basics
 **Parallel:** many processors work on one problem at the same time. **Concurrent:** many tasks are in progress, maybe on one core.

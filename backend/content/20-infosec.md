@@ -1,4 +1,4 @@
-@id infosec | code CS-401 | sem 7 | credits 3+0
+@id infosec | code CS307 | sem 6 | credits 2
 # Information Security
 Protect data and systems by knowing how attacks work and how defences stop them.
 ## Security goals and cryptography

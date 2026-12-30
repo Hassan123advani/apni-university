@@ -1,4 +1,4 @@
-@id discrete | code CS-103 | sem 2 | credits 3+0
+@id discrete | code CS103 | sem 1 | credits 3
 # Discrete Structures
 Logic, sets, counting and graphs: the mathematics behind algorithms and databases.
 ## Propositional logic

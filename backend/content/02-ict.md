@@ -1,5 +1,5 @@
-@id ict | code CS-100 | sem 1 | credits 2+1
-# Introduction to Computing
+@id ict | code CS208 | sem 4 | credits 2
+# Application of Information & Communication Technologies
 How computers represent data, what is inside them and how software sits on top.
 ## Computer organization basics
 Every general-purpose computer follows the same cycle: **input → process → output**, with **storage** for later.

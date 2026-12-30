@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #2443cf;
-  --color-ink-deep: #0c1533;
+  --color-ink: #2558da;
+  --color-ink-deep: #0e1c36;
   --color-text: #18213d;
   --color-soft: #56607c;
   --color-paper: #ffffff;
-  --color-desk: #f3f5fb;
+  --color-desk: #f5f8ff;
   --color-rule: #dde3f0;
   --color-margin: #c02a48;
   --color-marker: #ffb648;
-  --color-board: #0c1533;
+  --color-board: #0e1c36;
   --color-board-deep: #080f26;
   --color-chalk: #e6ebfb;
   --color-good: #0f7a55;

@@ -1,4 +1,4 @@
-# Apni University guide (Roman Urdu)
+# Taleem guide (Roman Urdu)
 
 ## Apne computer par chalana
 

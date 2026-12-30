@@ -53,7 +53,7 @@ def make(browser, site, door, job, cache):
     a.astype('<f4').tofile(part + '.f32'); log = open(part + '.log', 'wb')
     p = PIPES[key] = subprocess.Popen([FFMPEG, '-hide_banner', '-loglevel', 'error', '-y', '-f', 'h264', '-framerate', str(FPS), '-i', 'pipe:0', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', part + '.f32', '-map', '0:v', '-map', '1:a',
         '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'veryfast'), '-crf', os.environ.get('CRF', '20'), '-tune', 'animation', '-aq-mode', '3', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-g', str(FPS * 4), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-        '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-metadata', 'title=' + job['title'], '-metadata', 'artist=Apni University', '-metadata', 'album=' + job['subject'], '-metadata:s:a:0', 'language=' + {'ur': 'urd', 'en': 'eng'}[job['lang']], '-movflags', '+faststart', part + '.mp4'], stdin=subprocess.PIPE, stderr=log)
+        '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-metadata', 'title=' + job['title'], '-metadata', 'artist=Taleem', '-metadata', 'album=' + job['subject'], '-metadata:s:a:0', 'language=' + {'ur': 'urd', 'en': 'eng'}[job['lang']], '-movflags', '+faststart', part + '.mp4'], stdin=subprocess.PIPE, stderr=log)
     page = browser.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1)
     try:
         page.goto(f'{site}/qa/film'); page.wait_for_function('() => window.film', timeout=60000)

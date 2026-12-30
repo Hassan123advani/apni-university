@@ -1,5 +1,5 @@
-@id web | code CS-303 | sem 5 | credits 3+1
-# Web Technologies
+@id web | code CS102 | sem 1 | credits 2
+# Web Technologies (Elective I)
 Build real websites: structure, style, behaviour, server and database.
 ## HTML and CSS
 HTML gives **structure** and CSS gives **style**. Use *semantic* tags, because screen readers and search engines understand them: `header`, `nav`, `main`, `article`, `footer`.
