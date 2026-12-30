@@ -68,19 +68,19 @@ Sirf "active" followers gine jate hain, yaani jinhon ne koi topic, quiz ya lab k
 3. Crop ke nishan se kisi sawal par dabba banayein, phir **Solve it**, **Explain it** ya **Only a hint** dabayein.
 4. **Quiz me** se usi safhe ka quiz banta hai. Jawab English, Roman Urdu, Urdu ya Sindhi mein aata hai.
 
-**Sindh Board ki kitabein:** board apni PDF sirf apni site par deta hai aur kisi doosri site ko dikhane nahi deta. Student apni class ke page par **Open the list of the board** dabata hai, wahan se apni kitabein aik dafa download karta hai, aur phir saari files yahan aik sath chunta hai. Us ke baad kitabein seedhi yahin khulti hain.
+**Sindh Board ki kitabein** Taleem mein file upload karne ki zaroorat nahi. Agar board ki PDF dikhaane ki ijazat na ho to Taleem ka study guide milta hai. Is par saaf likha hota hai ke yeh hamare apne notes hain.
 
 **Aga Khan Board ke syllabus aur model papers:** class ke page par har subject ke neeche hain aur website ke andar hi khulte hain, sath AI. **Solve the questions** se poora safha hal hota hai.
 
 **My PDFs** mein student apni koi bhi PDF (teacher ke notes, purane papers) khol kar AI se pooch sakta hai. File us ke apne browser mein rehti hai.
 
-## AI study tools
+## AI Tutor
 
 Jawab check karwana (number ke sath, copy ki photo se bhi), flashcards, mind map, short notes, practice paper, zubani imtehan, essay aur letter theek karwana, lafzon ke matlab, aur imtehan tak ka study plan. Practice paper hamare apne sawalon se AI key ke baghair bhi ban jata hai. **My progress** mein **Send to my parents** se walidain ko report WhatsApp par jati hai.
 
 ## 3D video lessons
 
-- Har topic (kul 95) ka apna animated 3D lesson hai, Urdu aur English awaaz ke sath. **Videos** ke page par sab ek jagah hain.
+- 95 topics ke 3D lessons Urdu aur English awaaz ke sath hain. 40 naye topics ke short video examples mein English text hai. **Videos** ke page par sab ek jagah hain.
 - Neeche likhi baat (captions) Roman Urdu mein aati hai. Zaban, raftaar aur captions video ke andar hi badle ja sakte hain.
 - Video khatam hone par login wale student ka topic khud "Done" ho jata hai aur 5 points milte hain.
 - **Share** button se kisi bhi topic ka link WhatsApp par bhejein, sath topic ki tasveer bhi jati hai.

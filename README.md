@@ -2,7 +2,7 @@
 
 School, college and the whole BSCS degree in one place: notes, official textbooks, video lectures, important questions, quizzes, exams, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
 
-Website: https://apni-university.vercel.app
+Website: https://taleem-digital.vercel.app
 
 **Roman Urdu guide: [GUIDE.md](GUIDE.md)**
 
@@ -11,12 +11,12 @@ Website: https://apni-university.vercel.app
 | Part | What it does |
 |---|---|
 | School and college | Class 9 to 12 for every board of Pakistan (Sindh, Punjab, Federal, KP, Balochistan, Aga Khan) and Cambridge O and A Level: 126 books, 1,420 chapters in the order of each board, with notes, important questions and quizzes, and Urdu video lectures for 1,304 of them. Each student sees the class, board and group chosen at sign-up |
-| Textbooks | 583 official books of the Sindh, Punjab and Balochistan boards for class 1 to 12, and 394 official syllabi, model papers and guides. The site keeps only the links of the boards, never a copy |
-| Book reader | A textbook opens inside the site, page by page, from the board's own public file (PDF.js, Google Drive API). The 340 papers of the Aga Khan Board open the same way from its file server. The Sindh board lets nobody show its books on another site, so a student saves them there once and brings all the files in together. Beside the page sits the AI: it sees the open page, explains it, solves a question that the student marks, makes a quiz from the page, and opens other pages. "Page 45", "chapter 3" or "exercise 3.2 question 5" work by typing and by voice, in English, Roman Urdu, Urdu and Hindi script. Students can also open their own PDFs, which stay in their browser |
-| AI study tools | Answers marked like by a board examiner (typed or photographed), flashcards with spaced repetition, mind maps, short notes, practice papers with a key, oral exams by voice, corrected essays and letters, a word helper, and a day-by-day study plan |
-| University | 26 BSCS courses, 95 topics, each with notes, important questions with model answers, a quiz and (for 87 topics) video lectures |
-| 3D video lessons | One animated lesson for each of the 95 topics, with a recorded voice and captions in Urdu and English. They run inside the website ([how they are made](tools/lessons/README.md)) |
-| Quizzes | 475 MCQs with a reason for every answer, mixed on each try, timed, marked on the server |
+| Textbooks | Six bundled university editions, a catalogue of 583 school textbooks and 394 syllabi, model papers and guides. School book availability depends on the board. |
+| Book reader | Six open university titles are bundled with Taleem. The PDF reader has page controls, selection, AI and local text search. School titles use board files where available. A clearly labelled Taleem guide is shown for Sindh titles when the original PDF cannot be embedded. |
+| AI Tutor activities | Answers marked like by a board examiner (typed or photographed), flashcards with spaced repetition, mind maps, short notes, practice papers with a key, oral exams by voice, corrected essays and letters, a word helper, and a day-by-day study plan |
+| University | [GU Tech BSCS](https://www.gutech.edu.pk/bs-computer-science) has 60 course, lab, internship, project and elective slots across eight semesters. Six extra skills are listed separately. Elective topics are examples. Both MD102 entries are retained and unspecified credits are left blank. |
+| Video lessons | 95 narrated 3D lessons in Urdu and English and 40 short silent examples in English. Every university topic has a lesson. |
+| Quizzes | 515 MCQs with a reason for every answer, mixed on each try, timed, marked on the server |
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
 | Compiler | C, C++, Java, Python, JavaScript, SQL, C#, Go, PHP, Rust, and an HTML/CSS/JS page preview |
 | AI tutor | Any OpenAI-compatible service (Gemini by default), answers in English, Roman Urdu, Urdu or Sindhi using the course notes. It takes photos of questions and speech, and reads answers aloud. Without a key it answers from the notes |
@@ -29,6 +29,21 @@ Website: https://apni-university.vercel.app
 | Chat | Groups and private chat with text, photos and voice notes, reporting and moderation |
 | Child safety | Class 1 to 8 have no chat, mentors or live sessions. Class 9 and 10 can talk in private only with teachers that an admin has verified, and class 1 to 10 can join only the classes of such teachers. Others never see their full name or school (`backend/src/safety.js`) |
 | Admin | Content editor, videos, quiz questions, people, reports and keys |
+
+## Reader and media
+
+AI Tutor is at /tutor. The old /ai page redirects there, and individual activity links remain valid. The site or a signed-in learner can configure the AI provider. With no key, book questions use an already available browser language model or return a labelled text excerpt. The latter is search. No model is downloaded automatically.
+
+The unmodified PDFs below retain their authors’ notices and licences, which are separate from this repository’s software licence. These editions are provided for free, noncommercial study.
+
+- [Think Python, 2nd edition](https://greenteapress.com/thinkpython2/thinkpython2.pdf) by Allen B. Downey (CC BY-NC 3.0)
+- [Think Java, 2nd edition](https://greenteapress.com/thinkjava7/thinkjava2.pdf) by Allen B. Downey & Chris Mayfield (CC BY-NC-SA 4.0)
+- [Open Data Structures in Java](https://opendatastructures.org/ods-java.pdf) by Pat Morin (CC BY)
+- [Think OS](https://greenteapress.com/thinkos/thinkos.pdf) by Allen B. Downey (CC BY-NC-SA 4.0)
+- [Think Stats, 2nd edition](https://greenteapress.com/thinkstats2/thinkstats2.pdf) by Allen B. Downey (CC BY-NC-SA 4.0)
+- [Think DSP](https://greenteapress.com/thinkdsp/thinkdsp.pdf) by Allen B. Downey (CC BY-NC-SA 4.0)
+
+Run npm run media in frontend to recreate the example films and restore missing university PDFs. The normal build uses the committed assets. Local-only board files and local.json are ignored by Git. Do not publish them without permission. Production access to the board reader may require adding the new hostname to the Drive API key’s website restrictions.
 
 ## Run it on your computer
 

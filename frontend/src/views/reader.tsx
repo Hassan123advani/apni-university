@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Bot, ChevronDown, ChevronUp, Crop, ExternalLink, List, Minus, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookAsk, type Chip, type Desk, type Wish } from "@/components/BookAsk";
+import { Markdown } from "@/components/Markdown";
+import { introductoryPages, type Reading } from "@/lib/readings";
 import { FilePick } from "@/components/FilePick";
 import type { PagesHandle } from "@/components/Pages";
 import { PickedBar, usePicked } from "@/components/Picked";
@@ -52,6 +54,11 @@ function Reader({ id, title, sub, back, source, about, chapters, original, paper
   const quick = async (c: Command) => { try { const r = await run(c, setBusy); setBusy(r === null ? "I could not find it. Try the page number." : ""); } catch (e) { setBusy((e as Error).name === "AbortError" ? "" : message(e)); } };
   const desk: Desk = {
     sees: part ? "the marked part" : shown ? `page ${shown}` : "this page", run, learned: n => { if (finder && finder.shift === null) finder.setShift(looked.current - n); },
+    readText: async () => {
+      if (!doc) throw new Error("The page is still loading.");
+      if (part) throw new Error("Connect an AI service to explain an image selection, or clear it to search the page text.");
+      return pageText(doc, pages.current?.page() || page);
+    },
     look: async task => {
       if (!doc || !finder) throw new Error(`The ${thing} is still opening.`); const n = part?.page || pages.current?.page() || page; looked.current = n; const [url, text] = await Promise.all([part?.url || picture(doc, n), part ? "" : pageText(doc, n).catch(() => "")]);
       return { images: [url], task, book: { title, kind: paper, family: about.family, grade: about.grade, medium: about.medium, printed: finder.printed(n) ?? undefined, picture: part ? "part" : "page", text, wantNumber: finder.shift === null, chapters: finder.list().map(({ number, title, page }) => ({ number, title, page })) } };
@@ -98,22 +105,31 @@ function Reader({ id, title, sub, back, source, about, chapters, original, paper
 
 const Page = ({ children }: { children: React.ReactNode }) => <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 sm:pt-9">{children}</div>;
 /** All catalogue items open inside Taleem. A saved or preloaded PDF takes priority. */
-export function BookView({ book: b, chapters, readerKey }: { book: Book; chapters: Chapter[]; readerKey?: string }) {
+export function BookView({ book: b, chapters, readerKey }: { book: Book; chapters: (Chapter & { notes?: string })[]; readerKey?: string }) {
   const reference = b.kind === "reference", track = `${b.family}-${b.grades[0]}`;
   const back = reference ? "/books" : `/classes/${track}#books`;
   const sub = reference ? b.medium : [trackName(track), b.medium, b.year].filter(Boolean).join(" · ");
+  const [indexPage, setIndexPage] = useState(0);
+  const readings = useMemo<Reading[]>(() => {
+    if (b.family !== "sindh") return [];
+    const list = chapters.flatMap(c => c.notes ? [{ title: c.title, notes: c.notes, topic: c.topic }] : []);
+    return list.length ? list : introductoryPages(b);
+  }, [b, chapters]);
+  const current = readings[indexPage];
   const [saved, setSaved] = useState<Source | null>(), [problem, setProblem] = useState("");
   const { data, error, reload } = useApi<{ key: string }>("/books/key", readerKey ? { key: readerKey } : b.drive ? undefined : NO_KEY);
   const key = data?.key;
   useEffect(() => {
     let active = true;
     async function locate() {
-      const [local, index] = await Promise.all([
+      const [local, index, pc] = await Promise.all([
         shelf.get(b.id),
         fetch("/library/index.json", { signal: AbortSignal.timeout(4500) })
-          .then(r => r.ok ? r.json() : null).catch(() => null)
+          .then(r => r.ok ? r.json() : null).catch(() => null),
+        b.family === "sindh" && ["localhost", "127.0.0.1"].includes(location.hostname)
+          ? fetch("/library/local.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : null
       ]);
-      const size = Number(index?.[b.id]);
+      const size = Number(index?.[b.id] || pc?.[b.id]);
       if (active) setSaved(local ? { file: local.file } : size > 0 ? { url: "/library/" + b.id + ".pdf", size } : null);
     }
     void locate();
@@ -122,14 +138,41 @@ export function BookView({ book: b, chapters, readerKey }: { book: Book; chapter
   const source = useMemo<Source | null>(() => {
     if (saved === undefined) return null;
     if (saved) return saved;
+    if (b.family === "sindh") return null;
     if (b.drive) return key ? { drive: b.drive, key } : null;
     return { url: "/reader-file/" + encodeURIComponent(b.id), size: 0 };
-  }, [saved, key, b.drive, b.id]);
+  }, [saved, key, b.drive, b.id, b.family]);
   const about = reference ? { subject: b.subject } : { family: b.family, grade: b.grades[0], medium: b.medium, subject: chapters.length ? track + "-" + b.subject : undefined };
   if (error?.status === 423) return <Page><Problem error={error} /></Page>;
   if (!problem && source) return <Reader key={b.id} id={b.id} title={b.title} sub={sub} back={back} source={source} about={about} chapters={chapters}
     failed={e => { if (saved) setSaved(null); else setProblem(e.message); }} />;
   if (saved === undefined || (b.drive && !data && !error && !problem)) return <Page><Loading what="Opening the book" /></Page>;
+  if (current) return <Page>
+    <Link className="link" href={back}>← Class books</Link>
+    <h1 className="mt-3">{b.title}</h1>
+    <p className="mt-2 text-soft">{sub} · Taleem study guide. The board’s original PDF is unavailable on this site.</p>
+    <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="sheet min-w-0 p-4 sm:p-6">
+        <select aria-label="Reading section" className="input mb-5" value={indexPage} onChange={e => setIndexPage(Number(e.target.value))}>
+          {readings.map((r,i) => <option key={i} value={i}>{i + 1}. {r.title}</option>)}
+        </select>
+        <h2 dir="auto" className="mb-4">{current.title}</h2>
+        <div dir="auto"><Markdown>{current.notes}</Markdown></div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button className="btn btn-line" disabled={!indexPage} onClick={() => setIndexPage(indexPage - 1)}>Previous</button>
+          <button className="btn" disabled={indexPage === readings.length - 1} onClick={() => setIndexPage(indexPage + 1)}>Next</button>
+          {current.topic && <Link className="btn btn-line" href={"/topics/" + current.topic}>Practice & videos</Link>}
+          <a href="#book-tutor" className="btn btn-line lg:hidden">AI Tutor</a>
+        </div>
+      </section>
+      <aside id="book-tutor" className="sheet h-[min(38rem,72dvh)] lg:sticky lg:top-20">
+        <BookAsk id={b.id} desk={{ sees: current.title, readText: async () => current.notes,
+          look: async () => ({ topicId: current.topic, book: { ...about, title: b.title + " · " + current.title, text: current.notes } }) }}
+          chips={[{ name: "Explain", ask: "Explain this section in simple words." }, { name: "Example", ask: "Give another example." }]}
+          starters={["What is the main idea?", "Asaan Urdu mein samjhao"]} />
+      </aside>
+    </div>
+  </Page>;
   return <Page>
     <Link className="link" href={back}>← Library</Link><h1 className="mt-3">{b.title}</h1><p className="mt-1 text-soft">{sub}</p>
     <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">

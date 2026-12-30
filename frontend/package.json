@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/pdfjs.mjs && node scripts/films.mjs && node scripts/library.mjs && next dev",
-    "build": "node scripts/pdfjs.mjs && node scripts/films.mjs && node scripts/library.mjs && next build",
+    "media": "node scripts/films.mjs && node scripts/library.mjs",
+    "dev": "node scripts/pdfjs.mjs && next dev",
+    "build": "node scripts/pdfjs.mjs && next build",
     "start": "next start",
     "test": "node --test \"test/*.test.mjs\""
   },

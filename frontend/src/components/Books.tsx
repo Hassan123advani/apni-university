@@ -1,17 +1,22 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Book, Paper } from "@/lib/types";
 
 const about = (b: Book) => [b.medium && b.medium + (b.medium === "English" || b.medium === "Urdu" || b.medium === "Sindhi" ? " medium" : ""), b.year && `edition ${b.year}`].filter(Boolean).join(", ");
 export function BookList({ books, short }: { books: Book[]; short?: boolean; grade?: number }) {
+  const [pc, setPc] = useState<string[]>([]);
+  useEffect(() => {
+    if (["localhost", "127.0.0.1"].includes(location.hostname)) void fetch("/library/local.json", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : {}).then(m => setPc(Object.keys(m))).catch(() => {});
+  }, []);
   const media = [...new Set(books.map(b => b.medium).filter(m => ["English", "Urdu", "Sindhi"].includes(m)))];
   const [medium, setMedium] = useState("");
   const list = (x: Book[]) => <ul className="sheet">{x.map(b =>
     <li key={b.id} className="border-b border-rule last:border-0">
       <Link href={"/books/" + b.id} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-desk">
         <span className="min-w-0"><strong className="block text-ink-deep">{b.title}</strong>
-          <span className="block text-sm text-soft">{about(b) || "Official textbook"}</span>
+          <span className="block text-sm text-soft">{about(b) || "Official textbook"}{b.family === "sindh" && !pc.includes(b.id) && " · Taleem guide"}</span>
         </span>
         <span className="btn btn-small shrink-0">Read</span>
       </Link>

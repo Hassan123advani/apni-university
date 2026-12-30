@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Prepared by scripts/films.mjs and scripts/library.mjs
-/public/explain/
-/public/taleem-*.png
-/public/library/
+# Only publish the licensed university editions.
+/public/library/*
+!/public/library/cs-*.pdf
+!/public/library/index.json

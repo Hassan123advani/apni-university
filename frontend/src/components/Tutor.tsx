@@ -13,7 +13,7 @@ export function Tutor({ topicId, starters, wish }: { topicId?: string; starters:
   useEffect(() => { const c = carry.now; if (!c || topicId) return; const t = setTimeout(() => { carry.now = null; send(c.q, c.pics); }, 0); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div>
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><LangPick lang={lang} set={setLang} />{chat.turns.length > 0 && !chat.busy && <button className="link" onClick={chat.clear}>Start over</button>}</div>
-    <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen={!topicId} />
+    <AiKey mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen={false} />
     {!chat.turns.length && <div className="mb-5"><p className="mb-2 font-bold">Try asking</p><ul className="grid gap-2">{starters.map(s => <li key={s}><button className="link text-left" onClick={() => send(s)}>{s}</button></li>)}</ul><p className="mt-3 max-w-[60ch] text-soft">You can also send a photo of a question from your book or copy, or press the microphone and speak.</p></div>}
     <Turns turns={chat.turns} busy={chat.busy} lang={lang} />
     {chat.error && <p role="alert" className="mt-4 font-bold text-[#b3233f]">{chat.error} <button className="link" onClick={retry}>Try again</button></p>}

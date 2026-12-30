@@ -10,6 +10,7 @@ import { Markdown } from "@/components/Markdown";
 import { AiKey, type Mine } from "@/components/AiKey";
 import { AI_NOTE, Later, Questions, Quiz, type Result } from "@/components/Quiz";
 import { PickFields, usePick } from "@/components/Pick";
+import { TutorActivities } from "./tools";
 import { Tutor } from "@/components/Tutor";
 import { Empty, Field, Loading, NeedLogin, PageHead, Private, Problem, Tabs } from "@/components/ui";
 
@@ -116,4 +117,17 @@ export function LabView({ id }: { id: string }) {
 }
 
 const STARTERS = { uni: ["Explain normalization up to 3NF with an example", "What is the difference between a process and a thread?", "Explain recursion step by step", "Which conditions cause a deadlock?"], school: ["Explain Newton’s third law with an example from daily life", "Why do atoms make bonds?", "Solve step by step: a car starts from rest and reaches 20 m/s in 5 seconds. Find its acceleration", "Photosynthesis ko asaan lafzon mein samjhao"] };
-export function TutorView() { const { track } = useSession(); return <Private why="Log in to ask the tutor."><div className="max-w-4xl"><PageHead title="AI tutor" action={<Link className="btn btn-line" href="/ai">All AI tools</Link>}>Type, speak, or send a photo of a question. It answers with help from our notes and shows you which topic to read. It can make mistakes, so check important things.</PageHead><Tutor starters={STARTERS[track === "uni" ? "uni" : "school"]} /></div></Private>; }
+export function TutorView() {
+  const { track } = useSession();
+  return <>
+    <PageHead title="AI Tutor" action={<a className="btn btn-line" href="#activities">Flashcards, quizzes & more</a>}>
+      Ask by text, voice or photo. Check important answers against your course material.
+    </PageHead>
+    <section className="sheet p-4 sm:p-6">
+      <Private why="Log in to ask a question and keep your study history.">
+        <Tutor starters={STARTERS[track === "uni" ? "uni" : "school"]} />
+      </Private>
+    </section>
+    <TutorActivities />
+  </>;
+}

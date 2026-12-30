@@ -36,7 +36,7 @@ function DashboardIn() {
   const { user } = useSession(), { data: d, error, loading, reload } = useApi<Dash>("/dashboard"), [all, setAll] = useState(false);
   if (loading) return <Loading />; if (!d) return error ? <Problem error={error} retry={reload} /> : null;
   const rows = d.subjects.filter(s => all || (s.mine ?? isMine(s, user)) || s.done || s.quizzes);
-  const school = !!user!.grade, quick: [string, string, string, LucideIcon][] = user!.role === "teacher" ? [["/ai/paper", "Make a test paper", "Ready questions or by AI", FileCheck], ["/studio", "My channel", "Videos and notes", Tv], ["/books", "Textbooks", "Official, of all boards", BookOpen], ["/ai", "AI study tools", "Notes, cards, mind maps", Bot]] : [["/quiz", "Take a quiz", "Ready or by AI", ListChecks], ["/exam", "Sit an exam", "Timed and strict", FileCheck], ["/ai", "AI study tools", "Photo, voice, cards, papers", Bot], school ? [homeOf(trackOf(user)) + "#books", "My books", "Official textbooks", BookOpen] : ["/compiler", "Run code", "Ten languages", SquareTerminal]];
+  const school = !!user!.grade, quick: [string, string, string, LucideIcon][] = user!.role === "teacher" ? [["/ai/paper", "Make a test paper", "Ready questions or by AI", FileCheck], ["/studio", "My channel", "Videos and notes", Tv], ["/books", "Textbooks", "Official, of all boards", BookOpen], ["/tutor", "AI Tutor", "Notes, cards, mind maps", Bot]] : [["/quiz", "Take a quiz", "Ready or by AI", ListChecks], ["/exam", "Sit an exam", "Timed and strict", FileCheck], ["/tutor", "AI Tutor", "Photo, voice, cards, papers", Bot], school ? [homeOf(trackOf(user)) + "#books", "My books", "Official textbooks", BookOpen] : ["/compiler", "Run code", "Ten languages", SquareTerminal]];
   const fresh = !d.topicsDone && !d.quizzes.length && !d.solved;
   return <><div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3"><div><h1>Salam, {user!.name.split(" ")[0]}</h1><p className="mt-1 text-soft">{user!.role === "teacher" ? user!.university : studyName(user!)} <Link className="link" href="/profile">Change</Link></p></div>
       {!fresh && <dl className="flex flex-wrap gap-x-8 gap-y-2">{[[school ? "Chapters" : "Topics", `${d.topicsDone} of ${d.topicsTotal}`], ...(school && !d.solved ? [] : [["Labs", d.solved]]), ["Points", user!.points], ["Days in a row", user!.streak]].map(([k, v]) => <div key={k}><dt className="text-sm text-soft">{k}</dt><dd className="font-head text-xl font-bold text-ink-deep">{v}</dd></div>)}</dl>}</div>
@@ -57,9 +57,9 @@ function DashboardIn() {
 }
 
 export function Subjects({ start }: { start?: { subjects: Subject[] } }) {
-  const { user, ready } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects?track=uni", start), [term, setTerm] = useState(() => ready && user ? user.semester : -1), opened = useRef(0);
+  const { user, ready } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects?track=uni", start), [term, setTerm] = useState(() => ready && user?.semester ? user.semester : -1), opened = useRef(0);
   useEffect(() => { opened.current = Date.now(); }, []);
-  useEffect(() => { if (user && Date.now() - opened.current < 1500) setTerm(t => t < 0 ? user.semester : t); }, [user]); // later than that somebody is already reading, so the page must not jump
+  useEffect(() => { if (user?.semester && Date.now() - opened.current < 1500) setTerm(t => t < 0 ? user.semester : t); }, [user]); // later than that somebody is already reading, so the page must not jump
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   return <Programme subjects={data.subjects} term={term} choose={setTerm} />;
 }

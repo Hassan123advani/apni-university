@@ -54,7 +54,8 @@ export function useAsk(store: string) {
   }, [put]);
   const say = useCallback((text: string) => put([...now.current, { role: "assistant", content: text }]), [put]);
   const clear = useCallback(() => { put([]); setError(""); try { sessionStorage.removeItem(store); } catch {} }, [put, store]);
-  return { turns, busy, error, ask, say, clear, setError, halt: () => stop.current?.abort() };
+  const localReply = (q: string, text: string) => put([...now.current, { role: "user", content: q }, { role: "assistant", content: text }]);
+  return { turns, busy, error, ask, say, localReply, clear, setError, halt: () => stop.current?.abort() };
 }
 
 function CopyButton({ text }: { text: string }) {

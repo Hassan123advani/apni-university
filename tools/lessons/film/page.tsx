@@ -12,7 +12,7 @@ type Job = { id: string; lang: Lang; title: string; subject: string; place: stri
 type At = { file: File; scene: number; step: number };
 type Pen = OffscreenCanvasRenderingContext2D;
 
-const W = 1920, H = 1080, FPS = 30, FADE = .5, WIDE = 1520, NAVY = "#0a1230", GOLD = "#ffb648", SOFT = "#c9d4fb", SITE = "apni-university.vercel.app";
+const W = 1920, H = 1080, FPS = 30, FADE = .5, WIDE = 1520, NAVY = "#0a1230", GOLD = "#ffb648", SOFT = "#c9d4fb", SITE = "taleem-digital.vercel.app";
 const LANGUAGE: Record<Lang, string> = { en: "English", ur: "Urdu" };
 const END: Record<Lang, [string, string]> = { en: ["Now try it yourself", "Notes, quizzes and coding labs for every BSCS subject, free"], ur: ["Ab khud koshish karein", "BSCS ke har subject ke notes, quiz aur coding labs, bilkul muft"] };
 const clock = { now: { current: { scene: 0, step: 0, since: 0 } }, calm: false };
@@ -40,7 +40,7 @@ function lines(c: Pen, text: string, width: number) {
   const fill = (w: number) => { const rows = [""]; for (const x of text.split(" ")) { const last = rows.length - 1, t = `${rows[last]} ${x}`.trim(); if (!rows[last] || c.measureText(t).width <= w) rows[last] = t; else rows.push(x); } return rows; };
   const n = fill(width).length; let w = width; while (n > 1 && w > 300 && fill(w - 20).length === n) w -= 20; return fill(w);
 }
-const MARK = "Apni University", wide = (c: Pen, size: number) => { c.font = font("heading", 700, size * .72); return size * 1.32 + c.measureText(MARK).width; };
+const MARK = "Taleem", wide = (c: Pen, size: number) => { c.font = font("heading", 700, size * .72); return size * 1.32 + c.measureText(MARK).width; };
 function brand(c: Pen, icon: ImageBitmap, x: number, y: number, size: number) {
   c.save(); c.beginPath(); c.roundRect(x, y, size, size, size * .22); c.clip(); c.drawImage(icon, x, y, size, size); c.restore();
   c.textAlign = "left"; c.textBaseline = "middle"; c.font = font("heading", 700, size * .72); c.fillText(MARK, x + size * 1.32, y + size * .53);

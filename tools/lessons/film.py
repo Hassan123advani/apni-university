@@ -79,7 +79,7 @@ def papers(job, out, voices):
     for i, s in enumerate(job['lesson']['scenes']):
         if not chapters or (begin[i] - chapters[-1][0] >= 10 and end - begin[i] >= 10): chapters.append((begin[i], s['h']))  # YouTube wants ten seconds or more
     title, about, link, inside = [x.format(title=job['title'], subject=SHORT.get(job['subject'], job['subject']), n=n, of=of) for x in HELP[job['lang']]]; tag = re.sub(r'\W', '', job['subject'].title())
-    text = '\n'.join([title, '', about, '', link, f"https://apni-university.vercel.app/topics/{job['id']}", '', inside, *(f'{a // 60}:{a % 60:02d} {h}' for a, h in chapters), '', f"#BSCS #{tag} #{NAMES[job['lang']]}"]).replace('->', 'to').replace('<', '').replace('>', '')  # YouTube does not take < and >
+    text = '\n'.join([title, '', about, '', link, f"https://taleem-digital.vercel.app/topics/{job['id']}", '', inside, *(f'{a // 60}:{a % 60:02d} {h}' for a, h in chapters), '', f"#BSCS #{tag} #{NAMES[job['lang']]}"]).replace('->', 'to').replace('<', '').replace('>', '')  # YouTube does not take < and >
     keep_file(base + '.txt', lambda f: open(f, 'w', encoding='utf8').write(text))
     if not os.path.exists(base + '.jpg') or os.path.getmtime(base + '.jpg') < os.path.getmtime(job['path']): subprocess.run([FFMPEG, '-hide_banner', '-loglevel', 'error', '-y', '-i', job['path'], '-frames:v', '1', '-vf', 'scale=1280:720:flags=lanczos', '-q:v', '3', base + '.jpg'], check=True)
 

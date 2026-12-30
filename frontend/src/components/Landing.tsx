@@ -13,8 +13,8 @@ import { LessonPlayer } from "./lesson/LessonPlayer";
 
 export function LandingActions({ small }: { small?: boolean }) {
   const { user } = useSession();
-  if (user) return <Link href="/dashboard" className={small ? "btn btn-ghost btn-small" : "btn btn-warm"}>{small ? "Dashboard" : "Open my dashboard"}</Link>;
-  return small ? <div className="flex gap-3"><Link href="/login" className="btn btn-ghost btn-small">Log in</Link><Link href="/signup" className="btn btn-warm btn-small max-sm:!hidden">Join free</Link></div>
+  if (user) return <Link href="/dashboard" className={small ? "btn btn-line btn-small" : "btn btn-warm"}>{small ? "Dashboard" : "Open my dashboard"}</Link>;
+  return small ? <div className="flex gap-3"><Link href="/login" className="btn btn-line btn-small">Log in</Link><Link href="/signup" className="btn btn-small max-sm:!hidden">Join free</Link></div>
     : <div className="flex flex-wrap gap-3"><Link href="/signup" className="btn btn-warm">Create free account</Link><a href="#classes" className="btn btn-ghost">Look around first</a></div>;
 }
 const chip = (on: boolean) => `min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-bold ${on ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white text-text hover:border-ink"}`;
@@ -31,7 +31,7 @@ export function ClassChooser({ books }: { books: Record<string, number> }) {
   const { track, user } = useSession(), [level, setLevel] = useState<Level>("university"), [family, setFamily] = useState<Family>("sindh");
   useEffect(() => { const t = readTrack(track); if (t) { setFamily(t.family); setLevel(t.grade > 10 ? "college" : "school"); } else if (user) setLevel("university"); }, [track, user]);
   const all = [...new Set([...Object.keys(TRACKS), ...Object.keys(books)])].map(readTrack).filter(t => t?.family === family && (level === "college") === t.grade > 10).map(t => t!.grade).sort((a, b) => a - b), big = all.filter(g => TRACKS[`${family}-${g}`]), little = all.filter(g => !TRACKS[`${family}-${g}`]);
-  return <div className="mt-8"><div role="tablist" aria-label="Where you study" className="grid max-w-xl grid-cols-3 rounded-2xl bg-[#e6ebfd] p-1.5">{(["school", "college", "university"] as const).map(l => <button key={l} role="tab" aria-selected={level === l} onClick={() => setLevel(l)} className={`min-h-12 rounded-xl font-head text-lg font-bold capitalize ${level === l ? "bg-ink text-white" : "text-ink-deep hover:bg-white/70"}`}>{l}</button>)}</div>
+  return <div className="mt-6"><div role="tablist" aria-label="Where you study" className="grid max-w-xl grid-cols-3 rounded-2xl bg-[#e6ebfd] p-1.5">{(["school", "college", "university"] as const).map(l => <button key={l} role="tab" aria-selected={level === l} onClick={() => setLevel(l)} className={`min-h-12 rounded-xl font-head text-base font-bold capitalize sm:text-lg ${level === l ? "bg-ink text-white" : "text-ink-deep hover:bg-white/70"}`}>{l}</button>)}</div>
     <div className="mt-6">{level === "university" ? <SubjectShelf /> : <>
       <div role="group" aria-label="Board" className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap">{FAMILY_IDS.map(f => <button key={f} aria-pressed={family === f} onClick={() => setFamily(f)} className={chip(family === f)}>{FAMILIES[f].name}</button>)}</div>
       <ul className="mt-5 grid gap-5 md:grid-cols-2">{big.map(g => { const t = `${family}-${g}`, keys = TRACKS[t]; return <li key={g}><Link href={"/classes/" + t} className="group sheet flex h-full flex-col p-6 transition-shadow hover:shadow-[0_10px_30px_-12px_rgb(12_21_51/.35)] sm:p-7"><span className="flex items-center justify-between gap-4"><strong className="font-head text-3xl font-extrabold text-ink-deep group-hover:text-ink">{className(family, g)}</strong><ArrowRight aria-hidden size={26} className="text-ink" /></span>

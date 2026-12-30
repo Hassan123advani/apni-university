@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { BookOpenText, CalendarDays, Camera, Check, CircleCheck, CirclePlus, CircleX, FileText, Languages, Layers, ListChecks, Mic, Network, NotebookPen, PenLine, Printer, SearchCheck, X, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiKey, type Mine } from "@/components/AiKey";
-import { AskBox, carry, readStream, shrink, Turns, useAsk } from "@/components/Ask";
+import { AskBox, readStream, shrink, Turns, useAsk } from "@/components/Ask";
 import { isRtl, Markdown } from "@/components/Markdown";
 import { PickFields, usePick } from "@/components/Pick";
 import { dayName, DayWork, goTo, workKey, type Plan } from "@/components/Plan";
@@ -19,20 +19,22 @@ import type { Subject } from "@/lib/types";
 const ICONS: Record<ToolId, LucideIcon> = { check: SearchCheck, cards: Layers, paper: FileText, viva: Mic, notes: NotebookPen, map: Network, write: PenLine, words: Languages, plan: CalendarDays };
 const Card = ({ href, name, line, I }: { href: string; name: string; line: string; I: LucideIcon }) => <Link href={href} className="sheet group flex h-full items-start gap-4 p-4 hover:border-ink sm:p-5"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#e6ebfd] text-ink group-hover:bg-ink group-hover:text-white"><I aria-hidden size={23} /></span><span><span className="block font-head text-lg font-bold leading-snug text-ink-deep">{name}</span><span className="mt-0.5 block text-soft">{line}</span></span></Link>;
 /** Everything on the site that uses AI, in the order of a student's evening: understand, practise, get ready. */
-export function ToolsHome() {
-  const router = useRouter(), [lang] = useLang(), [pics, setPics] = useState<string[]>([]);
-  const tool = (k: ToolId) => <li key={k}><Card href={"/ai/" + k} name={TOOLS[k].name} line={TOOLS[k].line} I={ICONS[k]} /></li>;
-  return <><header className="on-dark sheet mb-10 grid gap-x-10 gap-y-6 !border-0 !bg-ink-deep p-6 text-white sm:p-9 lg:grid-cols-[1fr_1.15fr] lg:items-center"><div><h1 className="!text-white">Stuck on a question?</h1><p className="mt-3 max-w-[44ch] text-lg text-[#d5ddf5]">Take a photo of it, say it, or type it. The AI explains it step by step in English, Roman Urdu, Urdu or Sindhi.</p></div>
-      <div className="text-text"><AskBox send={q => { carry.now = { q, pics }; router.push("/tutor"); }} busy={false} halt={() => {}} lang={lang} placeholder="Type your question here" pics={pics} setPics={setPics} /></div></header>
-    <section aria-labelledby="understand"><h2 id="understand" className="mb-4">Understand it</h2><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><li><Card href="/books" name="Read a book with AI" line="Say “page 45”, mark a question, get it solved" I={BookOpenText} /></li>{(["notes", "map", "words"] as const).map(tool)}</ul></section>
-    <section aria-labelledby="practise" className="mt-11"><h2 id="practise" className="mb-4">Practise it</h2><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{tool("check")}{tool("cards")}<li><Card href="/quiz?ai=1" name="Quiz by AI" line="New MCQs every time, at your level" I={ListChecks} /></li>{(["paper", "viva", "write"] as const).map(tool)}</ul></section>
-    <section aria-labelledby="ready" className="mt-11"><h2 id="ready" className="mb-4">Get ready for the exam</h2><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{tool("plan")}</ul></section></>;
+export function TutorActivities() {
+  return <section id="activities" aria-labelledby="activity-title" className="mt-8 scroll-mt-20">
+    <h2 id="activity-title" className="mb-4">What would you like to practise?</h2>
+    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <li><Card href="/books" name="Read with the tutor" line="Ask about a page or a marked question" I={BookOpenText} /></li>
+      <li><Card href="/quiz?ai=1" name="Take a quiz" line="Practise a topic at your level" I={ListChecks} /></li>
+      {(["cards", "notes", "map", "check", "viva", "write", "words", "paper", "plan"] as const).map(k =>
+        <li key={k}><Card href={"/ai/" + k} name={TOOLS[k].name} line={TOOLS[k].line} I={ICONS[k]} /></li>)}
+    </ul>
+  </section>;
 }
 
 /** The frame of every tool: its name, the language of the answers, and the AI that is used. */
 function Frame({ id, children, noLang }: { id: ToolId; children: (lang: Lang) => React.ReactNode; noLang?: boolean }) {
   const [lang, setLang] = useLang(), [mine, setMine] = useState<Mine | null>(null), { config } = useSession(), ai = id !== "plan";
-  return <><p className="no-print mb-2"><Link className="link" href="/ai">AI study tools</Link></p><div className="no-print mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4"><div className="max-w-2xl"><h1>{TOOLS[id].name}</h1><p className="mt-2 text-soft">{TOOLS[id].about}</p></div>{ai && !noLang && <LangPick lang={lang} set={setLang} />}</div>
+  return <><p className="no-print mb-2"><Link className="link" href="/tutor#activities">AI Tutor</Link></p><div className="no-print mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4"><div className="max-w-2xl"><h1>{TOOLS[id].name}</h1><p className="mt-2 text-soft">{TOOLS[id].about}</p></div>{ai && !noLang && <LangPick lang={lang} set={setLang} />}</div>
     <Private why="Log in to use this tool.">{ai && <div className="no-print mb-5"><AiKey quiet mine={mine} setMine={setMine} siteAi={!!config?.ai} startOpen={false} /></div>}{children(lang)}</Private></>;
 }
 /** Photos from the camera or the gallery. */
@@ -130,7 +132,7 @@ function PaperTool({ lang }: { lang: Lang }) {
   const make = (ai: boolean) => { setKey(false); void (ai ? t.run({ tool: "paper", lang, ...n, ...s.body }) : t.run({ subjectId: s.pick.topic ? s.pick.topic.split(".")[0] : s.pick.chosen, topicId: s.pick.topic, ...n }, "/papers")); };
   return <><section className="no-print sheet p-5 sm:p-7"><Source s={s} whole="The whole book" /><div className="mt-5 grid max-w-xl grid-cols-3 gap-4"><Num label="MCQs" value={n.mcqs} set={v => setN({ ...n, mcqs: v })} options={[0, 5, 10, 15, 20]} /><Num label="Short" value={n.short} set={v => setN({ ...n, short: v })} options={[0, 3, 5, 8, 10]} /><Num label="Long" value={n.long} set={v => setN({ ...n, long: v })} options={[0, 1, 2, 3]} /></div>
       <div className="mt-5 flex flex-wrap gap-3"><button className="btn" disabled={t.busy || !s.ready || !(n.mcqs + n.short + n.long)} onClick={() => make(true)}>{t.busy ? "Writing the paper…" : "New paper by AI"}</button>{bank && <button className="btn btn-line" disabled={t.busy || !s.ready || !(n.mcqs + n.short + n.long)} onClick={() => make(false)}>From our question bank</button>}</div>{!config?.ai && bank && <p className="mt-3 text-soft">The question bank works without any AI key.</p>}<Bad>{t.error}</Bad></section>
-    {d && <article className="sheet mt-7 px-5 py-7 sm:px-10"><header className="text-center"><p className="font-head font-extrabold text-ink">Apni University</p><h2 className="mt-1 !text-2xl">{d.title}: practice paper</h2><p className="mt-2">Marks: {total}. Time: {Math.max(15, Math.round((d.mcqs.length + d.short.length * 3 + d.long.length * 11) / 5) * 5)} minutes.</p><p className="mt-4 text-left">Name: ______________________________ &nbsp; Date: ______________</p></header>
+    {d && <article className="sheet mt-7 px-5 py-7 sm:px-10"><header className="text-center"><p className="font-head font-extrabold text-ink">Taleem</p><h2 className="mt-1 !text-2xl">{d.title}: practice paper</h2><p className="mt-2">Marks: {total}. Time: {Math.max(15, Math.round((d.mcqs.length + d.short.length * 3 + d.long.length * 11) / 5) * 5)} minutes.</p><p className="mt-4 text-left">Name: ______________________________ &nbsp; Date: ______________</p></header>
       {d.mcqs.length > 0 && <>{head("Section A: choose the right answer", `${d.mcqs.length} × 1 mark`)}<ol className="grid gap-5">{d.mcqs.map((m, i) => <li key={i} className="keep"><div className="flex gap-2 font-bold"><span>{i + 1}.</span><Markdown small math>{m.q}</Markdown></div><ol className="mt-1.5 grid gap-x-8 gap-y-1 pl-6 sm:grid-cols-2">{m.options.map((o, j) => <li key={j} className={`flex gap-2 ${key && j === m.answer ? "font-bold text-good" : ""}`}><span>({"abcd"[j]})</span><Markdown small math>{o}</Markdown>{key && j === m.answer && <Check aria-label="Right answer" size={20} className="shrink-0" />}</li>)}</ol></li>)}</ol></>}
       {([["Section B: short questions", "2 marks each", d.short], ["Section C: long questions", "5 marks each", d.long]] as const).map(([name, note, rows], k) => rows.length > 0 && <div key={k}>{head(name, note)}<ol className="grid gap-5">{rows.map((x, i) => <li key={i} className="keep"><div className="flex gap-2 font-bold"><span>{i + 1}.</span><Markdown small math>{x.q}</Markdown></div>{key ? <div className="mt-2 border-l-[3px] border-good pl-4"><Markdown small math>{x.a}</Markdown></div> : <Link className="no-print link mt-1 inline-block pl-6 text-[.9375rem]" href={"/ai/check?q=" + encodeURIComponent(x.q.slice(0, 600))}>Get my answer marked</Link>}</li>)}</ol></div>)}
       <p className="no-print mt-9 flex flex-wrap gap-3"><button className="btn btn-small" onClick={() => setKey(!key)}>{key ? "Hide the key" : "Show the key"}</button><PrintButton /></p></article>}</>;

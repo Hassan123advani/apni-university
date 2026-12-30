@@ -8,7 +8,7 @@ const base = fileURLToPath(new URL("../public/library/", import.meta.url));
 await mkdir(base, { recursive: true });
 const json = async name => JSON.parse(await readFile(new URL("../src/data/" + name + ".json", import.meta.url), "utf8"));
 const library = await json("library");
-const known = new Set([...library, ...await json("books")].map(b => b.id + ".pdf"));
+const known = new Set(library.map(b => b.id + ".pdf"));
 function valid(data) {
   return data.length > 10000 && data.subarray(0, 5).toString() === "%PDF-" && data.subarray(-2048).includes("%%EOF");
 }

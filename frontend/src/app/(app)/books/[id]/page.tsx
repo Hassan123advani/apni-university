@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { bookById, subjectStart } from "@/lib/courses";
+import { bookById, subjectStart, topicStart } from "@/lib/courses";
 import { trackName } from "@/lib/study";
 import library from "@/data/library.json";
 import { BookView } from "@/views/reader";
@@ -19,5 +19,5 @@ export default async function Page({ params }: Props) {
   const id = (await params).id, ref = library.find(x => x.id === id);
   if (ref) return <BookView key={id} book={{ id, title: ref.title, url: ref.url, family: "university", grades: [], medium: ref.author + " · " + ref.licence, kind: "reference", subject: ref.subjects[0] }} chapters={[]} />;
   const b = bookById(id); if (!b) notFound();
-  return <BookView key={b.id} book={b} readerKey={b.drive ? await readerKey() : ""} chapters={b.kind === "book" && !b.old ? (subjectStart(`${b.family}-${b.grades[0]}-${b.subject}`)?.topics || []).map(t => ({ topic: t._id, title: t.title, number: t.number || null })) : []} />;
+  return <BookView key={b.id} book={b} readerKey={b.drive ? await readerKey() : ""} chapters={b.kind === "book" && !b.old ? (subjectStart(`${b.family}-${b.grades[0]}-${b.subject}`)?.topics || []).map(t => ({ topic: t._id, title: t.title, number: t.number || null, notes: b.family === "sindh" ? topicStart(t._id)?.topic.notes : undefined })) : []} />;
 }

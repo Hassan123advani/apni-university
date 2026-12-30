@@ -1,50 +1,78 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Bot, ChartNoAxesColumn, CirclePlay, Code, FileCheck, WandSparkles, GraduationCap, ListChecks, Lock, MessagesSquare, Sparkles, Trophy, Video } from "lucide-react";
-import { ClassChooser, LandingActions, SampleBook, SampleLesson, SampleQuestion } from "@/components/Landing";
-import { BOOKS, PAPERS } from "@/lib/courses";
+import { ArrowRight, BookOpen, Bot, CirclePlay, Code, GraduationCap, ListChecks, School } from "lucide-react";
+import { Brand } from "@/components/Brand";
+import { ClassChooser, LandingActions, SampleLesson, SampleQuestion } from "@/components/Landing";
+import { BOOKS } from "@/lib/courses";
 
-const books: Record<string, number> = {}; for (const b of BOOKS) for (const g of b.grades) books[`${b.family}-${g}`] = (books[`${b.family}-${g}`] || 0) + 1;
-const TOOLS = [
-  [BookOpen, "Your official textbooks", `${BOOKS.length} books of the Sindh, Punjab and Balochistan boards in English, Urdu and Sindhi, and ${PAPERS.filter(p => p.size).length} syllabi and model papers of the Aga Khan Board.`, "/books"],
-  [CirclePlay, "Video lectures in Urdu", "Chosen YouTube lectures stand inside the chapters of class 9 to 12, next to the notes and the quiz.", "/videos"],
-  [Bot, "AI quizzes that never repeat", "Choose a chapter and a level. The AI writes new MCQs every time and explains each answer.", "/quiz"],
-  [WandSparkles, "AI study tools", "Send a photo of a question, get your answers marked, make flashcards, mind maps, practice papers and a study plan.", "/ai"],
-  [FileCheck, "Exam mode", "A timed paper in full screen. Notes and the AI tutor are closed until you submit.", "/exam"],
-  [ChartNoAxesColumn, "Progress you can see", "Know your strong and weak chapters, then practise the weak ones with one press.", "/progress"],
-  [Code, "Labs and compiler", "Write C++, Java, Python, SQL and more in the browser. Real test cases check your code.", "/labs"],
+const books: Record<string, number> = {};
+for (const b of BOOKS) for (const g of b.grades) {
+  const key = `${b.family}-${g}`;
+  books[key] = (books[key] || 0) + 1;
+}
+const tools = [
+  [BookOpen, "Book library", "Read with the tutor", "/books", "bg-blue-100 text-ink"],
+  [CirclePlay, "Video lessons", "Learn at your pace", "/videos", "bg-[#fff0db] text-[#a34d00]"],
+  [ListChecks, "Practice quizzes", "Check your answers", "/quiz", "bg-[#dff6ee] text-[#076647]"],
+  [Bot, "AI Tutor", "Get help with a topic", "/tutor", "bg-[#ece7ff] text-[#6139b8]"],
 ] as const;
-const CLASS = [[ListChecks, "Quizzes that mark themselves", "Choose a chapter and give a timed test. Leaving the page gives a warning."], [Sparkles, "AI suggests, you decide", "The AI reads the photos and proposes marks and a comment. You change them and save."], [Lock, "Private marks", "Each student sees only their own work, marks and comments."]] as const;
-const PEOPLE = [[GraduationCap, "Ask a senior", "Write what you are stuck on and meet a senior online."], [Video, "Follow teachers", "Teachers share videos and notes on their own channels."], [MessagesSquare, "Talk to your class", "Group rooms and private chat with photos and voice notes."], [Trophy, "Join hackathons", "Build a project alone or in a team and get ranked."]] as const;
 
 export default function Home() {
   return <div className="bg-paper">
-    <section className="on-dark relative isolate overflow-hidden bg-ink-deep text-white">
-      <Image src="/img/hero.webp" alt="Four students building a small robot in a computer lab" fill priority sizes="100vw" className="-z-10 object-cover object-[70%_center] max-lg:hidden" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0c1533_12%,rgb(12_21_51/.75)_38%,transparent_64%)] max-lg:hidden" />
-      <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-3"><span className="whitespace-nowrap font-head text-xl font-extrabold tracking-tight sm:text-2xl">Taleem</span><span lang="ur" dir="rtl" className="hidden font-urdu text-xl leading-[2.2] sm:inline">تعلیم</span></Link><LandingActions small /></header>
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-8 lg:pb-40 lg:pt-24"><div className="max-w-xl"><h1 className="!text-[clamp(2.5rem,1.6rem+3.4vw,4.25rem)] !leading-[1.02] !text-white">Your whole syllabus, one chapter at a time</h1>
-        <p className="mt-6 max-w-[46ch] text-lg text-[#d5ddf5]">School, college and BSCS in one place: notes, official textbooks, AI quizzes, exams and an AI tutor, for every board of Pakistan. Free.</p><div className="mt-8"><LandingActions /></div></div></div>
-      <Image src="/img/hero-small.webp" alt="Four students building a small robot in a computer lab" width={900} height={646} priority sizes="100vw" className="w-full lg:hidden" />
-    </section>
+    <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <Brand />
+      <nav aria-label="Main" className="hidden gap-7 font-bold lg:flex">
+        {[["/subjects", "GU Tech BSCS"], ["/classes", "School & college"], ["/books", "Books"], ["/videos", "Videos"], ["/tutor", "AI Tutor"]].map(([href,label]) =>
+          <Link key={href} href={href} className="hover:text-ink">{label}</Link>)}
+      </nav>
+      <LandingActions small />
+    </header>
     <main>
-      <section id="classes" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-16 sm:px-8"><h2 className="!text-3xl sm:!text-4xl">What do you study?</h2><p className="mt-3 max-w-[60ch] text-lg text-soft">Sindh, Karachi, Aga Khan, Punjab, Federal, Khyber Pakhtunkhwa and Balochistan boards, Cambridge O and A Level, and all eight semesters of BSCS.</p><ClassChooser books={books} /></section>
-      <div className="mt-16"><SampleBook books={BOOKS.length} /></div>
-      <SampleLesson />
-
-      <section className="bg-desk"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-8"><h2 className="max-w-[20ch] !text-3xl sm:!text-4xl">Practise until the exam feels easy</h2>
-        <div className="mt-9 grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start"><ul className="grid gap-7">{TOOLS.map(([I, t, d, href]) => <li key={t} className="grid grid-cols-[3rem_1fr] gap-4"><span className="grid size-12 place-items-center rounded-xl bg-ink text-white"><I aria-hidden size={24} /></span><div><h3 className="!text-xl"><Link href={href} className="hover:text-ink">{t}</Link></h3><p className="mt-1 max-w-[48ch] text-lg text-soft">{d}</p></div></li>)}</ul><SampleQuestion /></div></div></section>
-
-      <section className="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-4 py-16 sm:px-8 lg:grid-cols-[1fr_1fr] lg:items-center"><div><h2 className="max-w-[18ch] !text-3xl sm:!text-4xl">Teachers: check homework without carrying notebooks</h2><p className="mt-4 max-w-[52ch] text-lg text-soft">Make a class and send its code on WhatsApp. Students photograph their notebooks. You mark them on your phone, and all marks stand in one list for Excel.</p>
-          <ul className="mt-7 grid gap-5">{CLASS.map(([I, t, d]) => <li key={t} className="flex gap-4"><I aria-hidden size={26} className="mt-0.5 shrink-0 text-ink" /><p className="text-lg"><strong className="block text-ink-deep">{t}</strong><span className="text-soft">{d}</span></p></li>)}</ul><p className="mt-8"><Link className="btn" href="/classroom">Open Classroom</Link></p></div>
-        <Image src="/img/homework.webp" alt="A page of physics homework with ticks, a correction and 9 out of 10 in red" width={900} height={1010} sizes="(min-width: 1024px) 34vw, 80vw" className="mx-auto w-full max-w-md rotate-[1.6deg] rounded-sm shadow-[0_30px_60px_-28px_rgb(12_21_51/.55)]" /></section>
-
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 pb-16 sm:px-8 lg:grid-cols-[6fr_5fr] lg:items-center"><Image src="/img/class.webp" alt="A teacher explains a diagram to two students" width={1600} height={900} sizes="(min-width: 1024px) 55vw, 95vw" className="rounded-2xl" />
-        <div><h2 className="!text-3xl sm:!text-4xl">You are not studying alone</h2><ul className="mt-7 grid gap-5">{PEOPLE.map(([I, t, d]) => <li key={t} className="flex gap-4"><I aria-hidden size={26} className="mt-0.5 shrink-0 text-ink" /><p className="text-lg"><strong className="block text-ink-deep">{t}</strong><span className="text-soft">{d}</span></p></li>)}</ul></div></section>
-
-      <section className="on-dark bg-ink-deep text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-4 py-14 sm:px-8"><div><h2 className="!text-3xl !text-white">Start with one topic today</h2><p className="mt-3 max-w-[52ch] text-lg text-[#d5ddf5]">It is free. On your phone, open the site in Chrome and choose “Add to Home screen” to use it like an app.</p></div><LandingActions /></div></section>
+      <section className="bg-[linear-gradient(120deg,#f4f8ff,#ebf2ff)]">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-9 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1.02fr] lg:gap-14 lg:py-16">
+          <div>
+            <div className="mb-5 flex items-center gap-2 text-sm font-bold text-ink"><GraduationCap size={21} />Class 1 to 12 · Cambridge · BSCS</div>
+            <h1 className="!text-[clamp(2.55rem,5.25vw,4.75rem)] !leading-[1.02] !tracking-[-.043em]">What will you<br /> <span className="text-ink">learn today?</span></h1>
+            <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-soft sm:text-xl">Pick a subject, watch a worked example or ask a question while you read.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/subjects" className="btn !min-h-12 max-sm:!px-2.5 max-sm:text-sm">GU Tech BSCS <ArrowRight size={18} /></Link>
+              <Link href="/classes" className="btn btn-line !min-h-12 max-sm:!px-2.5 max-sm:text-sm"><School size={18} />School & college</Link>
+            </div>
+          </div>
+          <div className="relative isolate">
+            <div aria-hidden className="absolute -right-2 -top-3 -z-10 h-28 w-40 rounded-tr-3xl bg-[radial-gradient(#82aaff_1.7px,transparent_1.7px)] [background-size:11px_11px] sm:-right-4 sm:-top-5" />
+            <div className="relative aspect-[1.52] overflow-hidden rounded-[2rem] shadow-[0_20px_50px_-25px_#18377480]">
+              <Image src="/img/hero-small.webp" alt="Students assembling a robot in a computer lab" fill preload sizes="(min-width:1024px) 565px, 92vw" className="object-cover" />
+              <Link href="/topics/pf.loops" className="absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-3 pr-5 shadow-lg hover:bg-white sm:bottom-6 sm:left-6">
+                <span className="grid size-10 place-items-center rounded-full bg-ink text-white"><CirclePlay size={23} /></span>
+                <span><span className="block text-xs font-bold text-ink">Try a 3D lesson</span><strong>How loops work</strong></span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <nav aria-label="Study tools" className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-7 sm:gap-4 sm:px-8 lg:grid-cols-4">
+        {tools.map(([Icon,title,note,href,colors]) => <Link key={href} href={href} className="sheet group flex flex-col gap-3 p-4 transition hover:border-ink hover:shadow-md sm:flex-row sm:items-center">
+          <span className={`grid size-12 shrink-0 place-items-center rounded-[.9rem] ${colors}`}><Icon size={25} /></span>
+          <span><strong className="block font-head text-base text-ink-deep group-hover:text-ink sm:text-lg">{title}</strong><span className="text-sm text-soft">{note}</span></span>
+        </Link>)}
+      </nav>
+      <section id="classes" className="mx-auto max-w-7xl scroll-mt-5 px-4 pb-12 pt-6 sm:px-8">
+        <h2 className="!text-3xl sm:!text-4xl">Find your subjects</h2>
+        <p className="mt-2 text-soft">Choose a semester from GU Tech’s BSCS programme, or your school board and class.</p>
+        <ClassChooser books={books} />
+      </section>
+      <div className="bg-desk"><SampleLesson /></div>
+      <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-8 lg:grid-cols-2">
+        <div><h2 className="!text-3xl sm:!text-4xl">Ready for a quick test?</h2>
+          <p className="my-4 max-w-[48ch] text-lg text-soft">Try a question and see why the answer works. Sign in to save scores and revisit tricky topics.</p>
+          <div className="flex flex-wrap gap-3"><Link className="btn" href="/quiz">Start a quiz</Link><Link className="btn btn-line" href="/compiler"><Code size={18} />Run code</Link></div>
+        </div><SampleQuestion />
+      </section>
     </main>
-    <footer className="mx-auto max-w-7xl px-4 py-8 text-soft sm:px-8"><nav aria-label="Footer" className="mb-4 flex flex-wrap gap-x-6 gap-y-2">{[["/classes", "School and college"], ["/subjects", "University"], ["/books", "Textbooks"], ["/ai", "AI study tools"], ["/videos", "Videos"], ["/quiz", "Quizzes"], ["/compiler", "Compiler"], ["/classroom", "Classroom"], ["/channels", "Teachers"], ["/privacy", "Privacy policy"]].map(([h, n]) => <Link key={h} className="font-bold text-text hover:text-ink" href={h}>{n}</Link>)}</nav><p>A free study site for school, college and BSCS students. It is not a board, a school or a degree-awarding university. The textbooks belong to their boards and open from the files of the boards. Video lectures belong to their YouTube channels. The pictures on this site were made with AI.</p></footer>
+    <footer className="on-dark bg-ink-deep text-white"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-8"><Brand light />
+      <nav aria-label="Footer" className="my-6 flex flex-wrap gap-x-6 gap-y-3">{[["/books","Library"],["/labs","Labs"],["/exam","Exams"],["/gpa","GPA calculator"],["/tutor","AI Tutor"],["/classroom","Classroom"],["/channels","Teachers"],["/privacy","Privacy"]].map(([href,label]) => <Link key={href} href={href} className="font-bold hover:underline">{label}</Link>)}</nav>
+      <p className="max-w-[86ch] text-sm text-[#c6d1e9]">Taleem is an independent study site. Course listings follow GU Tech’s published BSCS programme. Books belong to their authors and boards. Some illustrations were made with AI.</p>
+    </div></footer>
   </div>;
 }

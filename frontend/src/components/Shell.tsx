@@ -1,8 +1,9 @@
 "use client";
+import { Brand as Wordmark } from "./Brand";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Backpack, BookOpen, Bot, WandSparkles, Calculator, ChartNoAxesColumn, CirclePlay, Code, FileCheck, GraduationCap, LayoutDashboard, Library, LifeBuoy, ListChecks, Medal, Menu, MessagesSquare, Presentation, Radio, Settings, SquareTerminal, Tv, Trophy, X, type LucideIcon } from "lucide-react";
+import { Backpack, BookOpen, Bot, Calculator, ChartNoAxesColumn, CirclePlay, Code, FileCheck, GraduationCap, LayoutDashboard, Library, LifeBuoy, ListChecks, Medal, Menu, MessagesSquare, Presentation, Radio, Settings, SquareTerminal, Tv, Trophy, X, type LucideIcon } from "lucide-react";
 import { api, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { homeOf, isChild, isPupil, trackOfSubject } from "@/lib/study";
@@ -12,14 +13,13 @@ type Item = [string, string, LucideIcon];
 /** The menu of a person: a class 5 child, a student of Karachi Board and a BSCS student need different things. */
 function menu(user: Me | null, track: string, guest: boolean): [string, Item[]][] {
   const school = track !== "uni", staff = user?.role === "teacher" || user?.role === "admin", codes = !school || ["computer", "ics"].includes(user?.group || ""), groups: [string, Item[]][] = [
-    ["Learn", [["/dashboard", "Dashboard", LayoutDashboard], school ? [homeOf(track), "My class", BookOpen] : ["/subjects", guest || staff ? "University" : "Subjects", BookOpen], ...(guest || staff ? [["/classes", "School and college", Backpack] as Item] : []), ["/books", "Library", Library], ["/videos", "Videos", CirclePlay], ["/tutor", "AI tutor", Bot], ["/ai", "AI study tools", WandSparkles], ["/channels", "Teachers", GraduationCap]]],
+    ["Learn", [["/dashboard", "Dashboard", LayoutDashboard], school ? [homeOf(track), "My class", BookOpen] : ["/subjects", guest || staff ? "University" : "Subjects", BookOpen], ...(guest || staff ? [["/classes", "School and college", Backpack] as Item] : []), ["/books", "Library", Library], ["/videos", "Videos", CirclePlay], ["/tutor", "AI Tutor", Bot], ["/channels", "Teachers", GraduationCap]]],
     ["Practise", [["/quiz", "Quizzes", ListChecks], ["/exam", "Exams", FileCheck], ["/progress", "My progress", ChartNoAxesColumn], ...(codes ? [["/labs", "Coding labs", Code], ["/compiler", "Compiler", SquareTerminal]] as Item[] : [])]],
     ["Together", [...(user?.role === "teacher" ? [] : [["/classroom", "Classroom", Presentation] as Item]), ...(isChild(user) ? [] : [["/mentorship", isPupil(user) ? "Ask a teacher" : "Ask a senior", LifeBuoy], ["/sessions", "Live sessions", Radio], ["/chat", "Chat", MessagesSquare]] as Item[]), ...(isPupil(user) ? [] : [["/hackathons", "Hackathons", Trophy] as Item]), ["/leaderboard", "Leaderboard", Medal], ...(school ? [] : [["/gpa", "GPA calculator", Calculator] as Item])]]];
   return user?.role === "teacher" ? [["Teach", [["/classroom", "Classroom", Presentation], ["/studio", "My channel", Tv]]], ...groups] : user?.role === "admin" ? [...groups, ["Manage", [["/admin", "Admin", Settings]]]] : groups;
 }
 
-export { Brand as Wordmark } from "./Brand";
-import { Brand as Wordmark } from "./Brand";
+export { Wordmark };
 
 function Search() {
   // On the pages of a class the search looks in that class.
@@ -58,9 +58,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     const f = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", f);
     return () => { document.body.style.overflow = ""; removeEventListener("keydown", f); };
   }, [open]);
-  const wide = /^\/(books|papers)\/./.test(path), groups = menu(user, track, guest), home = homeOf(track), tabs: Item[] = user?.role === "teacher" ? [["/dashboard", "Home", LayoutDashboard], ["/classroom", "Classroom", Presentation], ["/studio", "Channel", Tv], ["/ai", "AI help", WandSparkles]] : [["/dashboard", "Home", LayoutDashboard], [home, track === "uni" ? "Subjects" : "My class", BookOpen], ["/quiz", "Quiz", ListChecks], ["/ai", "AI help", WandSparkles]];
+  const wide = /^\/(books|papers)\/./.test(path), groups = menu(user, track, guest), home = homeOf(track), tabs: Item[] = user?.role === "teacher" ? [["/dashboard", "Home", LayoutDashboard], ["/classroom", "Classroom", Presentation], ["/studio", "Channel", Tv], ["/tutor", "AI Tutor", Bot]] : [["/dashboard", "Home", LayoutDashboard], [home, track === "uni" ? "Subjects" : "My class", BookOpen], ["/quiz", "Quiz", ListChecks], ["/tutor", "AI Tutor", Bot]];
   // A topic or subject page belongs to "My class", to "University" or to "School and college".
-  const subject = /^\/(?:topics|subjects)\/([^/.]+)/.exec(path)?.[1], place = subject && trackOfSubject(subject), owner = place && (place === track ? home : place === "uni" ? "/subjects" : "/classes"), isOn = (href: string) => owner ? href === owner : path === href || path.startsWith(href + "/") || (href === "/classroom" && path.startsWith("/join/")) || (href === "/books" && path.startsWith("/papers/")), tabOn = (href: string) => isOn(href) || (href === "/ai" && path === "/tutor");
+  const subject = /^\/(?:topics|subjects)\/([^/.]+)/.exec(path)?.[1], place = subject && trackOfSubject(subject), owner = place && (place === track ? home : place === "uni" ? "/subjects" : "/classes"), isOn = (href: string) => owner ? href === owner : path === href || path.startsWith(href + "/") || (href === "/tutor" && path.startsWith("/ai/")) || (href === "/classroom" && path.startsWith("/join/")) || (href === "/books" && path.startsWith("/papers/")), tabOn = isOn;
   const nav = <nav aria-label="Main" className="grid gap-5">{groups.map(([name, items]) => <div key={name}><p className="mb-1 px-3 text-sm text-[#a9b5dc]">{name}</p>
     <ul>{items.map(([href, label, I]) => { const on = isOn(href); return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`tap flex items-center gap-3 rounded-lg px-3 py-1.5 font-bold ${on ? "bg-marker text-ink-deep" : "text-[#e6ebfb] hover:bg-white/10"}`}><I aria-hidden size={19} strokeWidth={2.1} />{label}</Link></li>; })}</ul></div>)}</nav>;
   return <div className="min-h-dvh lg:grid lg:grid-cols-[14.5rem_1fr]">
