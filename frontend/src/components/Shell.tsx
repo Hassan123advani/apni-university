@@ -3,7 +3,7 @@ import { Brand as Wordmark } from "./Brand";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Backpack, BookOpen, Bot, Calculator, ChartNoAxesColumn, CirclePlay, Code, FileCheck, GraduationCap, LayoutDashboard, Library, LifeBuoy, ListChecks, Medal, Menu, MessagesSquare, Presentation, Radio, Settings, SquareTerminal, Tv, Trophy, X, type LucideIcon } from "lucide-react";
+import { PencilRuler, Waypoints, Backpack, BookOpen, Bot, Calculator, ChartNoAxesColumn, CirclePlay, Code, FileCheck, GraduationCap, LayoutDashboard, Library, LifeBuoy, ListChecks, Medal, Menu, MessagesSquare, Presentation, Radio, Settings, SquareTerminal, Tv, Trophy, X, type LucideIcon } from "lucide-react";
 import { api, when } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { homeOf, isChild, isPupil, trackOfSubject } from "@/lib/study";
@@ -13,8 +13,8 @@ type Item = [string, string, LucideIcon];
 /** The menu of a person: a class 5 child, a student of Karachi Board and a BSCS student need different things. */
 function menu(user: Me | null, track: string, guest: boolean): [string, Item[]][] {
   const school = track !== "uni", staff = user?.role === "teacher" || user?.role === "admin", codes = !school || ["computer", "ics"].includes(user?.group || ""), groups: [string, Item[]][] = [
-    ["Learn", [["/dashboard", "Dashboard", LayoutDashboard], school ? [homeOf(track), "My class", BookOpen] : ["/subjects", guest || staff ? "University" : "Subjects", BookOpen], ...(guest || staff ? [["/classes", "School and college", Backpack] as Item] : []), ["/books", "Library", Library], ["/videos", "Videos", CirclePlay], ["/tutor", "AI Tutor", Bot], ["/channels", "Teachers", GraduationCap]]],
-    ["Practise", [["/quiz", "Quizzes", ListChecks], ["/exam", "Exams", FileCheck], ["/progress", "My progress", ChartNoAxesColumn], ...(codes ? [["/labs", "Coding labs", Code], ["/compiler", "Compiler", SquareTerminal]] as Item[] : [])]],
+    ["Learn", [["/dashboard", "Dashboard", LayoutDashboard], school ? [homeOf(track), "My class", BookOpen] : ["/subjects", guest || staff ? "University" : "Subjects", BookOpen], ...(guest || staff ? [["/classes", "School and college", Backpack] as Item] : []), ["/books", "Library", Library], ["/videos", "Videos", CirclePlay], ["/tutor", "AI Tutor", Bot], ["/channels", "Teachers", GraduationCap], ["/tour", "Feature guide", Waypoints]]],
+    ["Practise", [["/quiz", "Quizzes", ListChecks], ["/exam", "Exams", FileCheck], ["/progress", "My progress", ChartNoAxesColumn], ["/whiteboard", "Whiteboard", PencilRuler], ...(codes ? [["/labs", "Coding labs", Code], ["/compiler", "Compiler", SquareTerminal]] as Item[] : [])]],
     ["Together", [...(user?.role === "teacher" ? [] : [["/classroom", "Classroom", Presentation] as Item]), ...(isChild(user) ? [] : [["/mentorship", isPupil(user) ? "Ask a teacher" : "Ask a senior", LifeBuoy], ["/sessions", "Live sessions", Radio], ["/chat", "Chat", MessagesSquare]] as Item[]), ...(isPupil(user) ? [] : [["/hackathons", "Hackathons", Trophy] as Item]), ["/leaderboard", "Leaderboard", Medal], ...(school ? [] : [["/gpa", "GPA calculator", Calculator] as Item])]]];
   return user?.role === "teacher" ? [["Teach", [["/classroom", "Classroom", Presentation], ["/studio", "My channel", Tv]]], ...groups] : user?.role === "admin" ? [...groups, ["Manage", [["/admin", "Admin", Settings]]]] : groups;
 }

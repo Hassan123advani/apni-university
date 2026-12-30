@@ -8,3 +8,5 @@ node_modules
 frontend/src/app/qa/
 frontend/public/qa/
 frontend/public/pdfjs/
+/Taleem Videos/
+/.video-work/

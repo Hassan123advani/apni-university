@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Bot, CirclePlay, Code, GraduationCap, ListChecks, School } from "lucide-react";
+import { Waypoints, ArrowRight, BookOpen, Bot, CirclePlay, Code, GraduationCap, ListChecks, School } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { ClassChooser, LandingActions, SampleLesson, SampleQuestion } from "@/components/Landing";
 import { BOOKS } from "@/lib/courses";
@@ -38,6 +38,7 @@ export default function Home() {
               <Link href="/subjects" className="btn !min-h-12 max-sm:!px-2.5 max-sm:text-sm">GU Tech courses <ArrowRight size={18} /></Link>
               <Link href="/classes" className="btn btn-line !min-h-12 max-sm:!px-2.5 max-sm:text-sm"><School size={18} />School & college</Link>
             </div>
+            <Link href="/tour" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-ink hover:underline"><Waypoints size={19} />Explore student and teacher features <ArrowRight size={17} /></Link>
           </div>
           <div className="relative isolate">
             <div aria-hidden className="absolute -right-2 -top-3 -z-10 h-28 w-40 rounded-tr-3xl bg-[radial-gradient(#82aaff_1.7px,transparent_1.7px)] [background-size:11px_11px] sm:-right-4 sm:-top-5" />
@@ -71,7 +72,7 @@ export default function Home() {
       </section>
     </main>
     <footer className="on-dark bg-ink-deep text-white"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-8"><Brand light />
-      <nav aria-label="Footer" className="my-6 flex flex-wrap gap-x-6 gap-y-3">{[["/books","Library"],["/labs","Labs"],["/exam","Exams"],["/gpa","GPA calculator"],["/tutor","AI Tutor"],["/classroom","Classroom"],["/channels","Teachers"],["/privacy","Privacy"]].map(([href,label]) => <Link key={href} href={href} className="font-bold hover:underline">{label}</Link>)}</nav>
+      <nav aria-label="Footer" className="my-6 flex flex-wrap gap-x-6 gap-y-3">{[["/tour","Feature guide"],["/whiteboard","Whiteboard"],["/books","Library"],["/labs","Labs"],["/exam","Exams"],["/gpa","GPA calculator"],["/tutor","AI Tutor"],["/classroom","Classroom"],["/channels","Teachers"],["/privacy","Privacy"]].map(([href,label]) => <Link key={href} href={href} className="font-bold hover:underline">{label}</Link>)}</nav>
       <p className="max-w-[86ch] text-sm text-[#c6d1e9]">Taleem is an independent study site. Course listings follow GU Tech’s published programmes. Books belong to their authors and boards. Some illustrations were made with AI.</p>
     </div></footer>
   </div>;
