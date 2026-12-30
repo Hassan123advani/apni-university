@@ -44,4 +44,14 @@ next-env.d.ts
 # Only publish the licensed university editions.
 /public/library/*
 !/public/library/cs-*.pdf
+!/public/library/biz-intro.pdf
+!/public/library/biz-accounting.pdf
+!/public/library/writing-success.pdf
+!/public/library/writing-tech.pdf
+!/public/library/project-management.pdf
+!/public/library/research-methods.pdf
+!/public/library/guide-bscs.pdf
+!/public/library/guide-bba.pdf
+!/public/library/guide-dsai.pdf
+!/public/library/guide-ibf.pdf
 !/public/library/index.json

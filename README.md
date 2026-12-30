@@ -1,6 +1,6 @@
 # Taleem (تعلیم)
 
-School, college and the whole BSCS degree in one place: notes, official textbooks, video lectures, important questions, quizzes, exams, coding labs, an AI tutor, and seniors who help juniors live. Free and open source.
+Taleem brings school, college and university study together with course guides, books, videos, practice questions, coding labs and an AI tutor.
 
 Website: https://taleem-digital.vercel.app
 
@@ -11,10 +11,11 @@ Website: https://taleem-digital.vercel.app
 | Part | What it does |
 |---|---|
 | School and college | Class 9 to 12 for every board of Pakistan (Sindh, Punjab, Federal, KP, Balochistan, Aga Khan) and Cambridge O and A Level: 126 books, 1,420 chapters in the order of each board, with notes, important questions and quizzes, and Urdu video lectures for 1,304 of them. Each student sees the class, board and group chosen at sign-up |
-| Textbooks | Six bundled university editions, a catalogue of 583 school textbooks and 394 syllabi, model papers and guides. School book availability depends on the board. |
-| Book reader | Six open university titles are bundled with Taleem. The PDF reader has page controls, selection, AI and local text search. School titles use board files where available. A clearly labelled Taleem guide is shown for Sindh titles when the original PDF cannot be embedded. |
+| Textbooks | Fifteen open reference books and four original Taleem workbooks, a catalogue of 583 school textbooks and 394 syllabi, model papers and guides. School book availability depends on the board. |
+| Book reader | Every degree entry links to its own workbook page. The PDF reader has page controls, selection, AI and local text search. School titles use board files where available. A clearly labelled Taleem guide is shown for Sindh titles when the original PDF cannot be embedded. |
 | AI Tutor activities | Answers marked like by a board examiner (typed or photographed), flashcards with spaced repetition, mind maps, short notes, practice papers with a key, oral exams by voice, corrected essays and letters, a word helper, and a day-by-day study plan |
 | University | [GU Tech BSCS](https://www.gutech.edu.pk/bs-computer-science) has 60 course, lab, internship, project and elective slots across eight semesters. Six extra skills are listed separately. Elective topics are examples. Both MD102 entries are retained and unspecified credits are left blank. |
+| More GU Tech programmes | [BBA](https://www.gutech.edu.pk/bachelor-of-business-administration) has 47 entries, the [MS Data Science and AI sample plan](https://www.gutech.edu.pk/ms-data-science-and-ai) has 13 and [MS Islamic Banking and Finance](https://www.gutech.edu.pk/ms-islamic-banking-and-finance) has 11. These 71 independent study guides include a goal, example and self-check. Video lessons and tracked quizzes remain in the original CS catalogue. |
 | Video lessons | 95 narrated 3D lessons in Urdu and English and 40 short silent examples in English. Every university topic has a lesson. |
 | Quizzes | 515 MCQs with a reason for every answer, mixed on each try, timed, marked on the server |
 | Coding labs | 40 problems checked with test cases, 5 of them in SQL |
@@ -109,3 +110,11 @@ In `backend`, run `node scripts/check-content.mjs`, then `node scripts/export-ca
 - The notes and questions were written with the help of AI. If you find a mistake, please open an issue.
 
 Licence: [MIT](LICENSE)
+
+## Maintaining the university library
+
+The GU Tech programmes provide the semester listings. Taleem provides the practice material and selects the reference books independently. See `frontend/src/data/library.json` for authors, source URLs and licences. Third-party books retain the terms and exceptions printed in each PDF.
+
+Edit `frontend/src/data/programme-courses.json` for the three additional programmes. The BSCS workbook uses `tools/workbooks/bscs.json` and worked examples from the main course catalogue. Workbook page numbers follow the subject order in the library manifest, starting on page 2 after the cover.
+
+From the repository root, run `python tools/workbooks/build.py` with ReportLab installed, then `node frontend/scripts/library.mjs` to refresh the byte counts and `npm --prefix frontend test` to verify the index. Keep local-only board PDFs out of version control.

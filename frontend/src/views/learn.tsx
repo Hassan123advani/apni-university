@@ -2,14 +2,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Bot, FileCheck, ListChecks, SquareTerminal, Tv, type LucideIcon } from "lucide-react";
 import { SubjectCard, subjectPicture } from "@/components/SubjectCard";
 import { ProgressBrief } from "./progress";
 import { TodayPlan } from "@/components/Plan";
 import { PickedBar, usePicked } from "@/components/Picked";
-import gu from "@/data/gu.json";
-import library from "@/data/library.json";
+import { ProgrammeBrowser } from "@/components/ProgrammeBrowser";
+import { CourseReading } from "@/components/UniversityReading";
+import { courseHome } from "@/lib/programmes";
 import catalog from "@/data/catalog.json";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 
@@ -57,47 +58,11 @@ function DashboardIn() {
 }
 
 export function Subjects({ start }: { start?: { subjects: Subject[] } }) {
-  const { user, ready } = useSession(), { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects?track=uni", start), [term, setTerm] = useState(() => ready && user?.semester ? user.semester : -1), opened = useRef(0);
-  useEffect(() => { opened.current = Date.now(); }, []);
-  useEffect(() => { if (user?.semester && Date.now() - opened.current < 1500) setTerm(t => t < 0 ? user.semester : t); }, [user]); // later than that somebody is already reading, so the page must not jump
-  if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
-  return <Programme subjects={data.subjects} term={term} choose={setTerm} />;
-}
-
-function Programme({ subjects, term, choose }: { subjects: Subject[]; term: number; choose: (n: number) => void }) {
-  const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase(), selected = term === -1 ? 1 : term;
-  const terms = [1,2,3,4,5,6,7,8,9];
-  const visible = subjects.filter(s => q ? (s.code + " " + s.name + " " + s.description).toLowerCase().includes(q) : !selected || s.semester === selected);
-  const rank = (s: Subject) => gu.order.indexOf(s._id) < 0 ? 1000 : gu.order.indexOf(s._id);
-  return <>
-    <PageHead title="GU Tech BSCS">Browse eight semesters or search by course code. <a className="link" href={gu.url} target="_blank" rel="noopener noreferrer">GU Tech curriculum</a> · <Link className="link" href="/classes">School and college</Link></PageHead>
-    <div className="sheet mb-7 p-4">
-      <input className="input mb-4" type="search" aria-label="Search all subjects" placeholder="Search all semesters, e.g. CS101 or Calculus" value={query} onChange={e => setQuery(e.target.value)} />
-      <div role="group" aria-label="Semester" className="flex flex-wrap gap-2">
-        {[...terms, 0].map(n => <button key={n} aria-label={n === 0 ? "All" : n === 9 ? "Extra skills" : "Semester " + n} aria-pressed={!q && selected === n} onClick={() => { setQuery(""); choose(n); }}
-          className={`min-h-11 min-w-11 rounded-xl px-3 font-bold ${!q && selected === n ? "bg-ink text-white" : "bg-desk text-ink-deep hover:bg-[#e1ebff]"}`}>{n === 0 ? "All" : n === 9 ? "Extra skills" : n}</button>)}
-      </div>
-    </div>
-    {q && <p role="status" className="mb-5 text-soft">{visible.length} {visible.length === 1 ? "match" : "matches"} across all semesters</p>}
-    <div className="grid gap-9">{terms.map(n => {
-      const rows = visible.filter(s => s.semester === n).sort((a,b) => rank(a) - rank(b));
-      if (!rows.length) return null;
-      return <section key={n}>
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2>{semesterName(n)}</h2>
-          {n < 9 && !q && <span className="font-bold text-soft">{rows.length} courses · {gu.semesterCredits[n - 1]} credit hours</span>}</div>
-        {n >= 6 && n < 9 && <p className="mb-4 text-soft">Elective lessons are examples. Your department confirms the options for your batch.</p>}
-        <ul className="grid gap-3 md:grid-cols-2">{rows.map(s => <li key={s._id}>
-          <Link className="sheet group flex h-full items-center gap-4 p-4 transition hover:border-ink hover:shadow-md" href={"/subjects/" + s._id}>
-            <Image className="size-16 rounded-xl object-cover sm:size-20" src={subjectPicture(s._id)} alt="" width={100} height={100} />
-            <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-ink">{s.code}{s.credits && s.credits !== "Skill" && " · " + (/^\d+$/.test(s.credits) ? s.credits + (s.credits === "1" ? " credit" : " credits") : s.credits)}</span>
-            <span className="my-1 block font-head text-lg font-bold leading-tight text-ink-deep group-hover:text-ink">{s.name}</span>
-            <span className="text-sm text-soft">{s.done ? s.done + " of " + s.topics + " complete" : plural(s.topics, "topic")} · Notes & practice</span></span>
-            <span className="text-xl text-ink" aria-hidden>→</span>
-          </Link></li>)}</ul>
-      </section>;
-    })}</div>
-  </>;
+  const { user } = useSession();
+  const { data, error, loading, reload } = useApi<{ subjects: Subject[] }>("/subjects?track=uni", start);
+  if (loading) return <Loading />;
+  if (!data) return error ? <Problem error={error} retry={reload} /> : null;
+  return <ProgrammeBrowser subjects={data.subjects} semester={user?.semester} />;
 }
 
 export function SubjectView({ id, start, shelf }: { id: string; start?: SubjectData; shelf?: { books: Book[]; papers: Paper[] } }) {
@@ -105,15 +70,13 @@ export function SubjectView({ id, start, shelf }: { id: string; start?: SubjectD
   useTitle(data && (data.subject.family ? subjectName(id) : data.subject.name));
   if (loading) return <Loading />; if (!data) return error ? <Problem error={error} retry={reload} /> : null;
   const { subject: s, topics, labs } = data, track = s.track && readTrack(s.track) ? s.track : "";
-  return <><p className="mb-3"><Link className="link" href={track ? homeOf(track) : "/subjects"}>{track ? trackName(track) : "All subjects"}</Link></p>
+  return <><p className="mb-3"><Link className="link" href={track ? homeOf(track) : courseHome("bscs", s.semester)}>{track ? trackName(track) : s.semester === 9 ? "Extra skills" : "BSCS · Semester " + s.semester}</Link></p>
     <header className="on-dark sheet mb-8 grid !border-0 !bg-ink-deep text-white sm:grid-cols-[1fr_20rem]"><div className="p-6 sm:p-8"><p className="text-[#c3cdee]">{track ? trackName(track) : semesterName(s.semester)}{s.code && `, ${s.code}`}{/\d/.test(s.credits) && `, ${s.credits} credit hours`}</p><h1 className="mt-1 !text-white">{s.name}</h1><p className="mt-3 max-w-[52ch] text-[#d5ddf5]">{s.description}</p>
-      {topics.length > 0 && !quiz && <div className="mt-5 flex flex-wrap gap-3"><button className="btn btn-warm" onClick={() => setQuiz(true)}>Quiz on the whole subject</button><Link className="btn btn-ghost" href={"/exam?subject=" + s._id}>Sit an exam</Link></div>}</div>
+      {topics.length > 0 && !quiz && <div className="mt-5 flex flex-wrap gap-3">{!track && <Link className="btn btn-warm" href={"/topics/" + (topics.find(t => !t.done) || topics[0])._id}>{topics.some(t => t.done) ? "Continue learning" : "Start lesson"}</Link>}<button className={track ? "btn btn-warm" : "btn btn-ghost"} onClick={() => setQuiz(true)}>Take a quiz</button><Link className="btn btn-ghost" href={"/exam?subject=" + s._id}>Sit an exam</Link></div>}</div>
       <div className="shot max-sm:hidden"><Image src={subjectPicture(s._id)} alt="" width={720} height={405} sizes="20rem" className="absolute inset-0" /></div></header>
     {quiz && (user ? <div className="mb-10"><Quiz setup={{ subjectId: s._id, count: 15, timed: true }} exit={() => { setQuiz(false); void reload(); }} /></div> : <NeedLogin why="Log in to take a quiz." />)}
     <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]"><section><h2 className="mb-3">{track ? "Chapters" : "Topics"}</h2>{topics.length ? <ol className="sheet">{topics.map((t, i) => <li key={t._id} className="border-b border-rule last:border-0">{track ? <Link href={"/topics/" + t._id} className="group grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 px-3 py-3 hover:bg-[#f7f9fe] sm:px-4"><span aria-hidden className="grid size-11 place-items-center rounded-xl bg-[#e6ebfd] font-head font-bold tabular-nums text-ink">{t.number ?? i + 1}</span><span><span className="font-bold text-ink group-hover:underline">{t.title}</span><span className="block text-[.9375rem] text-soft">{[t.marks && (t.marks.endsWith("%") ? `${t.marks} of the paper` : `${t.marks} marks in the exam`), t.notes === false ? "Book, quiz and AI help" : `Notes, ${plural(t.questions, "important question")}`, t.videos > 0 && "video lectures"].filter(Boolean).join(", ")}</span></span>{t.done && <span className="font-bold text-good">Done</span>}</Link> : <Link href={"/topics/" + t._id} className="group grid grid-cols-[6.5rem_1fr_auto] items-center gap-x-4 px-3 py-3 hover:bg-[#f7f9fe] sm:grid-cols-[9rem_1fr_auto] sm:px-4"><span className="shot block aspect-video rounded-lg"><Image src={topicPicture(t._id) || subjectPicture(s._id)} alt="" width={800} height={450} sizes="9rem" />{lessonTime(t._id) && <span className="absolute bottom-1 right-1 rounded bg-ink-deep/90 px-1.5 text-[.8125rem] font-bold tabular-nums text-white">{clock(lessonTime(t._id)!)}</span>}</span><span><span className="font-bold text-ink group-hover:underline">{i + 1}. {t.title}</span><span className="block text-soft">{lessonTime(t._id) && <strong className="text-ink">{CLIPS[t._id] ? "Video example" : "3D video lesson"}, </strong>}{lessonTime(t._id) ? "notes" : "Notes"}, {plural(t.questions, "important question")}{t.videos > 0 && `, ${plural(t.videos, "video")}`}</span></span>{t.done && <span className="font-bold text-good">Done</span>}</Link>}</li>)}</ol> : <Empty>No topics here yet. An admin can add them.</Empty>}</section>
-      {track ? <div className="grid content-start gap-9">{shelf && shelf.books.length > 0 && <section><h2 className="mb-3">Official book</h2><BookList short books={shelf.books} /></section>}{shelf && shelf.papers.length > 0 && <section><h2 className="mb-1">Syllabus and model papers</h2><PaperList papers={shelf.papers} /></section>}</div> : <aside><h2 className="mb-3">Study resources</h2>
-        {library.filter(b => b.subjects.includes(id)).map(b => <Link key={b.id} href={"/books/" + b.id} className="sheet mb-3 block p-4 hover:border-ink"><strong className="block text-ink">{b.title} →</strong><span className="text-soft">Read and ask the AI</span></Link>)}
-        {labs.length ? <ul>{labs.map(l => <li key={l._id} className="flex justify-between gap-3 border-b border-rule py-2.5"><Link className="link" href={"/labs/" + l._id}>{l.title}</Link><span className="capitalize text-soft">{l.difficulty}</span></li>)}</ul> : <Link className="link" href="/books">Browse the library</Link>}</aside>}</div></>;
+      {track ? <div className="grid content-start gap-9">{shelf && shelf.books.length > 0 && <section><h2 className="mb-3">Official book</h2><BookList short books={shelf.books} /></section>}{shelf && shelf.papers.length > 0 && <section><h2 className="mb-1">Syllabus and model papers</h2><PaperList papers={shelf.papers} /></section>}</div> : <aside><CourseReading id={id} />{labs.length ? <><h2>Coding labs</h2><ul>{labs.map(l => <li key={l._id} className="flex justify-between gap-3 border-b border-rule py-2.5"><Link className="link" href={"/labs/" + l._id}>{l.title}</Link><span className="capitalize text-soft">{l.difficulty}</span></li>)}</ul></> : null}</aside>}</div></>;
 }
 
 export function TopicView({ id, start, book }: { id: string; start?: TopicData; book?: Book }) {

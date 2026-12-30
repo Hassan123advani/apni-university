@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ref = library.find(b => b.id === id);
-  if (!ref) return new Response(null, { status: 404 });
+  if (!ref || !ref.url.startsWith("https://")) return new Response(null, { status: 404 });
   try {
     const r = await fetch(ref.url, { redirect: "error", signal: AbortSignal.any([request.signal, AbortSignal.timeout(30000)]) });
     if (r.ok && r.body && r.headers.get("content-type")?.startsWith("application/pdf")) {

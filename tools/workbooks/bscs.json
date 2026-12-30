@@ -1,0 +1,122 @@
+{
+  "pf": {
+    "focus": "Distinguish whole-number division from a calculation that keeps the remainder.",
+    "example": "Ten students form teams of three. Integer division gives three complete teams. The remainder is one student.",
+    "question": "How many full teams of four can 23 students form?",
+    "answer": "Five full teams use 20 students. The remaining three need another arrangement."
+  },
+  "ict": {
+    "focus": "Trace how a computer turns input into useful output.",
+    "example": "A scanner reads a product code. A program looks up its price, adds it to the total and displays that amount. The saved receipt becomes a record.",
+    "question": "Where could the error be if the correct item shows the wrong price?",
+    "answer": "Check the stored price and any discount rules after confirming the scanned code is correct."
+  },
+  "calculus": {
+    "focus": "Study the value a function approaches near a missing point.",
+    "example": "For x different from 2, the expression (x squared minus 4) divided by (x minus 2) simplifies to x plus 2. Its limit at 2 is 4.",
+    "question": "What is the limit of (x squared minus 9) divided by (x minus 3) as x approaches 3?",
+    "answer": "Factor the numerator into (x minus 3) times (x plus 3). The remaining factor approaches 6."
+  },
+  "oop": {
+    "focus": "Choose which changes an object should allow through a public method.",
+    "example": "A library copy can be borrowed only when available. A borrow method checks this rule before recording a loan.",
+    "question": "What should a second request for the same copy do?",
+    "answer": "Report that the copy is already borrowed and leave its existing loan unchanged."
+  },
+  "discrete": {
+    "focus": "Translate a conditional statement into a testable rule.",
+    "example": "If a badge is valid, the gate opens. This implication fails only when the badge is valid and the gate stays shut.",
+    "question": "Does an open gate prove that a valid badge was used?",
+    "answer": "No. The rule allows other causes, such as a staff member opening the gate."
+  },
+  "dld": {
+    "focus": "Evaluate a logic circuit one gate at a time.",
+    "example": "A lamp switches on when power is present AND either of two sensors is active. With power on, sensor A off and B on, the OR result is 1 and the lamp lights.",
+    "question": "What if both sensors are on but there is no power?",
+    "answer": "The OR output is 1. The AND gate also needs power, so the final output is 0."
+  },
+  "dsa": {
+    "focus": "Compare the work done by a scan and a binary search.",
+    "example": "A scan may check all 64 names. A binary search on sorted names halves the remaining range after an unsuccessful comparison.",
+    "question": "How many candidates can remain after three halvings starting from 64?",
+    "answer": "At most eight. The successive upper bounds are 32, 16 and 8. The list must be sorted."
+  },
+  "coal": {
+    "focus": "Trace register values through a short instruction sequence.",
+    "example": "Load 9 into register A, move A into B and add 3 to A. A becomes 12 while B keeps the copied value of 9.",
+    "question": "What happens if the next instruction subtracts B from A?",
+    "answer": "A becomes 3. B stays at 9 because it was only read."
+  },
+  "linear": {
+    "focus": "Eliminate one variable by subtracting two equations.",
+    "example": "If x + y = 9 and x - y = 3, adding the equations gives 2x = 12. Hence x = 6 and y = 3.",
+    "question": "Solve x + y = 14 and x - y = 4.",
+    "answer": "Adding gives 2x = 18. Then x = 9 and y = 5. Check both original equations."
+  },
+  "db": {
+    "focus": "Represent a many-to-many relationship without repeating student details.",
+    "example": "Students can join several courses. A separate Enrolment table stores a student ID and a course ID for each selection.",
+    "question": "How can the same student be prevented from joining a course twice in a term?",
+    "answer": "Use a unique constraint on the student, course and term together."
+  },
+  "os": {
+    "focus": "Trace a scheduling decision when a task waits for a device.",
+    "example": "Task A starts reading a file. While A waits for the disk, the scheduler runs ready task B. A becomes ready again when the read completes.",
+    "question": "Must A resume immediately when the file arrives?",
+    "answer": "No. A is ready to run. The scheduling policy decides when it gets CPU time."
+  },
+  "probability": {
+    "focus": "Calculate a probability by counting equally likely outcomes.",
+    "example": "A bag contains three blue counters and two white counters. A random draw has probability 3/5 of blue.",
+    "question": "After drawing one blue counter without replacement, what is the chance of blue next?",
+    "answer": "Two blue counters remain among four counters. The probability is 2/4, or one half."
+  },
+  "se": {
+    "focus": "Turn a general requirement into an observable acceptance test.",
+    "example": "A request to make search fast becomes a test on 1,000 records with a one-second limit for at least 95 of 100 searches.",
+    "question": "Does a trial with 93 searches inside the limit pass?",
+    "answer": "No. The trial needs at least 95 successful searches under the specified conditions."
+  },
+  "cn": {
+    "focus": "Separate the jobs of the network and transport layers.",
+    "example": "A device receives traffic for two applications at one IP address. The transport protocol uses port numbers to help deliver the data to the appropriate socket.",
+    "question": "Which part helps a router choose the route to a destination network?",
+    "answer": "The destination IP address. The router compares its network prefix with the routing table."
+  },
+  "toa": {
+    "focus": "Model an even number of ones using two states.",
+    "example": "Start in even. A 1 switches between even and odd. A 0 leaves the current state unchanged. Only even is an accepting state.",
+    "question": "Does this machine accept 10110?",
+    "answer": "There are three ones, so the final state is odd. The machine rejects this input."
+  },
+  "web": {
+    "focus": "Choose an HTML element by the action a visitor expects.",
+    "example": "A link takes the reader to another page. A button opens the filters on the current page. Both need a meaningful accessible name.",
+    "question": "What should a control that clears a search field be?",
+    "answer": "Use a button with a label such as Clear search. Return focus to the input so the visitor can type again."
+  },
+  "algo": {
+    "focus": "Trace how merge sort combines two ordered sequences.",
+    "example": "Compare the fronts of [2, 7] and [1, 6]. Take 1, then 2, then 6. Append 7 to finish the ordered output.",
+    "question": "How many comparisons were needed between the two lists?",
+    "answer": "Three. Once a list is empty the remaining items can be appended in order."
+  },
+  "ai": {
+    "focus": "Compare possible actions using a measurable goal.",
+    "example": "A delivery agent chooses among routes using estimated travel time. Route A takes 12 minutes. Route B takes 9 plus a known 5-minute wait.",
+    "question": "Which route minimises expected time with these estimates?",
+    "answer": "Route A takes 12 minutes compared with 14 for B. Update the estimates if the waiting time changes."
+  },
+  "infosec": {
+    "focus": "Distinguish confidentiality, integrity and availability in a student portal.",
+    "example": "Only the student and authorised staff may view a grade. A change record supports integrity. Reliable access during results week supports availability.",
+    "question": "Which property is affected when a grade is altered without permission?",
+    "answer": "Integrity. The stored result no longer matches the authorised record."
+  },
+  "pdc": {
+    "focus": "Identify work that must happen in sequence before estimating speedup.",
+    "example": "A task spends two seconds preparing data and eight seconds processing it. Four workers divide the processing evenly. The ideal run now takes four seconds.",
+    "question": "What is the ideal speedup compared with the ten-second run?",
+    "answer": "Ten divided by four gives a speedup of 2.5. Setup remains sequential and real systems may add coordination time."
+  }
+}

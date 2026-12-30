@@ -9,9 +9,9 @@ const heading = Red_Hat_Display({ variable: "--font-heading", subsets: ["latin"]
 const urdu = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["400", "700"], preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "Taleem | School, college and GU Tech BSCS", template: "%s | Taleem" },
-  description: "Free notes, official textbooks, important questions, AI quizzes, exams and an AI tutor for every board of Pakistan, class 1 to 12, O and A Level, and the whole BSCS degree.",
-  metadataBase: new URL(site), openGraph: { title: "Taleem", description: "School, college and BSCS in one place: notes, textbooks, AI quizzes, exams and an AI tutor for every board of Pakistan.", images: ["/taleem-share.png"] },
+  title: { default: "Taleem | School, college and GU Tech courses", template: "%s | Taleem" },
+  description: "Free notes, official textbooks, important questions, AI quizzes, exams and an AI tutor for every board of Pakistan, class 1 to 12, O and A Level, and four GU Tech programmes.",
+  metadataBase: new URL(site), openGraph: { title: "Taleem", description: "School, college and university courses with video lessons, books, quizzes and an AI tutor.", images: ["/taleem-share.png"] },
   icons: { icon: "/taleem.svg", apple: "/taleem-192.png" }, applicationName: "Taleem", appleWebApp: { capable: true, title: "Taleem" },
 };
 export const viewport: Viewport = { themeColor: "#0c1533", width: "device-width", initialScale: 1 };

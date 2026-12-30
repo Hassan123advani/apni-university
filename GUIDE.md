@@ -1,5 +1,11 @@
 # Taleem guide (Roman Urdu)
 
+## GU Tech ke courses aur books
+
+**GU Tech courses** mein BSCS, BBA, MS DSAI ya MS IBF chunein. Semester ke number par tap karein ya course ka naam ya code likhein. **Copy semester link** se wohi list class mein share kar sakte hain.
+
+**Read workbook** se us course ki exercise seedha Taleem mein khulegi. Wapas jaane ke liye reader ka teer dabayein. **Library** mein programme aur semester se books filter kar sakte hain. **AI Tutor** mein apni key ya website ki configured key se AI jawab milte hain. Key na ho to reader mein page ke matn se madad milti hai.
+
 ## Apne computer par chalana
 
 1. `START.bat` par double-click karein.

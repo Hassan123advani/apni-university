@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Mic } from "lucide-react";
-import gu from "@/data/gu.json";
+import { programs, courseHome } from "@/lib/programmes";
 import catalog from "@/data/catalog.json";
 import { plural } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { className, FAMILIES, FAMILY_IDS, KEY_NAMES, readTrack, TRACKS, type Family } from "@/lib/study";
-import { SubjectCard } from "./SubjectCard";
+
 import { clock, LESSONS } from "@/lib/topics";
 import { LessonPlayer } from "./lesson/LessonPlayer";
 
@@ -18,12 +18,14 @@ export function LandingActions({ small }: { small?: boolean }) {
     : <div className="flex flex-wrap gap-3"><Link href="/signup" className="btn btn-warm">Create free account</Link><a href="#classes" className="btn btn-ghost">Look around first</a></div>;
 }
 const chip = (on: boolean) => `min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-bold ${on ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white text-text hover:border-ink"}`;
-const TERMS = [...new Set(catalog.map(s => s.semester))].sort((a, b) => a - b);
 function SubjectShelf() {
-  const { user } = useSession(), [term, setTerm] = useState(1);
-  useEffect(() => { if (user && user.role !== "teacher" && TERMS.includes(user.semester)) setTerm(user.semester); }, [user]);
-  return <><div role="group" aria-label="Semester" className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap">{TERMS.map(n => <button key={n} aria-pressed={term === n} onClick={() => setTerm(n)} className={chip(term === n)}>{n > 8 ? "Extra skills" : `Semester ${n}`}</button>)}</div>
-    <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{catalog.filter(s => s.semester === term).sort((a,b) => gu.order.indexOf(a.id) - gu.order.indexOf(b.id)).map(s => <li key={s.id}><SubjectCard id={s.id} name={s.name} note={s.code} topics={s.topics} /></li>)}</ul></>;
+  const { user } = useSession();
+  return <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{programs.map(p => <li key={p.id}>
+    <Link className="sheet group flex h-full flex-col p-5 transition hover:border-ink hover:shadow-md" href={courseHome(p.id, p.id === "bscs" && user?.semester ? user.semester : 1)}>
+      <span className="flex items-center justify-between text-sm font-bold text-ink">{p.short}<ArrowRight size={18} /></span>
+      <strong className="mb-5 mt-2 block font-head text-xl leading-tight text-ink-deep group-hover:text-ink">{p.title}</strong>
+      <span className="mt-auto text-sm text-soft">{p.semesters} semesters · {p.credits} credits</span>
+    </Link></li>)}</ul>;
 }
 type Level = "school" | "college" | "university";
 /** The front door: school, college or university, then the board, then the class. `books` says how many textbooks each class has. */

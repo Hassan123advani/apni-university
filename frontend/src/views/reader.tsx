@@ -29,7 +29,10 @@ type About = { family?: string; grade?: number; medium?: string; subject?: strin
 
 /** A book or a paper on the left, the AI on the right. On a phone the AI comes up over the lower part of the page. */
 function Reader({ id, title, sub, back, source, about, chapters, original, paper, failed }: { id: string; title: string; sub?: string; back: string; source: Source; about: About; chapters: Chapter[]; original?: string; /** what kind of paper it is, when it is no book */ paper?: string; failed: (e: BookError) => void }) {
-  const { user } = useSession(), [lang] = useLang(), [doc, setDoc] = useState<Doc | null>(null), [stuck, setStuck] = useState<(() => void) | null>(null), pages = useRef<PagesHandle>(null), [start] = useState(() => memory.get(id).page || 1), [page, setPage] = useState(start), [zoom, putZoom] = useState(1), [, redraw] = useState(0);
+  const { user } = useSession(), [lang] = useLang(), [doc, setDoc] = useState<Doc | null>(null), [stuck, setStuck] = useState<(() => void) | null>(null), pages = useRef<PagesHandle>(null), [start] = useState(() => {
+    const requested = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("page");
+    return requested && /^\d{1,4}$/.test(requested) ? Math.max(1, Number(requested)) : memory.get(id).page || 1;
+  }), [page, setPage] = useState(start), [zoom, putZoom] = useState(1), [, redraw] = useState(0);
   const [list, setList] = useState(false), [panel, setPanel] = useState(false), [marking, setMarking] = useState(false), [part, setPart] = useState<{ url: string; page: number } | null>(null), [picked, unpick] = usePicked(".words"), [wish, setWish] = useState<Wish | null>(null), [quiz, setQuiz] = useState<{ title: string; text: string; image: string } | null>(null), [typed, setTyped] = useState<string | null>(null), [busy, setBusy] = useState("");
   const thing = paper ? "paper" : "book", who = useRef(user), lost = useRef(failed), looked = useRef(1); useEffect(() => { who.current = user; lost.current = failed; });
   useEffect(() => {
@@ -77,7 +80,7 @@ function Reader({ id, title, sub, back, source, about, chapters, original, paper
     above={part && <div className="mb-2.5 flex items-start gap-3 rounded-xl border-2 border-marker bg-[#fff8ea] p-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={part.url} alt="The part of the page that you marked" className="max-h-28 min-w-0 flex-1 object-contain object-left" /><button aria-label="Remove the marked part" title="Remove the marked part" className="grid size-8 shrink-0 place-items-center rounded-lg text-ink-deep hover:bg-[#fbe5bd]" onClick={() => setPart(null)}><X aria-hidden size={18} /></button></div>} />;
   return <div className="flex h-[calc(100dvh-7.8rem-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-3.8rem)] flex-col">
     <div className="on-dark flex items-center gap-1 overflow-x-auto bg-ink-deep px-2 py-1 text-white sm:gap-2 sm:px-3">
-      <Link href={back} aria-label={`Back to the ${thing}s`} title={`Back to the ${thing}s`} className="grid h-10 w-8 shrink-0 place-items-center rounded-lg hover:bg-white/15"><ArrowLeft aria-hidden size={20} /></Link>
+      <Link href={back} aria-label={back.startsWith("/subjects/") ? "Back to course" : `Back to the ${thing}s`} title={back.startsWith("/subjects/") ? "Back to course" : `Back to the ${thing}s`} className="grid h-10 w-8 shrink-0 place-items-center rounded-lg hover:bg-white/15"><ArrowLeft aria-hidden size={20} /></Link>
       {(!paper || paper === "Syllabus") && <BarButton name="Contents" on={list} onClick={() => setList(!list)}><List aria-hidden size={20} /><span className="hidden xl:inline">Contents</span></BarButton>}
       <div className="mr-auto hidden min-w-0 md:block"><h1 className="truncate !text-base !leading-tight !tracking-normal !text-white">{title}</h1>{sub && <p className="truncate text-sm leading-tight text-[#c3cdee]">{sub}</p>}</div>
       <div className="flex items-center max-md:mx-auto"><BarButton name="Page before" disabled={!doc || page < 2} onClick={() => go({ page: page - 1 })}><ChevronUp aria-hidden size={20} /></BarButton>
@@ -107,7 +110,8 @@ const Page = ({ children }: { children: React.ReactNode }) => <div className="mx
 /** All catalogue items open inside Taleem. A saved or preloaded PDF takes priority. */
 export function BookView({ book: b, chapters, readerKey }: { book: Book; chapters: (Chapter & { notes?: string })[]; readerKey?: string }) {
   const reference = b.kind === "reference", track = `${b.family}-${b.grades[0]}`;
-  const back = reference ? "/books" : `/classes/${track}#books`;
+  const from = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("from");
+  const back = reference ? (from && /^[a-z0-9-]+$/.test(from) ? "/subjects/" + from : "/books") : `/classes/${track}#books`;
   const sub = reference ? b.medium : [trackName(track), b.medium, b.year].filter(Boolean).join(" · ");
   const [indexPage, setIndexPage] = useState(0);
   const readings = useMemo<Reading[]>(() => {

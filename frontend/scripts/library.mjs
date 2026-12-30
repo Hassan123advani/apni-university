@@ -16,6 +16,7 @@ await Promise.all(library.map(async b => {
   const file = join(base, b.id + ".pdf");
   try {
     if (valid(await readFile(file).catch(() => Buffer.alloc(0)))) return;
+    if (b.id.startsWith("guide-")) throw Error("Run python tools/workbooks/build.py from the repository root");
     const r = await fetch(b.url, { signal: AbortSignal.timeout(30000), redirect: "error" });
     if (!r.ok) throw Error("HTTP " + r.status);
     const pdf = Buffer.from(await r.arrayBuffer());

@@ -70,7 +70,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-rule bg-white px-4 py-2 sm:gap-3 sm:px-8">
         <button className="grid size-11 shrink-0 place-items-center rounded-md text-ink hover:bg-[#e2e8f6] lg:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
           {open ? <X aria-hidden size={24} /> : <Menu aria-hidden size={24} />}</button>
-        <Search />
+        {path === "/subjects" || path === "/books" || wide ? <>
+          <div className="min-w-0 flex-1 overflow-hidden lg:hidden"><div className="origin-left scale-[.82]"><Wordmark /></div></div>
+          <Link className="link hidden items-center gap-2 lg:inline-flex" href={path === "/subjects" ? "/books" : "/subjects"}>
+            {path === "/subjects" ? <><Library size={18} />Book library</> : <><GraduationCap size={20} />GU Tech courses</>}
+          </Link>
+        </> : <Search />}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           {user ? <>{user.role !== "teacher" && <span className="hidden whitespace-nowrap font-bold text-ink md:block" title="You earn points for topics, quizzes, labs and helping others">{user.points} points</span>}<Bell />
             <Link href="/profile" className="grid size-10 place-items-center rounded-full bg-ink font-bold text-white" aria-label={"Your profile, " + user.name}>{user.name[0].toUpperCase()}</Link></>
