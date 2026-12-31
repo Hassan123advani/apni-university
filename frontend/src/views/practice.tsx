@@ -121,12 +121,10 @@ export function TutorView() {
   const { track } = useSession();
   return <>
     <PageHead title="AI Tutor" action={<a className="btn btn-line" href="#activities">Flashcards, quizzes & more</a>}>
-      Ask by text, voice or photo. Check important answers against your course material.
+      Ask a question, open the matching lesson or try a practice question.
     </PageHead>
     <section className="sheet p-4 sm:p-6">
-      <Private why="Log in to ask a question and keep your study history.">
-        <Tutor starters={STARTERS[track === "uni" ? "uni" : "school"]} />
-      </Private>
+      <Tutor starters={STARTERS[track === "uni" ? "uni" : "school"]} otherStarters={STARTERS[track === "uni" ? "school" : "uni"]} />
     </section>
     <TutorActivities />
   </>;

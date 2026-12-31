@@ -8,9 +8,7 @@ import catalog from "@/data/catalog.json";
 import courses from "@/data/programme-courses.json";
 import { booksFor, courseHome, matches, programById, programs, readBook, workbookFor, type GuideCourse } from "@/lib/programmes";
 import { useSearchParams } from "next/navigation";
-import { useSession } from "@/lib/session";
 import { Tutor } from "./Tutor";
-import { NeedLogin } from "./ui";
 
 export function CourseReading({ id }: { id: string }) {
   const pack = booksFor(id);
@@ -27,7 +25,6 @@ export function CourseReading({ id }: { id: string }) {
 }
 
 export function StudyGuide({ course: c }: { course: GuideCourse }) {
-  const { user } = useSession();
   const p = programById(c.program), order = workbookFor(p.id).subjects;
   const i = order.indexOf(c.id), after = courses.find(s => s.id === order[i + 1]);
   const [chat, setChat] = useState(false);
@@ -41,7 +38,7 @@ export function StudyGuide({ course: c }: { course: GuideCourse }) {
         <button aria-expanded={chat} aria-controls="course-chat" onClick={() => setChat(!chat)} className="btn btn-line"><Bot size={18} />AI Tutor</button>
       </div>
     </header>
-    <div id="course-chat">{chat && <section className="mb-7">{user ? <Tutor starters={["Explain " + c.name + " with an everyday example", "Help me solve this " + c.name + " exercise. " + c.example + " " + c.question, "Test my understanding of " + c.name]} /> : <NeedLogin why="Log in to ask the AI Tutor about this course." />}</section>}</div>
+    <div id="course-chat">{chat && <section className="mb-7"><Tutor starters={["Explain " + c.name + " with an everyday example", "Help me solve this " + c.name + " exercise. " + c.example + " " + c.question, "Test my understanding of " + c.name]} /></section>}</div>
     <div className="grid gap-7 lg:grid-cols-[1.7fr_1fr]">
       <article>
         <div className="sheet p-5 sm:p-7">

@@ -10,7 +10,7 @@ import { Markdown } from "./Markdown";
 import { MicButton, ReadAloud, type Lang } from "./Voice";
 
 // The talk with the AI. The tutor, the book reader and the study tools all use this one.
-export type Turn = { role: "user" | "assistant"; content: string; pics?: string[]; mode?: "ai" | "notes"; blind?: boolean; related?: { id: string; title: string }[] };
+export type Turn = { role: "user" | "assistant"; content: string; pics?: string[]; mode?: "ai" | "notes" | "device" | "calculation"; unit?: string; exercise?: number; practice?: boolean; blind?: boolean; related?: { id: string; title: string }[] };
 /** A question that was typed on another page and goes with the person to the tutor. */
 export const carry: { now: { q: string; pics: string[] } | null } = { now: null };
 export type Extra = { images?: string[]; topicId?: string; task?: string; book?: object; mode?: "viva" };
@@ -41,6 +41,7 @@ export function useAsk(store: string) {
   const saved=useRef<Turn[]>([]), active=useRef("");
   useEffect(() => {
     let old:Turn[]=[];
+    if (!owner) { active.current=store; saved.current=old; put(old); return () => stop.current?.abort(); }
     try { const data=JSON.parse(sessionStorage.getItem(store) || "[]"); if (Array.isArray(data)) old=data; }catch{}
     active.current=store; saved.current=old; put(old);
     const close=readPrivate(owner,privateKey,data=>{
@@ -53,28 +54,35 @@ export function useAsk(store: string) {
     return ()=>{close();stop.current?.abort();};
   }, [store,put,owner,privateKey]);
   useEffect(() => {
-    if(!turns.length || busy || now.current!==turns || saved.current===turns || active.current!==store)return;
+    if(!owner || !turns.length || busy || now.current!==turns || saved.current===turns || active.current!==store)return;
     saved.current=turns;
     const local=turns.slice(-30).map(({ pics, ...t })=>t);
     try{sessionStorage.setItem(store,JSON.stringify(local));}catch{}
     savePrivate(owner,privateKey,local.map(({role,content})=>({role,content})));
   }, [turns,busy,store,owner,privateKey]);
   /** Sends a question. `again` asks the last question once more, for example with another page of the book. Returns the answer, or null when it was stopped. */
-  const ask = useCallback(async (q: string, { lang, extra, pics = [], again = false }: { lang: Lang; extra?: Extra; pics?: string[]; again?: boolean }): Promise<{ text: string; tags: Tag[] } | null> => {
+  const ask = useCallback(async (q: string, { lang, extra, pics = [], again = false, localTrack }: { lang: Lang; localTrack?: string; extra?: Extra; pics?: string[]; again?: boolean }): Promise<{ text: string; tags: Tag[] } | null> => {
     q = q.trim(); if (!again && ((!q && !pics.length) || stop.current)) return null; const before = now.current;
     const past: Turn[] = again ? before : [...before, { role: "user", content: q || "Look at this photo and help me with it.", ...(pics.length && { pics }) }]; put(past); setError(""); setBusy(true);
     const ctl = stop.current = new AbortController(); let raw = "";
     // A photo stays part of the talk for a few questions, so "explain step 2" still knows which photo is meant.
     const lately = past.filter(t => t.role === "user").slice(-3).flatMap(t => t.pics || []).slice(-3), images = [...(extra?.images || []), ...lately].slice(0, 4);
     try {
+      if (localTrack) {
+        const { courseAnswer } = await import("@/lib/courseTutor");
+        const result = await courseAnswer({ question: past.at(-1)!.content, lang, history: past.slice(0,-1), topicId: extra?.topicId, track: localTrack, signal: ctl.signal });
+        if (ctl.signal.aborted) return null;
+        put([...past, { role: "assistant", ...result }]);
+        return { text: result.content, tags: [] };
+      }
       const r = await fetch("/api/ai/chat", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ ...extra, lang, images: images.length ? images : undefined, messages: past.slice(-12).map(({ role, content }) => ({ role, content })) }) });
       await readStream<Partial<Turn>>(r, (text, head) => { raw = text; put([...past, { role: "assistant", content: readTags(text).text, ...head }]); });
       const a = readTags(raw); if (!a.text) put(past); return a;
     } catch (e) { if ((e as Error).name === "AbortError") return null; setError(message(e)); if (!raw) put(past); return null; }
-    finally { stop.current = null; setBusy(false); }
+    finally { if (stop.current === ctl) { stop.current = null; setBusy(false); } }
   }, [put]);
   const say = useCallback((text: string) => put([...now.current, { role: "assistant", content: text }]), [put]);
-  const clear = useCallback(() => { put([]); setError(""); savePrivate(owner,privateKey,[]); try { sessionStorage.removeItem(store); } catch {} }, [put, store,owner,privateKey]);
+  const clear = useCallback(() => { put([]); setError(""); if (owner) savePrivate(owner,privateKey,[]); try { sessionStorage.removeItem(store); } catch {} }, [put, store,owner,privateKey]);
   const localReply = (q: string, text: string) => put([...now.current, { role: "user", content: q }, { role: "assistant", content: text }]);
   return { turns, busy, error, ask, say, localReply, clear, setError, halt: () => stop.current?.abort() };
 }
@@ -93,9 +101,9 @@ export function Turns({ turns, busy, lang, wait = "Thinking…", small }: { turn
     const by = Math.min(e.getBoundingClientRect().bottom - bottom + 14, q.getBoundingClientRect().top - top - 12); if (by > 0) (box || window).scrollBy({ top: by });
   }, [busy, count, length]);
   return <div aria-live="polite" className={small ? "grid gap-5" : "grid gap-6"}>{turns.map((t, i) => t.role === "user" ? <div key={i} ref={i === last ? asked : undefined} className="grid max-w-[60ch] justify-items-end gap-2 justify-self-end">{!!t.pics?.length && <div className="flex flex-wrap justify-end gap-2">{t.pics.map((p, j) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={j} src={p} alt="Your photo" className="max-h-44 max-w-full rounded-lg border border-rule" />)}</div>}<p dir="auto" className="whitespace-pre-wrap rounded-xl bg-ink px-4 py-2.5 text-white">{t.content}</p></div>
-    : <div key={i} className={`border-l-[3px] border-[#ffb648] ${small ? "pl-3.5" : "pl-4 sm:pl-6"}`}>{t.blind && <p className="mb-3 rounded-lg bg-[#fff1d9] px-3 py-2 text-[.9375rem]">This AI cannot see pictures, so it used only the words. Google AI Studio is free and can see them.</p>}<Markdown math small={small}>{t.content || "…"}</Markdown>
+    : <div key={i} className={`border-l-[3px] border-[#ffb648] ${small ? "pl-3.5" : "pl-4 sm:pl-6"}`}>{t.blind && <p className="mb-3 rounded-lg bg-[#fff1d9] px-3 py-2 text-[.9375rem]">The answer uses only the text. This model cannot read photos.</p>}{t.mode && t.mode !== "ai" && <p className="mb-2 text-sm font-bold text-soft">{t.mode === "device" ? "On-device AI" : t.mode === "calculation" ? "Calculation" : "Course notes"}</p>}<Markdown math small={small}>{t.content || "…"}</Markdown>
       {!!t.related?.length && <p className="mt-4">From the notes: {t.related.map((r, j) => <span key={r.id}>{j > 0 && ", "}<Link className="link" href={"/topics/" + r.id}>{r.title}</Link></span>)}</p>}
-      {t.mode === "ai" && !(busy && i === turns.length - 1) && <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><ReadAloud text={t.content} lang={lang} /><CopyButton text={t.content} /></p>}</div>)}
+      {t.content && !(busy && i === turns.length - 1) && <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><ReadAloud text={t.content} lang={lang} /><CopyButton text={t.content} /></p>}</div>)}
     {busy && turns.at(-1)?.role === "user" && <p className="text-soft">{wait}</p>}<div ref={end} /></div>;
 }
 
