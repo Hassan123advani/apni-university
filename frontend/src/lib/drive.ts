@@ -1,6 +1,8 @@
 "use client";
 import { api } from "./api";
 
+export const googleSite = () => typeof window !== "undefined" && location.origin === "https://taleem-digital.vercel.app" ? "taleem" : "default";
+
 // Only these data sets can be synced. Tokens live in memory and are sent only to Google.
 type Access = { token: string; seconds: number };
 type State = { owner:string; linked:boolean; access?:Promise<Access>; expires:number; abort:AbortController; ids:Map<string,string>; revisions:Map<string,number>; queue:Map<string,Promise<void>> };

@@ -11,7 +11,7 @@ before(async () => {
     let body = ''; for await (const x of q) body += x; const f = new URLSearchParams(body);
     if (f.get('code') === 'check') { const good = f.get('client_secret') === 'GOCSPX-' + 'a'.repeat(28) && f.get('client_id') === '12-ab.apps.googleusercontent.com'; return res.writeHead(good ? 400 : 401, { 'content-type': 'application/json' }).end(JSON.stringify({ error_description: good ? 'Malformed auth code.' : 'The provided client secret is invalid.' })); }
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ...(f.get('code') === 'demo-drive' || f.get('refresh_token') === 'test-refresh' ? {scope:'https://www.googleapis.com/auth/drive.appdata',refresh_token:'test-refresh',access_token:'test-access'} : {}), id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' })); }).listen(4193);
-  app = await start(4104, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4193/token' });
+  app = await start(4104, { FRONTEND_URL: 'http://localhost:3000,https://taleem-digital.vercel.app', GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4193/token' });
   tea = await app.signup('Bilal', 'teacher', { semester: undefined }); ali = await app.signup('Ali'); sara = await app.signup('Sara'); admin = await app.admin();
 });
 after(async () => { await app.stop(); fake.close(); });
@@ -39,6 +39,29 @@ test('Drive connects only after consent from the matching account and can be dis
   assert.deepEqual(ok(await user.post('/drive/access', { userId })), { token: 'test-access', seconds: 3600 });
   ok(await user.del('/drive', { userId }));
   ok(await user.post('/drive/access', { userId }), 409);
+});
+
+test('a second Taleem host keeps the registered Google callback and completes on the original session', async () => {
+  const user = await app.signup('Domain student');
+  const start = await user.get('/drive/connect?site=taleem&next=/profile');
+  const params = new URL(start.headers.get('location')).searchParams;
+  assert.equal(params.get('redirect_uri'), 'http://localhost:3000/api/auth/google/callback');
+  const path = '/auth/google/callback?code=demo-drive&state=' + encodeURIComponent(params.get('state'));
+  const bounce = await app.client().get(path);
+  const there = new URL(bounce.headers.get('location'));
+  assert.equal(there.origin, 'https://taleem-digital.vercel.app');
+  assert.equal(there.pathname, '/api/auth/google/return');
+  const step = there.pathname.slice(4) + there.search;
+  assert.match((await app.client().get(step)).headers.get('location'), /cancelled/);
+  claims = { email: user.user.email };
+  assert.equal((await user.get(step)).headers.get('location'), there.origin + '/profile');
+  assert.equal(ok(await user.get('/drive/status')).linked, true);
+  const startLogin = await user.get('/auth/google?site=taleem&next=/classroom');
+  const next = new URL(startLogin.headers.get('location')).searchParams;
+  const callback = await app.client().get('/auth/google/callback?code=x&state=' + encodeURIComponent(next.get('state')));
+  const final = new URL(callback.headers.get('location'));
+  assert.equal(final.origin, there.origin);
+  assert.equal((await user.get(final.pathname.slice(4)+final.search)).headers.get('location'), there.origin + '/classroom');
 });
 
 async function google(c, email, extra = {}, opts = {}) {
