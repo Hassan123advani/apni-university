@@ -2,7 +2,7 @@
 
 ## GU Tech ke courses aur books
 
-**GU Tech courses** mein BSCS, BBA, MS DSAI ya MS IBF chunein. Semester ke number par tap karein ya course ka naam ya code likhein. **Copy semester link** se wohi list class mein share kar sakte hain.
+**BSCS Courses**, **BBA Courses**, **MS DSAI Courses** ya **MS IBF Courses** chunein. Bookmark se course is browser mein rakh sakte hain. **Saved** se list aur **Continue** se pichla course khulta hai. Semester ke number par tap karein ya course ka naam ya code likhein. **Copy semester link** se wohi list class mein share kar sakte hain.
 
 **Read workbook** se us course ki exercise seedha Taleem mein khulegi. Wapas jaane ke liye reader ka teer dabayein. **Library** mein programme aur semester se books filter kar sakte hain. **AI Tutor** mein apni key ya website ki configured key se AI jawab milte hain. Key na ho to reader mein page ke matn se madad milti hai.
 
@@ -128,3 +128,15 @@ Har user **AI tutor** ke page par apni free key jod sakta hai (Google AI Studio,
 - **Quizzes:** hamare sawal, AI ke naye sawal, ya apni purani ghaltiyan.
 - **Exams:** ghari chalti hai, poori screen par khulta hai. Tab badalne par warning, teesri warning par exam khud submit. Us dauran notes, chat, compiler aur AI tutor band.
 - **My progress:** rozana ka graph, mazboot aur kamzor topics. "Practise my weak topics" se kamzor topics ka quiz banta hai.
+
+## Teacher aur student
+
+Teacher ke dashboard par Classroom, Whiteboard, papers, channel aur sessions hain. Class mein **Post note** se elaan karein. **Needs review** se aaya hua kaam dekhein. **Attendance** mein tareekh ke mutabiq haazri lagayein, Save attendance dabayein aur CSV download karein. Student apna **My attendance**, **My marks** aur **To do** dekhta hai.
+
+Whiteboard mein **Copy board link** se us waqt ki drawing aur labels share hote hain. Jis ke paas link hoga woh copy khol sakega. Editing ke baad naya link banayein. Link mein private data mat likhein.
+
+## Google Drive
+
+Login par **Connect my Google Drive after login** chunein ya **Profile** se connect karein. Taleem wale email ka Google account chunein. Permission dene ke baad Drive ki private app folder mein tutor, book aur viva ki har guftagu ke aakhri 30 text messages, saved courses, pichla course aur whiteboard draft sync hote hain. Photos aur API keys sync nahin hotin. Shared class records Taleem par rehte hain. **Disconnect** se sync band ho jati hai. Pehle se saved files ko hatane ke liye Drive settings mein app data delete karein.
+
+Admin ke liye Google Cloud mein isi OAuth client ke project par Drive API enable karein. Scope `https://www.googleapis.com/auth/drive.appdata` aur existing callback `/api/auth/google/callback` use hota hai. Public login aur Google consent dono sahi site address par configure karein.

@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { c } from '../db.js';
-import { str, oneOf, int, fail, id, limit, settings, sign, verify, kick } from '../lib.js';
-import { login, selfUser } from '../auth.js';
+import { encrypt, decrypt, str, oneOf, int, fail, id, limit, settings, sign, verify, kick } from '../lib.js';
+import { signedIn, login, selfUser } from '../auth.js';
 import { PROD, FRONTEND_URLS } from '../config.js';
 import { googleToken } from '../meet.js';
 import { allowedEmail, placeOf } from './auth.js';
@@ -13,6 +13,63 @@ const SITE = FRONTEND_URLS[0], BACK = SITE + '/api/auth/google/callback';
 const cookie = { httpOnly: true, sameSite: 'lax', secure: PROD, path: '/api' };
 const safe = n => typeof n === 'string' && /^\/(?![/\\])/.test(n) ? n.slice(0, 300) : '/dashboard';
 
+// Google Drive is opt-in, independently of Google login. Tokens are never put into a URL.
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const limited = t => {
+  const scopes = (t.scope || '').split(' ');
+  return scopes.includes(DRIVE_SCOPE) && scopes.every(s => [DRIVE_SCOPE, 'openid', 'email', 'profile', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/userinfo.profile'].includes(s));
+};
+r.get('/drive/connect', signedIn, async (q, res) => {
+  const s = await settings(), next = safe(q.query.next);
+  if (!s.googleClientId || !s.googleClientSecret) return res.redirect(SITE + '/profile?drive=off');
+  if (!q.query.reconnect && await c('driveLinks').findOne({ _id: q.user._id })) return res.redirect(SITE + next);
+  const nonce = crypto.randomBytes(24).toString('hex');
+  res.cookie('hj_drive', nonce, { ...cookie, maxAge: 600000 });
+  res.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: s.googleClientId, redirect_uri: BACK, response_type: 'code', scope: 'openid email ' + DRIVE_SCOPE,
+    access_type: 'offline', prompt: 'consent', login_hint: q.user.email,
+    state: sign({ drive: nonce, user: q.user._id, next }, 600000)
+  }));
+});
+async function connectDrive(q, res, state) {
+  res.clearCookie('hj_drive', cookie);
+  const failure = what => res.redirect(SITE + '/profile?drive=' + what);
+  if (!q.user || state.user !== q.user._id || state.drive !== q.cookies.hj_drive || typeof q.query.code !== 'string') return failure('cancelled');
+  try {
+    const s = await settings();
+    const grant = await googleToken({ code: q.query.code, client_id: s.googleClientId, client_secret: s.googleClientSecret, redirect_uri: BACK, grant_type: 'authorization_code' });
+    if (!grant.refresh_token || !limited(grant)) return failure('scope');
+    // Like the login route, only accept claims returned directly by Google's token endpoint.
+    const p = JSON.parse(Buffer.from(grant.id_token.split('.')[1], 'base64url'));
+    if (p.aud !== s.googleClientId || !/^(https:\/\/)?accounts\.google\.com$/.test(p.iss) || !(p.exp * 1000 > Date.now()) ||
+        p.email_verified !== true || p.email.toLowerCase() !== q.user.email.toLowerCase()) return failure('email');
+    await c('driveLinks').updateOne({ _id: q.user._id }, { $set: { refresh: encrypt(grant.refresh_token) } }, { upsert: true });
+    return res.redirect(SITE + safe(state.next));
+  } catch { return failure('failed'); }
+}
+r.get('/drive/status', signedIn, async (q, res) => {
+  const linked = !!await c('driveLinks').findOne({ _id: q.user._id }, { projection: { _id: 1 } });
+  res.set('Cache-Control', 'no-store').json({ linked, userId: q.user._id });
+});
+r.post('/drive/access', signedIn, async (q, res) => {
+  if (q.body.userId !== q.user._id) fail(403, 'This session changed');
+  await limit('drive:' + q.user._id, 60, 3600);
+  const row = await c('driveLinks').findOne({ _id: q.user._id });
+  if (!row) fail(409, 'Connect Drive first');
+  const s = await settings();
+  let t;
+  try {
+    t = await googleToken({ client_id: s.googleClientId, client_secret: s.googleClientSecret, refresh_token: decrypt(row.refresh), grant_type: 'refresh_token' });
+  } catch { fail(502, 'Reconnect Google Drive in your profile'); }
+  if (!t.access_token || !limited(t)) fail(403, 'Reconnect with app data access only');
+  res.set('Cache-Control', 'no-store').json({ token: t.access_token, seconds: t.expires_in || 3600 });
+});
+r.delete('/drive', signedIn, async (q, res) => {
+  if (q.body.userId !== q.user._id) fail(403, 'This session changed');
+  await c('driveLinks').deleteOne({ _id: q.user._id });
+  res.json({ ok: true });
+});
+
 r.get('/auth/google', async (q, res) => {
   const s = await settings(); if (!s.googleClientId || !s.googleClientSecret) return res.redirect(SITE + '/login?google=off');
   const nonce = crypto.randomBytes(16).toString('hex');
@@ -22,7 +79,9 @@ r.get('/auth/google', async (q, res) => {
 });
 r.get('/auth/google/callback', async (q, res) => {
   await limit('glogin:' + q.ip, 600, 900);
-  const st = verify(q.query.state); res.clearCookie('hj_g', cookie);
+  const st = verify(q.query.state);
+  if (st?.drive) return connectDrive(q, res, st);
+  res.clearCookie('hj_g', cookie);
   if (!st?.glogin || st.glogin !== q.cookies.hj_g || typeof q.query.code !== 'string') return res.redirect(SITE + '/login?google=failed');
   let p;
   try {

@@ -93,6 +93,7 @@ r.post('/classroom/check', staff, async (q, res) => {
 async function byCode(q, v) {
   await limit('join:' + q.user._id, 30, 3600); const code = /([A-Z0-9]{6})\/?$/.exec(str(v, 'Class code', { max: 200 }).toUpperCase().replace(/[\s-]/g, ''))?.[1];
   const k = code && await c('classes').findOne({ code }) || fail(404, 'No class has this code. Ask your teacher for the code again.'); if (k.ownerId === q.user._id) fail(400, 'This is your own class. Send the code to your students.');
+  if (q.user.role === 'teacher') fail(403, 'Use a learner account to join a class');
   if (k.archived) fail(409, 'This class is finished'); await mayEnter(k, q.user); return k;
 }
 r.get('/classroom/find/:code', signedIn, async (q, res) => { const k = await byCode(q, q.params.code); res.json({ class: { id: k._id, name: k.name, section: k.section, teacher: k.teacher }, inside: !!await c('classmembers').findOne({ _id: seat(k._id, q.user._id) }) }); });
@@ -115,7 +116,7 @@ r.put('/classroom/:id', staff, async (q, res) => {
 async function drop(files, classId) { for (const f of files) { const left = await c('files').findOneAndUpdate({ _id: f.id }, { $pull: { classIds: classId } }, { returnDocument: 'after' }); if (left && !left.classIds?.length) await removeFile(f.id); } }
 export async function removeClass(k) {
   for (const n of ['classwork', 'handins']) await drop((await c(n).find({ classId: k._id, 'files.0': { $exists: true } }, { projection: { files: 1 } }).toArray()).flatMap(x => x.files), k._id);
-  for (const n of ['classwork', 'handins', 'classmembers']) await c(n).deleteMany({ classId: k._id }); await c('reports').deleteMany({ classId: k._id }); await c('classes').deleteOne({ _id: k._id });
+  for (const n of ['classwork', 'handins', 'classmembers', 'attendance']) await c(n).deleteMany({ classId: k._id }); await c('reports').deleteMany({ classId: k._id }); await c('classes').deleteOne({ _id: k._id });
 }
 r.delete('/classroom/:id', staff, async (q, res) => { await removeClass(await mine(q.user, q.params.id)); res.json({ ok: true }); });
 /** Takes somebody out of a class. The work is kept but hidden, so nothing is lost when the person comes back. */
@@ -128,6 +129,41 @@ r.post('/classroom/:id/report', signedIn, async (q, res) => {
 
 // Students and the mark book
 const byRoll = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }), people = async classId => (await c('classmembers').find({ classId }).toArray()).sort((a, b) => (a.roll ? 0 : 1) - (b.roll ? 0 : 1) || byRoll.compare(a.roll || '', b.roll || '') || byRoll.compare(a.name, b.name));
+// One attendance entry per learner and local calendar day. The roster is never returned to a learner.
+function calendarDay(value) {
+  if (typeof value !== 'string' || !/^20\d\d-\d\d-\d\d$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value)
+    fail(400, 'Choose a valid date');
+  return value;
+}
+r.get('/classroom/:id/attendance', signedIn, async (q, res) => {
+  const { k, own } = await enter(q.user, q.params.id);
+  const date = calendarDay(q.query.date);
+  const classId = k._id;
+  if (!own) {
+    const days = await c('attendance').find({ classId, userId: q.user._id, day: { $gte: date.slice(0, 7) + '-01', $lte: date.slice(0, 7) + '-31' } },
+      { projection: { _id: 0, day: 1, status: 1 } }).sort({ day: -1 }).toArray();
+    return res.json({ days });
+  }
+  const roster = await people(classId);
+  const saved = new Map((await c('attendance').find({ classId, day: date }).toArray()).map(row => [row.userId, row.status]));
+  res.json({ roster: roster.map(({ userId, name, roll }) => ({ userId, name, roll, status: saved.get(userId) || '' })) });
+});
+r.put('/classroom/:id/attendance', staff, async (q, res) => {
+  const k = await mine(q.user, q.params.id), classId = k._id;
+  if (k.archived) fail(409, 'This class is finished');
+  const day = calendarDay(q.body.date), rows = q.body.rows;
+  if (!Array.isArray(rows) || !rows.length || rows.length > FULL) fail(400, 'Choose students first');
+  const valid = new Set((await people(classId)).map(x => x.userId));
+  const changes = rows.map(row => {
+    const { userId, status } = row || {};
+    if (!valid.delete(userId) || !['present', 'absent', 'late', 'excused', ''].includes(status)) fail(400, 'Check the student and attendance value');
+    const filter = { _id: classId + ':' + day + ':' + userId };
+    return status ? { updateOne: { filter, update: { $set: { day, classId, userId, status } }, upsert: true } } : { deleteOne: { filter } };
+  });
+  await c('attendance').bulkWrite(changes);
+  res.json({ ok: true });
+});
+
 r.get('/classroom/:id/students', staff, async (q, res) => {
   const k = await mine(q.user, q.params.id), [students, work, hands] = await Promise.all([people(k._id), c('classwork').find({ classId: k._id, kind: { $ne: 'note' } }, { projection: { title: 1, marks: 1, dueAt: 1, kind: 1, createdAt: 1 } }).sort({ createdAt: 1 }).toArray(), c('handins').find({ classId: k._id, ...HERE }, { projection: { text: 0, comments: 0, files: 0 } }).toArray()]);
   const at = new Map(hands.map(h => [h._id, h])); res.json({ class: view(k, true), work, students: students.map(s => ({ id: s.userId, name: s.name, roll: s.roll, at: s.at, cells: Object.fromEntries(work.map(w => { const h = at.get(`${w._id}:${s.userId}`); return [w._id, { state: stateOf(w, h), marks: h?.marks ?? null }]; })) })) });
@@ -200,7 +236,7 @@ export function sameWords(list, given = '') {
 
 // Handing in
 r.post('/classroom/work/:id/handin', signedIn, async (q, res) => {
-  const { w, k, own: teacher } = await openWork(q), b = q.body, u = q.user, key = seat(w._id, u._id); if (teacher) fail(400, 'This is your own class'); if (k.archived) fail(409, 'This class is finished'); if (w.kind !== 'assignment') fail(400, 'Nothing has to be handed in here');
+  const { w, k, own: teacher } = await openWork(q), b = q.body, u = q.user, key = seat(w._id, u._id); if (teacher) fail(400, 'This is your own class'); if (q.user.role === 'teacher') fail(403, 'Only learners can submit work'); if (k.archived) fail(409, 'This class is finished'); if (w.kind !== 'assignment') fail(400, 'Nothing has to be handed in here');
   await limit('handin:' + u._id, 60, 3600); const old = await c('handins').findOne({ _id: key }), now = new Date(), over = !!w.dueAt && +now > +w.dueAt + GRACE; if (old?.markedAt) fail(409, 'Your teacher has already marked this work');
   if (over && !w.late && !old?.again) fail(409, 'The time is over. Your teacher does not take late work here.');
   const text = str(b.text, 'Your answer', { max: 30000, optional: true }), link = url(b.link, 'Link', { optional: true }); if (!text && !link && !b.files?.length && b.done !== true) fail(400, 'Write your answer, or add a photo or a file');
@@ -219,7 +255,7 @@ r.post('/classroom/work/:id/comments', signedIn, async (q, res) => {
 /** Starts the quiz, or opens it again when the page was closed. There is one try, until the teacher gives another. */
 r.post('/classroom/work/:id/quiz', signedIn, async (q, res) => {
   const { w, k, own: teacher } = await openWork(q), key = seat(w._id, q.user._id), again = async h => { const z = await c('quizzes').findOne({ _id: h.quizId, userId: q.user._id }); if (z && !z.finishedAt && (!z.endsAt || z.endsAt > new Date())) return res.json(paper(z)); fail(409, z?.finishedAt ? 'You have done this quiz already' : 'The time was over before you submitted. Ask your teacher for another try.'); };
-  if (teacher) fail(400, 'This is your own class'); if (w.kind !== 'quiz') fail(400, 'This is not a quiz'); const h = await c('handins').findOne({ _id: key }); if (h?.quizId) return again(h);
+  if (teacher) fail(400, 'This is your own class'); if (q.user.role === 'teacher') fail(403, 'Only learners can submit work'); if (w.kind !== 'quiz') fail(400, 'This is not a quiz'); const h = await c('handins').findOne({ _id: key }); if (h?.quizId) return again(h);
   if (k.archived) fail(409, 'This class is finished'); if (w.dueAt && Date.now() > +w.dueAt && !w.late) fail(409, 'The time for this quiz is over');
   const mcqs = await c('mcqs').aggregate([{ $match: { topicId: { $in: w.topics.map(t => t.id) } } }, { $sample: { size: w.count } }]).toArray(); if (!mcqs.length) fail(404, 'There are no questions for this quiz any more. Tell your teacher.');
   const z = await begin(q.user, { label: w.title, subjectId: w.subjectId, topicId: w.topics.length === 1 ? w.topics[0].id : null, items: mcqs.map(toItem), minutes: w.minutes, exam: w.strict, work: { workId: w._id, showAt: w.dueAt > new Date() ? w.dueAt : null } });

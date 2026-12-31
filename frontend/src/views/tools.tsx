@@ -159,7 +159,7 @@ function WordsTool() {
 }
 
 function VivaTool({ lang }: { lang: Lang }) {
-  const params = useSearchParams(), pick = usePick({ topic: params.get("topic") }), [on, setOn] = useState(""), [loud, setLoud] = useState(true), chat = useAsk("viva:" + on), told = useRef(0), extra = useMemo(() => ({ topicId: on, mode: "viva" as const }), [on]);
+  const params = useSearchParams(), pick = usePick({ topic: params.get("topic") }), [on, setOn] = useState(""), [loud, setLoud] = useState(true), chat = useAsk("viva:" + (useSession().user?.id || "") + ":" + on), told = useRef(0), extra = useMemo(() => ({ topicId: on, mode: "viva" as const }), [on]);
   const last = chat.turns.at(-1), start = () => { if (!pick.topic) return; chat.clear(); setOn(pick.topic); told.current = 0; };
   useEffect(() => { if (on && !chat.turns.length && !chat.busy && !chat.error) void chat.ask("I am ready. Ask the first question.", { lang, extra }); }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // the examiner speaks

@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { api, clearCache } from "./api";
+import { startDrive, stopDrive } from "./drive";
 import { trackOf } from "./study";
 import type { Config, Me, Notice } from "./types";
 
@@ -54,6 +55,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     return () => { s.close(); setSocket(null); };
   }, [id, toast]);
 
+  useEffect(() => {
+    if (ready && config?.googleLogin && user) startDrive(user.id);
+    else stopDrive();
+    return () => stopDrive();
+  }, [ready, config?.googleLogin, user?.id]);
   const value = useMemo(() => ({ user, ready, slow, track, guest, config, socket, unread, setUser, refresh, setUnread, toast }), [user, ready, slow, track, guest, config, socket, unread, setUser, refresh, toast]);
   return <Ctx.Provider value={value}>{children}
     <div aria-live="polite" className="fixed bottom-4 left-4 right-4 z-50 flex max-lg:bottom-20 flex-col items-start gap-2 sm:right-auto sm:max-w-sm">

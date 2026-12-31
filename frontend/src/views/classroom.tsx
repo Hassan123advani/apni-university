@@ -11,6 +11,7 @@ import { Attached, Chapters, KINDS, Lines, Tag } from "@/components/Work";
 import { api, day, message, plural, useApi, useTitle } from "@/lib/api";
 import { csv, due, dueLine, over, waits, type Kind, type Klass, type State, type Tally, type Todo, type Work } from "@/lib/classroom";
 import { useSession } from "@/lib/session";
+import { Attendance } from "@/components/Attendance";
 import { WorkForm } from "./classwork";
 
 type Home = { teaching: (Klass & Tally)[]; joined: (Klass & { todo: number })[]; todo: Todo[]; teacher: boolean; checked: boolean; asked: boolean };
@@ -32,11 +33,11 @@ function Guest() {
 function HomeIn() {
   const { data: d, error, loading, reload } = useApi<Home>("/classroom"), [make, setMake] = useState(false), router = useRouter();
   if (loading) return <Loading />; if (!d) return error ? <Problem error={error} retry={reload} /> : null;
-  const live = [...d.teaching, ...d.joined].filter(k => !k.archived), old = [...d.teaching, ...d.joined].filter(k => k.archived);
+  const live = (d.teacher ? d.teaching : d.joined).filter(k => !k.archived), old = (d.teacher ? d.teaching : d.joined).filter(k => k.archived);
   return <><PageHead title="Classroom" action={d.teacher && <button className="btn" onClick={() => setMake(true)}><Plus aria-hidden size={20} />New class</button>}>{d.teacher ? "Give homework and quizzes, see who handed in, and give marks." : "Homework from your teacher, the work you hand in, and your marks."}</PageHead>
     {d.teacher && !d.checked && <CheckNote asked={d.asked} reload={reload} />}
     {!d.teacher && !live.length && <JoinBox big />}
-    {d.joined.length > 0 && <section className="mb-10"><h2 className="mb-3">To do</h2>{d.todo.length ? <TodoRows list={d.todo} /> : <p className="sheet px-5 py-4 text-soft">Nothing is waiting for you.</p>}</section>}
+    {!d.teacher && d.joined.length > 0 && <section className="mb-10"><h2 className="mb-3">To do</h2>{d.todo.length ? <TodoRows list={d.todo} /> : <p className="sheet px-5 py-4 text-soft">Nothing is waiting for you.</p>}</section>}
     {live.length > 0 ? <section><h2 className="mb-3">{d.teacher ? "Your classes" : "My classes"}</h2><ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{live.map(k => <li key={k.id}><KlassCard k={k} /></li>)}</ul></section>
       : d.teacher && <section className="sheet max-w-2xl p-6 sm:p-8"><h2>Make your first class</h2><ol className="mt-4 grid gap-3">{STEPS[0][1].map((x, n) => <li key={x} className="flex gap-3"><span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e6ebfd] font-bold text-ink">{n + 1}</span>{x}</li>)}</ol><button className="btn mt-6" onClick={() => setMake(true)}>Make a class</button></section>}
     {!d.teacher && live.length > 0 && <div className="mt-10"><JoinBox /></div>}
@@ -79,16 +80,16 @@ function JoinIn({ code }: { code: string }) {
 
 const ClassFields = ({ k }: { k?: Klass }) => <><Text label="Name of the class" name="name" required minLength={2} maxLength={60} defaultValue={k?.name} placeholder="For example: Physics 9-A" /><Text label="Section or time (optional)" name="section" maxLength={60} defaultValue={k?.section} placeholder="For example: Morning, Room 12" /><SubjectPick name="subjectId" start={k?.subjectId} /></>;
 export function RoomView({ id }: { id: string }) { return <Private why="Log in to open this class."><RoomIn id={id} /></Private>; }
-type Tab = "work" | "students" | "marks" | "settings";
+type Tab = "attendance" | "work" | "students" | "marks" | "settings";
 function RoomIn({ id }: { id: string }) {
   const params = useSearchParams(), router = useRouter(), url = "/classroom/" + id, { data: d, error, loading, reload } = useApi<Room>(url), tab = (params.get("tab") || "work") as Tab, [invite, setInvite] = useState(params.has("invite")); useTitle(d?.class.name);
   if (loading) return <Loading />; if (!d) return error ? <><p><Link className="link" href="/classroom">Classroom</Link></p><Problem error={error} retry={reload} /></> : null;
   const k = d.class, marked = d.work.filter(w => w.state === "marked");
-  if (k.own && params.has("new")) return <><p className="mb-2"><Link className="link" href={url}>{k.name}</Link></p><WorkForm k={k} others={d.others || []} done={async () => { await reload(); router.push(url); }} /></>;
+  if (k.own && params.has("new")) return <><p className="mb-2"><Link className="link" href={url}>{k.name}</Link></p><WorkForm k={k} initial={params.get("kind") === "note" ? "note" : "assignment"} others={d.others || []} done={async () => { await reload(); router.push(url); }} /></>;
   return <><header className="on-dark sheet mb-7 grid !border-0 !bg-ink-deep text-white sm:grid-cols-[1fr_17rem]"><div className="p-6 sm:p-8"><Link href="/classroom" className="font-bold text-[#c3cdee] underline underline-offset-4">Classroom</Link><h1 className="mt-1.5 !text-white">{k.name}</h1><p className="mt-1.5 text-lg text-[#d5ddf5]">{[k.section, k.own ? plural(k.members, "student") : k.teacher].filter(Boolean).join(", ")}</p>
-      {k.own && !k.archived && <div className="mt-6 flex flex-wrap gap-3"><Link className="btn btn-warm" href={url + "?new=1"}><Plus aria-hidden size={20} />Give work</Link><button className="btn btn-ghost" onClick={() => setInvite(true)}><UserPlus aria-hidden size={19} />Invite students</button></div>}{k.archived && <p className="mt-4 font-bold text-marker">This class is finished. You can still read everything.</p>}</div><div className="shot max-sm:hidden"><Image src={picture(k.subjectId)} alt="" width={720} height={405} sizes="17rem" className="absolute inset-0" /></div></header>
-    {(k.own || marked.length > 0) && <Tabs label="Parts of this class" value={tab} set={t => router.replace(t === "work" ? url : `${url}?tab=${t}`, { scroll: false })} items={k.own ? [["work", "Work"], ["students", "Students"], ["marks", "Marks"], ["settings", "Settings"]] : [["work", "Work"], ["marks", "My marks"]]} />}
-    {k.own ? tab === "students" ? <Students k={k} invite={() => setInvite(true)} /> : tab === "marks" ? <MarkBook k={k} /> : tab === "settings" ? <Settings k={k} reload={reload} /> : <WorkList d={d} /> : tab === "marks" ? <MyMarks list={marked} /> : <WorkList d={d} />}
+      {k.own && !k.archived && <div className="mt-6 flex flex-wrap gap-3"><Link className="btn btn-warm" href={url + "?new=1"}><Plus aria-hidden size={20} />Give work</Link><button className="btn btn-ghost" onClick={() => setInvite(true)}><UserPlus aria-hidden size={19} />Invite students</button><Link className="btn btn-ghost" href={url + "?new=1&kind=note"}>Post note</Link><Link className="btn btn-ghost" href="/whiteboard">Whiteboard</Link></div>}{k.archived && <p className="mt-4 font-bold text-marker">This class is finished. You can still read everything.</p>}</div><div className="shot max-sm:hidden"><Image src={picture(k.subjectId)} alt="" width={720} height={405} sizes="17rem" className="absolute inset-0" /></div></header>
+    {<Tabs label="Parts of this class" value={tab} set={t => router.replace(t === "work" ? url : `${url}?tab=${t}`, { scroll: false })} items={k.own ? [["work", "Work"], ["students", "Students"], ["attendance", "Attendance"], ["marks", "Marks"], ["settings", "Settings"]] : [["work", "Work"], ["attendance", "My attendance"], ["marks", "My marks"]]} />}
+    {tab === "attendance" ? <Attendance k={k}/> : k.own ? tab === "students" ? <Students k={k} invite={() => setInvite(true)} /> : tab === "marks" ? <MarkBook k={k} /> : tab === "settings" ? <Settings k={k} reload={reload} /> : <WorkList d={d} /> : tab === "marks" ? <MyMarks list={marked} /> : <WorkList d={d} />}
     {!k.own && <Ways k={k} />}{k.own && <Invite k={k} open={invite} close={() => setInvite(false)} reload={reload} />}</>;
 }
 
@@ -98,9 +99,26 @@ function WorkRow({ w, k }: { w: Item; k: Klass }) {
     {k.own ? <span className="flex flex-wrap items-center gap-2 max-sm:pl-[3.75rem]"><span className="text-soft">{w.handed} of {k.members} handed in</span>{!!w.toMark && <span className="rounded-full bg-marker px-3 py-0.5 text-[.9375rem] font-bold text-ink-deep">{w.toMark} to mark</span>}{!!w.asks && <span className="rounded-full bg-[#fdeaf0] px-3 py-0.5 text-[.9375rem] font-bold text-[#b3233f]">{plural(w.asks, "question")}</span>}</span> : <span className="max-sm:pl-[3.75rem]"><Tag state={w.state!} marks={w.got} most={w.marks} /></span>}</Link></li>;
 }
 function WorkList({ d }: { d: Room }) {
-  const k = d.class, todo = k.own ? [] : d.work.filter(w => ["todo", "again", "open"].includes(w.state!) && w.kind !== "note" || (w.state === "missing" && w.late)).sort((a, b) => +new Date(a.dueAt || "2999-01-01") - +new Date(b.dueAt || "2999-01-01")), rest = d.work.filter(w => !todo.includes(w));
+  const [text, setText] = useState(""), [filter, setFilter] = useState("all");
+  const k = d.class;
+  const isTodo = (w: Item) => (["todo", "again", "open"].includes(w.state!) && w.kind !== "note") || (w.state === "missing" && w.late);
+  const action = (w: Item) => k.own ? !!(w.toMark || w.asks) : isTodo(w);
+  const list = d.work.filter(w => {
+    if (filter !== "all" && !(filter === "action" ? action(w) : w.kind === filter)) return false;
+    return [w.title,w.body,...w.topics.map(t => t.title)].join(" ").toLowerCase().includes(text.trim().toLowerCase());
+  });
+  const todo = k.own ? [] : list.filter(isTodo).sort((a, b) => +new Date(a.dueAt || "2999-01-01") - +new Date(b.dueAt || "2999-01-01"));
+  const rest = list.filter(w => !todo.includes(w));
+  const filters = [["all", "All work"], ["action", (k.own ? "Needs review" : "To do") + " (" + d.work.filter(action).length + ")"], ["assignment", "Homework"], ["quiz", "Quizzes"], ["note", "Notes"]];
   if (!d.work.length) return <Empty>{k.own ? <>Nothing here yet. {k.members ? "Give the first homework, a quiz or a note." : "Invite your students first, then give them work."}</> : "Your teacher has not given any work yet. You get a message here when it comes."}</Empty>;
-  return <div className="grid grid-cols-[minmax(0,1fr)] gap-9">{todo.length > 0 && <section><h2 className="mb-3">To do</h2><ul className="sheet">{todo.map(w => <WorkRow key={w._id} w={w} k={k} />)}</ul></section>}{rest.length > 0 && <section>{todo.length > 0 && <h2 className="mb-3">Done and notes</h2>}<ul className="sheet">{rest.map(w => <WorkRow key={w._id} w={w} k={k} />)}</ul></section>}</div>;
+  return <>
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap gap-1.5" aria-label="Filter classwork" role="group">{filters.map(([value,label]) =>
+        <button key={value} onClick={()=>setFilter(value)} aria-pressed={filter===value} className="min-h-11 rounded-xl border border-rule bg-white px-3 text-sm font-bold text-ink hover:border-ink aria-pressed:bg-ink-deep aria-pressed:text-white">{label}</button>)}</div>
+      <input type="search" aria-label="Search classwork" value={text} onChange={e => setText(e.target.value)} placeholder="Find a task or chapter" className="input sm:!w-60"/>
+    </div>
+    {list.length===0 && <Empty>No matching work. <button className="link" onClick={()=>{setFilter("all");setText("");}}>Reset filters</button></Empty>}
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-9">{todo.length > 0 && <section><h2 className="mb-3">To do</h2><ul className="sheet">{todo.map(w => <WorkRow key={w._id} w={w} k={k} />)}</ul></section>}{rest.length > 0 && <section>{todo.length > 0 && <h2 className="mb-3">Done and notes</h2>}<ul className="sheet">{rest.map(w => <WorkRow key={w._id} w={w} k={k} />)}</ul></section>}</div></>;
 }
 function MyMarks({ list }: { list: Item[] }) {
   const counted = list.filter(w => w.marks && w.got != null), got = counted.reduce((a, w) => a + w.got!, 0), most = counted.reduce((a, w) => a + w.marks!, 0);

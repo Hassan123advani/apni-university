@@ -15,7 +15,7 @@ type Role = typeof roles[number][0];
 type Step = [title:string, text:string, href:string, requires?:"login"|"teacher"|"mentor"];
 
 function steps(role:Role, classPath:string, semester:number) : Step[] {
-  const board:Step=["Draw an explanation","Try a pen, add labels and draw boxes. Save a PNG to attach to an assignment or to keep in your notes.","/whiteboard"];
+  const board:Step=["Draw an explanation","Try a pen, add labels and draw boxes. Copy a link to share the complete board, or attach the PNG to an assignment.","/whiteboard"];
   const quiz:Step=["Take a practice quiz","Choose a subject, set a question count and check the answers after you finish. Use the mistakes option for another round.","/quiz","login"];
   const tutor:Step=["Explore AI Tutor","Open flashcards, summaries, mind maps, writing practice and the oral exam from one page. AI generation requires a configured key.","/tutor"];
   const progress:Step=["Review your progress","Look at recent quiz scores and find topics that need another attempt. Complete a topic to see your progress change.","/progress","login"];
@@ -24,6 +24,7 @@ function steps(role:Role, classPath:string, semester:number) : Step[] {
     ["Prepare a paper","Choose a chapter, set the number of questions and print a practice paper. Start with ready questions or use AI with a configured key.","/ai/paper","login"],
     board,
     ["Post homework","Open a class and add an assignment. Set a due date, include instructions and attach a file or a chapter. Use a quiz for automatic marking.","/classroom","teacher"],
+    ["Take attendance","Open a class, choose Attendance and set the date. Mark present, late, absent or excused, then save.","/classroom","teacher"],
     ["Mark and give feedback","Open a submission, give marks and write a private comment. You can return the work for another attempt or export the class mark book.","/classroom","teacher"],
     ["Publish a lesson","Create a teaching channel for reusable notes and videos. Check the audience before making material public.","/studio","teacher"],
     ["Plan a session","Set a topic and a time, then check the available meeting options. Share joining information with your class.","/sessions","teacher"],tutor

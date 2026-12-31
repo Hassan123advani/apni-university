@@ -27,6 +27,25 @@ test('a class is made by a teacher and joined with its code', async () => {
   const s = ok(await ali.get('/classroom')); assert.equal(s.joined[0].name, 'OS morning'); assert.equal(s.joined[0].code, undefined, 'students do not see the code'); ok(await ali.get(`/classroom/${klass}/students`), 403);
   assert.deepEqual(ok(await tea.get(`/classroom/${klass}/students`)).students.map(x => x.roll), ['7', '12']); ok(await other.get('/classroom/' + klass), 404); ok(await other.get(`/classroom/${klass}/students`), 404);
 });
+
+test('only the class owner records attendance and each learner sees only their own dates', async () => {
+  const path = '/classroom/' + klass + '/attendance', date = '2026-12-22', get = path + '?date=' + date;
+  const rows = [{ userId: ali.user.id, status: 'present' }, { userId: sara.user.id, status: 'absent' }];
+  ok(await other.post('/classroom/join', { code, name: 'Other teacher' }), 403);
+  ok(await ali.put(path, { date, rows }), 403);
+  ok(await other.put(path, { date, rows }), 404);
+  ok(await tea.put(path, { date: '2026-02-31', rows }), 400);
+  ok(await tea.put(path, { date, rows: [rows[0], rows[0]] }), 400);
+  ok(await tea.put(path, { date, rows: [...rows, { userId: other.user.id, status: 'present' }] }), 400);
+  assert.deepEqual(ok(await ali.get(get)), { days: [] });
+  ok(await tea.put(path, { date, rows }));
+  assert.deepEqual(ok(await tea.get(get)).roster.map(r => r.status), ['absent', 'present']);
+  assert.deepEqual(ok(await ali.get(get)), { days: [{ day: date, status: 'present' }] });
+  assert.deepEqual(ok(await sara.get(get)), { days: [{ day: date, status: 'absent' }] });
+  ok(await tea.put(path, { date, rows: [{ userId: ali.user.id, status: '' }] }));
+  assert.deepEqual(ok(await ali.get(get)), { days: [] });
+  assert.deepEqual(ok(await sara.get(path + '?date=2026-11-01')), { days: [] });
+});
 test('homework: give it, hand it in, change it, mark it, and nobody else sees it', async () => {
   const sheet = await file(tea, klass, 'Questions sheet.pdf'); ok(await other.post(`/classroom/${klass}/work`, { title: 'Hack', body: 'x' }), 404); ok(await ali.post(`/classroom/${klass}/work`, { title: 'Hack', body: 'x' }), 403);
   ok(await tea.post(`/classroom/${klass}/work`, { title: 'Late', dueAt: new Date(Date.now() - 1e6).toISOString() }), 400); ok(await tea.post(`/classroom/${klass}/work`, { title: 'Bad link', link: 'javascript:alert(1)' }), 400);

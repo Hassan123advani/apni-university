@@ -10,11 +10,36 @@ before(async () => {
   fake = http.createServer(async (q, res) => {
     let body = ''; for await (const x of q) body += x; const f = new URLSearchParams(body);
     if (f.get('code') === 'check') { const good = f.get('client_secret') === 'GOCSPX-' + 'a'.repeat(28) && f.get('client_id') === '12-ab.apps.googleusercontent.com'; return res.writeHead(good ? 400 : 401, { 'content-type': 'application/json' }).end(JSON.stringify({ error_description: good ? 'Malformed auth code.' : 'The provided client secret is invalid.' })); }
-    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' })); }).listen(4193);
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ...(f.get('code') === 'demo-drive' || f.get('refresh_token') === 'test-refresh' ? {scope:'https://www.googleapis.com/auth/drive.appdata',refresh_token:'test-refresh',access_token:'test-access'} : {}), id_token: 'h.' + Buffer.from(JSON.stringify({ aud: 'cid', iss: 'https://accounts.google.com', exp: Date.now() / 1000 + 600, email_verified: true, ...claims })).toString('base64url') + '.s' })); }).listen(4193);
   app = await start(4104, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', GOOGLE_TOKEN_URL: 'http://localhost:4193/token' });
   tea = await app.signup('Bilal', 'teacher', { semester: undefined }); ali = await app.signup('Ali'); sara = await app.signup('Sara'); admin = await app.admin();
 });
 after(async () => { await app.stop(); fake.close(); });
+
+test('Drive connects only after consent from the matching account and can be disconnected', async () => {
+  const user = await app.signup('Drive student'), userId = user.user.id;
+  const scope = 'https://www.googleapis.com/auth/drive.appdata';
+  const drive = async email => {
+    claims = { email };
+    const start = await user.get('/drive/connect?next=/classroom');
+    const params = new URL(start.headers.get('location')).searchParams;
+    assert.equal(params.get('access_type'), 'offline');
+    assert.equal(params.get('scope'), 'openid email ' + scope);
+    const finish = await user.get('/auth/google/callback?code=demo-drive&state=' + encodeURIComponent(params.get('state')));
+    return finish.headers.get('location');
+  };
+  ok(await app.client().get('/drive/status'), 401);
+  assert.equal(ok(await user.get('/drive/status')).linked, false);
+  assert.match(await drive('other@uni.edu.pk'), /drive=email/);
+  assert.equal(ok(await user.get('/drive/status')).linked, false);
+  assert.match(await drive(user.user.email), /\/classroom$/);
+  assert.deepEqual(ok(await user.get('/drive/status')), { userId, linked: true });
+  ok(await user.post('/drive/access', { userId: ali.user.id }), 403);
+  ok(await ali.post('/drive/access', { userId: ali.user.id }), 409);
+  assert.deepEqual(ok(await user.post('/drive/access', { userId })), { token: 'test-access', seconds: 3600 });
+  ok(await user.del('/drive', { userId }));
+  ok(await user.post('/drive/access', { userId }), 409);
+});
 
 async function google(c, email, extra = {}, opts = {}) {
   claims = { email, name: 'Google Person', ...extra };

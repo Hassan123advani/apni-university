@@ -76,8 +76,8 @@ export async function removeUser(u) {
   await c('requests').deleteMany({ juniorId: u._id }); await c('requests').updateMany({ seniorId: u._id }, { $set: { seniorName: 'Deleted account' } });
   await c('meetings').updateMany({ hostId: u._id }, { $set: { status: 'cancelled', hostName: 'Deleted account' } }); await c('meetings').updateMany({ attendees: u._id }, { $pull: { attendees: u._id } });
   await c('rooms').updateMany({ type: 'dm', members: u._id }, { $set: { [`names.${u._id}`]: 'Deleted account', last: '' } });
-  for (const n of ['progress', 'quizzes', 'submissions', 'handins', 'awards', 'notifications', 'logins', 'watches']) await c(n).deleteMany(own);
-  await c('decks').deleteMany(own); await c('plans').deleteOne({ _id: u._id }); await c('aikeys').deleteOne({ _id: u._id }); await c('users').deleteOne({ _id: u._id });
+  for (const n of ['progress', 'quizzes', 'submissions', 'handins', 'attendance', 'awards', 'notifications', 'logins', 'watches']) await c(n).deleteMany(own);
+  await c('decks').deleteMany(own); await c('plans').deleteOne({ _id: u._id }); await c('aikeys').deleteOne({ _id: u._id }); await c('driveLinks').deleteOne({ _id: u._id }); await c('users').deleteOne({ _id: u._id });
 }
 
 async function readPost(b, user) {

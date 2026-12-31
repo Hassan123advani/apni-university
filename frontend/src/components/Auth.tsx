@@ -21,14 +21,15 @@ function Kind({ value, set }: { value: string; set: (v: string) => void }) {
 
 /** Only ever return to a page of this site. */
 function useNext() { const n = useSearchParams().get("next") || ""; return /^\/(?![/\\])/.test(n) ? n : "/dashboard"; }
-function useEnter() {
-  const router = useRouter(), next = useNext(), { user, setUser } = useSession();
-  useEffect(() => { if (user) router.replace(next); }, [user, next, router]);
+function useEnter(sync = false) {
+  const router = useRouter(), target = useNext(), next = sync ? '/api/drive/connect?next=' + encodeURIComponent(target) : target, { user, setUser } = useSession();
+  useEffect(() => { if (user) { if (next.startsWith('/api/drive/connect?')) window.location.replace(next); else router.replace(next); } }, [user, next, router]);
   return { next, setUser };
 }
 export function Login() {
-  const { next, setUser } = useEnter(), { slow } = useSession(), google = GOOGLE[useSearchParams().get("google") || ""];
-  return <><h1 className="!text-3xl">Log in</h1>{slow && <p className="mt-3 text-soft">The server is waking up. This can take up to a minute.</p>}{google && <p role="alert" className="mt-3 font-bold text-[#b3233f]">{google}</p>}<Google next={next} />
+  const [sync,setSync] = useState(false), { next, setUser } = useEnter(sync), { slow, config } = useSession(), google = GOOGLE[useSearchParams().get("google") || ""];
+  return <><h1 className="!text-3xl">Log in</h1>{slow && <p className="mt-3 text-soft">The server is waking up. This can take up to a minute.</p>}{google && <p role="alert" className="mt-3 font-bold text-[#b3233f]">{google}</p>}{config?.googleLogin && <label className="mt-4 flex items-start gap-3 rounded-xl bg-desk p-3 text-sm"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-ink" checked={sync} onChange={e => setSync(e.target.checked)} />
+      <span><strong className="block">Connect my Google Drive after login</strong>Save tutor chats, bookmarks and whiteboard drafts in private app storage. Use the same Google email. Optional.</span></label>}<Google next={next} />
     <Form className="mt-6" button="Log in" busy="Logging in…" run={async v => setUser((await api<{ user: Me }>("/login", { body: v })).user)}>
       <Text label="Email" name="email" type="email" autoComplete="email" required /><Text label="Password" name="password" type="password" autoComplete="current-password" required /></Form>
     <p className="mt-6">New here? <Link className="link" href={"/signup?next=" + encodeURIComponent(next)}>Create an account</Link></p><p className="mt-2"><Link className="link" href="/reset">Forgot your password?</Link></p></>;

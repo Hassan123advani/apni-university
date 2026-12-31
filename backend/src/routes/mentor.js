@@ -21,6 +21,7 @@ r.get('/requests', social, async (q, res) => {
   res.json({ mine: mine.map(add), helping: helping.map(add), open, mentor: isMentor(q.user) });
 });
 r.post('/requests', social, async (q, res) => {
+  if (q.user.role === 'teacher') fail(403, 'Use Help students to respond to a learner');
   await limit('request:' + q.user._id, 8, 3600);
   const subjectId = str(q.body.subjectId, 'Subject', { optional: true }), sub = subjectId ? await c('subjects').findOne({ _id: subjectId }) : null;
   const doc = { _id: id(), juniorId: q.user._id, juniorName: q.user.name, semester: q.user.semester, study: studyName(q.user), topic: str(q.body.topic, 'Topic', { max: 120, min: 3 }), description: str(q.body.description, 'What you need', { max: 2000, min: 10 }), subjectId: sub?._id || null, subject: sub?.name || null, ...(isPupil(q.user) && { pupil: true }), status: 'pending', createdAt: new Date() };

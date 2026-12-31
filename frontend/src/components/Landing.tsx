@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Mic } from "lucide-react";
+import { ArrowRight, ChevronDown, Mic } from "lucide-react";
 import { programs, courseHome } from "@/lib/programmes";
 import catalog from "@/data/catalog.json";
 import { plural } from "@/lib/api";
@@ -17,12 +17,30 @@ export function LandingActions({ small }: { small?: boolean }) {
   return small ? <div className="flex gap-3"><Link href="/login" className="btn btn-line btn-small">Log in</Link><Link href="/signup" className="btn btn-small max-sm:!hidden">Join free</Link></div>
     : <div className="flex flex-wrap gap-3"><Link href="/signup" className="btn btn-warm">Create free account</Link><a href="#classes" className="btn btn-ghost">Look around first</a></div>;
 }
+export function ProgrammePicker() {
+  const { user } = useSession();
+  const [open, setOpen] = useState(false);
+  return <div className="relative flex rounded-xl bg-ink text-white shadow-lg shadow-blue-900/15"
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+    onKeyDown={e => { if (e.key === "Escape") { setOpen(false); e.currentTarget.querySelector("button")?.focus(); } }}>
+    <Link href="/subjects" className="inline-flex min-h-12 items-center rounded-l-xl pl-3 pr-2 text-sm font-bold hover:bg-blue-800 sm:px-5 sm:text-base">BSCS Courses</Link>
+    <button type="button" aria-expanded={open} aria-controls="programme-links" aria-label="More programmes" onClick={() => setOpen(!open)} className="grid min-h-12 w-11 place-items-center rounded-r-xl border-l border-white/30 hover:bg-blue-800">
+      <ChevronDown size={18} className={open ? "rotate-180" : ""} />
+    </button>
+    <div id="programme-links" hidden={!open} className="absolute left-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-rule bg-white p-1.5 text-ink-deep shadow-xl">
+      {programs.map(p => <Link key={p.id} href={courseHome(p.id, p.id === "bscs" && user?.semester ? user.semester : 1)} className="block rounded-xl px-3 py-2 hover:bg-desk">
+        <strong className="block">{p.short} Courses</strong><span className="text-sm text-soft">{p.title}</span>
+      </Link>)}
+    </div>
+  </div>;
+}
+
 const chip = (on: boolean) => `min-h-11 shrink-0 rounded-full border-[1.5px] px-4 font-bold ${on ? "border-ink bg-ink text-white" : "border-[#8590ae] bg-white text-text hover:border-ink"}`;
 function SubjectShelf() {
   const { user } = useSession();
   return <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{programs.map(p => <li key={p.id}>
     <Link className="sheet group flex h-full flex-col p-5 transition hover:border-ink hover:shadow-md" href={courseHome(p.id, p.id === "bscs" && user?.semester ? user.semester : 1)}>
-      <span className="flex items-center justify-between text-sm font-bold text-ink">{p.short}<ArrowRight size={18} /></span>
+      <span className="flex items-center justify-between text-sm font-bold text-ink">{p.short} Courses<ArrowRight size={18} /></span>
       <strong className="mb-5 mt-2 block font-head text-xl leading-tight text-ink-deep group-hover:text-ink">{p.title}</strong>
       <span className="mt-auto text-sm text-soft">{p.semesters} semesters · {p.credits} credits</span>
     </Link></li>)}</ul>;

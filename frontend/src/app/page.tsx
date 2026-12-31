@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Waypoints, ArrowRight, BookOpen, Bot, CirclePlay, Code, GraduationCap, ListChecks, School } from "lucide-react";
+import { Waypoints, BookOpen, Bot, CirclePlay, Code, GraduationCap, ListChecks, School } from "lucide-react";
 import { Brand } from "@/components/Brand";
-import { ClassChooser, LandingActions, SampleLesson, SampleQuestion } from "@/components/Landing";
+import { ClassChooser, LandingActions, ProgrammePicker, SampleLesson, SampleQuestion } from "@/components/Landing";
 import { BOOKS } from "@/lib/courses";
 
 const books: Record<string, number> = {};
@@ -22,45 +22,47 @@ export default function Home() {
     <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
       <Brand />
       <nav aria-label="Main" className="hidden gap-7 font-bold lg:flex">
-        {[["/subjects", "GU Tech courses"], ["/classes", "School & college"], ["/books", "Books"], ["/videos", "Videos"], ["/tutor", "AI Tutor"]].map(([href,label]) =>
+        {[["/#classes", "Programmes"], ["/classes", "School & college"], ["/books", "Books"], ["/videos", "Videos"], ["/tutor", "AI Tutor"]].map(([href,label]) =>
           <Link key={href} href={href} className="hover:text-ink">{label}</Link>)}
       </nav>
       <LandingActions small />
     </header>
     <main>
-      <section className="bg-[linear-gradient(120deg,#f4f8ff,#ebf2ff)]">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-9 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1.02fr] lg:gap-14 lg:py-16">
+      <section className="relative border-y border-rule bg-[radial-gradient(ellipse_at_84%_70%,#dbe7ff,transparent_53%),linear-gradient(105deg,#fff_0%,#f2f7ff_84%)]">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[1fr_1.04fr] lg:gap-12 lg:py-14">
           <div>
-            <div className="mb-5 flex items-center gap-2 text-sm font-bold text-ink"><GraduationCap size={21} />Class 1 to 12 · Cambridge · University</div>
-            <h1 className="!text-[clamp(2.55rem,5.25vw,4.75rem)] !leading-[1.02] !tracking-[-.043em]">What will you<br /> <span className="text-ink">learn today?</span></h1>
-            <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-soft sm:text-xl">Pick a subject, watch a worked example or ask a question while you read.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/subjects" className="btn !min-h-12 max-sm:!px-2.5 max-sm:text-sm">GU Tech courses <ArrowRight size={18} /></Link>
-              <Link href="/classes" className="btn btn-line !min-h-12 max-sm:!px-2.5 max-sm:text-sm"><School size={18} />School & college</Link>
+            <div className="mb-4 flex items-center gap-2 text-sm font-bold text-ink"><GraduationCap size={20} />Class 1 to 12 · Cambridge · University</div>
+            <h1 className="!text-[clamp(2.8rem,5.3vw,4.6rem)] !leading-[1.03] !tracking-[-.046em]">What will you<br/><span className="text-ink">learn today?</span></h1>
+            <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-soft sm:text-lg">Read a chapter, watch a lesson and test yourself. Ask the tutor when you get stuck.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+              <ProgrammePicker />
+              <Link href="/classes" className="btn btn-line !min-h-12 !rounded-xl !border-rule !bg-white !px-3 !text-ink-deep hover:!border-ink max-sm:text-sm"><School size={18} className="max-sm:hidden"/>School & college</Link>
             </div>
-            <Link href="/tour" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-ink hover:underline"><Waypoints size={19} />Explore student and teacher features <ArrowRight size={17} /></Link>
+            <Link href="/tour" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink hover:underline"><Waypoints size={18}/>Take the student & teacher tour</Link>
           </div>
           <div className="relative isolate">
-            <div aria-hidden className="absolute -right-2 -top-3 -z-10 h-28 w-40 rounded-tr-3xl bg-[radial-gradient(#82aaff_1.7px,transparent_1.7px)] [background-size:11px_11px] sm:-right-4 sm:-top-5" />
-            <div className="relative aspect-[1.52] overflow-hidden rounded-[2rem] shadow-[0_20px_50px_-25px_#18377480]">
-              <Image src="/img/hero-small.webp" alt="Students assembling a robot in a computer lab" fill preload sizes="(min-width:1024px) 565px, 92vw" className="object-cover" />
-              <Link href="/topics/pf.loops" className="absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-3 pr-5 shadow-lg hover:bg-white sm:bottom-6 sm:left-6">
-                <span className="grid size-10 place-items-center rounded-full bg-ink text-white"><CirclePlay size={23} /></span>
-                <span><span className="block text-xs font-bold text-ink">Try a 3D lesson</span><strong>How loops work</strong></span>
-              </Link>
-            </div>
+            <div aria-hidden className="absolute -right-2 -top-4 -z-10 size-32 bg-[radial-gradient(#81a1ed_1.7px,transparent_1.7px)] [background-size:12px_12px] sm:-right-5" />
+            <div aria-hidden className="absolute inset-0 -z-10 rotate-3 rounded-[2rem] bg-ink" />
+            <Link href="/topics/pf.loops" className="group relative block aspect-[1.48] overflow-hidden rounded-[1.8rem] shadow-[0_20px_50px_-25px_#18377480]">
+              <Image src="/img/hero-small.webp" alt="" fill preload sizes="(min-width:1024px) 565px, 92vw" className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#081938] via-transparent to-transparent" />
+              <span className="absolute inset-x-5 bottom-5 flex items-center gap-3 text-white sm:inset-x-8 sm:bottom-8">
+                <span className="grid size-12 place-items-center rounded-full bg-marker text-ink-deep transition-transform motion-safe:group-hover:scale-110"><CirclePlay size={26} /></span>
+                <span><span className="block text-xs font-bold uppercase tracking-widest text-blue-100">Watch a 3D lesson</span><strong className="font-head text-xl">How loops work</strong></span>
+              </span>
+            </Link>
           </div>
         </div>
       </section>
       <nav aria-label="Study tools" className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-7 sm:gap-4 sm:px-8 lg:grid-cols-4">
-        {tools.map(([Icon,title,note,href,colors]) => <Link key={href} href={href} className="sheet group flex flex-col gap-3 p-4 transition hover:border-ink hover:shadow-md sm:flex-row sm:items-center">
+        {tools.map(([Icon,title,note,href,colors]) => <Link key={href} href={href} className="sheet group flex flex-col gap-3 p-4 transition motion-safe:hover:-translate-y-1 hover:border-ink hover:shadow-md sm:flex-row sm:items-center">
           <span className={`grid size-12 shrink-0 place-items-center rounded-[.9rem] ${colors}`}><Icon size={25} /></span>
           <span><strong className="block font-head text-base text-ink-deep group-hover:text-ink sm:text-lg">{title}</strong><span className="text-sm text-soft">{note}</span></span>
         </Link>)}
       </nav>
       <section id="classes" className="mx-auto max-w-7xl scroll-mt-5 px-4 pb-12 pt-6 sm:px-8">
         <h2 className="!text-3xl sm:!text-4xl">Find your subjects</h2>
-        <p className="mt-2 text-soft">Choose a GU Tech programme or find your school board and class.</p>
+        <p className="mt-2 text-soft">Choose a programme, or select your school board and class.</p>
         <ClassChooser books={books} />
       </section>
       <div className="bg-desk"><SampleLesson /></div>

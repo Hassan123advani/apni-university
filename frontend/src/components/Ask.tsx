@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Camera, Check, Copy, Send, Square, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readPrivate, savePrivate } from "@/lib/drive";
 import { message } from "@/lib/api";
 import { readTags, type Tag } from "@/lib/commands";
 import { useSession } from "@/lib/session";
@@ -36,8 +37,28 @@ export async function readStream<H>(r: Response, got: (text: string, head: H) =>
 export function useAsk(store: string) {
   const [turns, setTurns] = useState<Turn[]>([]), [busy, setBusy] = useState(false), [error, setError] = useState(""), stop = useRef<AbortController | null>(null), now = useRef<Turn[]>([]);
   const put = useCallback((t: Turn[]) => { now.current = t; setTurns(t); }, []);
-  useEffect(() => { let old: Turn[] = []; try { old = JSON.parse(sessionStorage.getItem(store) || "[]"); } catch {} put(old); return () => stop.current?.abort(); }, [store, put]);
-  useEffect(() => { if (turns.length && !busy) try { sessionStorage.setItem(store, JSON.stringify(turns.slice(-30).map(({ pics, ...t }) => t))); } catch {} }, [turns, busy, store]);
+  const [kind,owner,...rest]=store.split(":"), privateKey=kind+":"+rest.join(":");
+  const saved=useRef<Turn[]>([]), active=useRef("");
+  useEffect(() => {
+    let old:Turn[]=[];
+    try { const data=JSON.parse(sessionStorage.getItem(store) || "[]"); if (Array.isArray(data)) old=data; }catch{}
+    active.current=store; saved.current=old; put(old);
+    const close=readPrivate(owner,privateKey,data=>{
+      if(now.current!==saved.current || stop.current || !Array.isArray(data) || data.length>30 ||
+        !data.every(t=>t && ["user","assistant"].includes(t.role) && typeof t.content==="string"))return;
+      const safe:Turn[]=data.map(({role,content})=>({role,content}));
+      saved.current=safe;put(safe);
+      try{sessionStorage.setItem(store,JSON.stringify(safe));}catch{}
+    });
+    return ()=>{close();stop.current?.abort();};
+  }, [store,put,owner,privateKey]);
+  useEffect(() => {
+    if(!turns.length || busy || now.current!==turns || saved.current===turns || active.current!==store)return;
+    saved.current=turns;
+    const local=turns.slice(-30).map(({ pics, ...t })=>t);
+    try{sessionStorage.setItem(store,JSON.stringify(local));}catch{}
+    savePrivate(owner,privateKey,local.map(({role,content})=>({role,content})));
+  }, [turns,busy,store,owner,privateKey]);
   /** Sends a question. `again` asks the last question once more, for example with another page of the book. Returns the answer, or null when it was stopped. */
   const ask = useCallback(async (q: string, { lang, extra, pics = [], again = false }: { lang: Lang; extra?: Extra; pics?: string[]; again?: boolean }): Promise<{ text: string; tags: Tag[] } | null> => {
     q = q.trim(); if (!again && ((!q && !pics.length) || stop.current)) return null; const before = now.current;
@@ -53,7 +74,7 @@ export function useAsk(store: string) {
     finally { stop.current = null; setBusy(false); }
   }, [put]);
   const say = useCallback((text: string) => put([...now.current, { role: "assistant", content: text }]), [put]);
-  const clear = useCallback(() => { put([]); setError(""); try { sessionStorage.removeItem(store); } catch {} }, [put, store]);
+  const clear = useCallback(() => { put([]); setError(""); savePrivate(owner,privateKey,[]); try { sessionStorage.removeItem(store); } catch {} }, [put, store,owner,privateKey]);
   const localReply = (q: string, text: string) => put([...now.current, { role: "user", content: q }, { role: "assistant", content: text }]);
   return { turns, busy, error, ask, say, localReply, clear, setError, halt: () => stop.current?.abort() };
 }
